@@ -46,7 +46,8 @@ export default defineConfig({
             urlPattern: ({ url }) => url.pathname.includes('/audio/en/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'en-audio',
+              // 改名后旧缓存（-10% 语速的录音）由 enClips.ts 删掉
+              cacheName: 'en-audio-v2',
               expiration: { maxEntries: 3000 },
               cacheableResponse: { statuses: [200] },
             },

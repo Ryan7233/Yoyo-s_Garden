@@ -161,7 +161,7 @@ export function speakWithVoice(text: string, lang = 'en-GB') {
     u.lang = lang
     const voice = englishVoice(lang)
     if (voice) u.voice = voice
-    u.rate = 0.85
+    u.rate = 0.8
     // iPad 上 cancel() 后立刻 speak() 可能没声音，稍等一下
     setTimeout(() => synth.speak(u), 60)
   } catch {

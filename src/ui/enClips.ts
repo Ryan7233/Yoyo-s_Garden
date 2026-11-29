@@ -4,7 +4,8 @@ import { audioChunks, audioKey } from './enAudioKey'
 import { audioContext, readyAudioContext } from './sfx'
 
 const HAVE = new Set<string>(manifest.keys)
-const GAP_MS = 180
+/** 句子之间停一下，给孩子跟上的时间 */
+const GAP_MS = 350
 
 /** 这段话每一句都有录音就返回它们的文件名，缺一句就返回 null（整段交给 iPad 声音，免得两种声音混着） */
 export function clipKeys(text: string, have: ReadonlySet<string> = HAVE): string[] | null {
@@ -12,7 +13,7 @@ export function clipKeys(text: string, have: ReadonlySet<string> = HAVE): string
   return keys.length > 0 && keys.every((k) => have.has(k)) ? keys : null
 }
 
-export const clipUrl = (key: string) => `${import.meta.env.BASE_URL}audio/en/${key}.mp3`
+export const clipUrl = (key: string) => `${import.meta.env.BASE_URL}audio/en/${manifest.dir}/${key}.mp3`
 
 // 用 Web Audio 放（和音效同一个，点按时已解锁）：整文件 fetch 下来能被离线缓存存住，
 // 不像 <audio> 在 iPad 上按分段请求、走缓存时容易放不出来。解码过的留在内存里，点第二次不用再解。
@@ -21,6 +22,13 @@ let playing: AudioBufferSourceNode[] = []
 let token = 0
 
 const DECODE_TIMEOUT_MS = 5000
+
+// 换语速前的录音在旧缓存里，用不到了，腾出 iPad 空间
+try {
+  void globalThis.caches?.delete('en-audio').catch(() => {})
+} catch {
+  /* 不支持缓存 */
+}
 
 /** 超时就失败：iPad 上被挂起的网页音频解码可能永远不返回 */
 export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {

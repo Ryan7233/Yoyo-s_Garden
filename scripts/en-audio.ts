@@ -12,8 +12,10 @@ import { BASELINE_WORDS, SIGHT_WORDS } from '../src/data/spelling.ts'
 import { audioChunks, audioKey } from '../src/ui/enAudioKey.ts'
 
 const VOICE = 'en-US-AvaNeural'
-const RATE = '-10%'
-const OUT = 'public/audio/en'
+// 语速：-10% 对一年级偏快，11/29 改成 -20%。改语速就换 DIR（iPad 会一直用缓存里同名的旧录音）
+const RATE = '-20%'
+const DIR = 's20'
+const OUT = `public/audio/en/${DIR}`
 const MANIFEST = 'src/data/enAudio.json'
 const TTS = '.venv-tts/bin/edge-tts'
 const run = promisify(execFile)
@@ -71,7 +73,7 @@ await Promise.all(Array.from({ length: 6 }, worker))
 // 删掉不再用的录音；清单只记真的有文件的
 for (const f of readdirSync(OUT)) if (f.endsWith('.mp3') && !texts.has(f.slice(0, -4))) unlinkSync(`${OUT}/${f}`)
 const keys = [...texts.keys()].filter((k) => existsSync(`${OUT}/${k}.mp3`)).sort()
-writeFileSync(MANIFEST, JSON.stringify({ voice: VOICE, keys }) + '\n')
+writeFileSync(MANIFEST, JSON.stringify({ voice: VOICE, rate: RATE, dir: DIR, keys }) + '\n')
 const bytes = keys.reduce((n, k) => n + statSync(`${OUT}/${k}.mp3`).size, 0)
 console.log(`完成：${keys.length} 个录音，共 ${(bytes / 1024 / 1024).toFixed(1)} MB`)
 if (failed.length) {
