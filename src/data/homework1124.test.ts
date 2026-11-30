@@ -38,3 +38,10 @@ describe('11/27 作业', () => {
     expect(datedTaskNoteFor('pack-bag', '2026-11-29')?.title).toContain('秋季校服')
   })
 })
+
+describe('11/30 作业', () => {
+  it('写字上挂《雨点儿》《四季》听写，数学加减法表找规律', () => {
+    expect(datedTaskNoteFor('writing', '2026-11-30')?.title).toContain('《四季》')
+    expect(mathHomeworkFor('2026-11-30')?.prompts.map((p) => p.kind)).toEqual(['横着看', '竖着看', '斜着看', '比一比'])
+  })
+})

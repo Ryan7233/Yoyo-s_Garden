@@ -16,6 +16,18 @@ export interface TaskNote {
 
 export const TASK_NOTES: TaskNote[] = [
   {
+    // 具体字词没有照片，不列，照课本课后的字词练
+    date: '2026-11-30',
+    taskId: 'writing',
+    title: '《雨点儿》《四季》词语听写（明天听）',
+    teacher: '练习《雨点儿》《四季》的词语听写，明日听。',
+    steps: [
+      { icon: '👀', text: '翻到《雨点儿》《四季》，把课后要写的字和词语读两遍', tip: '不会读的看拼音' },
+      { icon: '✏️', text: '每个词写两遍', tip: '照着课本，一笔一画' },
+      { icon: '👂', text: '请爸爸妈妈报，盖住课本写一遍', tip: '错的再写三遍，明天早上再看一眼' },
+    ],
+  },
+  {
     // 周一有《雨点儿》录像课，要穿整套秋季校服；周日晚上整理书包时提醒
     date: '2026-11-29',
     taskId: 'pack-bag',

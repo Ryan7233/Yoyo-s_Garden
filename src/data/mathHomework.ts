@@ -86,6 +86,19 @@ export const MATH_HOMEWORK: MathHomework[] = [
     ],
     button: { todo: '这一步做好了', done: '✓ 做好了', left: '步' },
   },
+  {
+    date: '2026-11-30',
+    title: '加法表和减法表找规律',
+    teacher: '观察加法表和减法表，说一说规律是什么。',
+    where: '翻开数学书上的加法表和今天课上讲的减法表。用手指沿着一行、一列、一条斜线慢慢看，每看一种就说给爸爸妈妈听。',
+    prompts: [
+      { kind: '横着看', means: '减法表的一行', ask: '这一行的算式，哪个数一样？哪个数在变？得数一个比一个多还是少？', shape: '我发现：横着看，……' },
+      { kind: '竖着看', means: '减法表的一列', ask: '这一列的算式，哪个数一样？哪个数在变？得数有什么变化？', shape: '我发现：竖着看，……' },
+      { kind: '斜着看', means: '沿着斜线看', ask: '找一找得数一样的算式在哪儿？前面的数和后面的数是怎么变的？', shape: '我发现：斜着看，……' },
+      { kind: '比一比', means: '加法表和减法表放在一起', ask: '找一道加法和一道减法是“一家人”的，比如 3 + 4 = 7 和 7 − 4 = 3。还能找到几对？', shape: '□ + □ = □，□ − □ = □' },
+    ],
+    button: { todo: '我说了这一个', done: '✓ 说过了', left: '个发现' },
+  },
 ]
 
 export function mathHomeworkFor(today: string): MathHomework | undefined {
