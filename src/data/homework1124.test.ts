@@ -45,3 +45,12 @@ describe('11/30 作业', () => {
     expect(mathHomeworkFor('2026-11-30')?.prompts.map((p) => p.kind)).toEqual(['横着看', '竖着看', '斜着看', '比一比'])
   })
 })
+
+describe('12/1 作业', () => {
+  it('看图写拼音第四单元两页一起复习（43 个），数学单元小结四张卡', () => {
+    const c = pinyinCardFor('2026-12-01')
+    expect(c?.answers).toHaveLength(43)
+    expect(c?.title).toContain('明天默写')
+    expect(mathHomeworkFor('2026-12-01')?.prompts.map((p) => p.kind)).toEqual(['我会算了', '我会想办法', '我会解决问题', '我会找规律'])
+  })
+})
