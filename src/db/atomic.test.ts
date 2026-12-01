@@ -81,3 +81,15 @@ describe('写入失败整体回滚', () => {
     expect(await db.exerciseRecords.count()).toBe(0)
   })
 })
+
+describe('过了补录期的待确认记录', () => {
+  it('三周后才确认也能成功，奖励记在她交的那一天', async () => {
+    const r = await childReportTask(childId, 'start-on-time', DAY, SAT)
+    const later = new Date(2026, 10, 7, 20, 0) // 三周后
+    await confirmRecord(r.id, later)
+    expect((await db.taskRecords.get(r.id))!.status).toBe('done')
+    const paid = (await db.ledger.where('childId').equals(childId).toArray()).filter((e) => e.refId === r.id)
+    expect(paid.length).toBeGreaterThan(0)
+    expect(paid.every((e) => e.date === DAY)).toBe(true)
+  })
+})

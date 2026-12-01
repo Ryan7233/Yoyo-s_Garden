@@ -62,12 +62,13 @@ export interface TalkCard {
   talk: { q: string; a: string }[]
 }
 
-/** 复习这周的词：点词听发音，每个词一句 */
+/** 复习这周的词：点词听发音，每个词一句；zh 是词义（主教材的新词要记意思） */
 export interface ReviewCard {
   kind: 'review'
   title: string
   tag: string
-  words: { word: string; sentence: string }[]
+  tip?: string
+  words: { word: string; sentence: string; zh?: string }[]
 }
 
 /** 一组新词带图：点一下听“词 + 句子”，按陆地 / 水分两组 */
@@ -353,6 +354,42 @@ const U4_WORDS: { word: string; sentence: string }[] = [
   { word: 'its', sentence: 'Its tail is long.' },
   { word: 'their', sentence: 'Their ball is blue.' },
 ]
+
+// 主教材 American Textbook Unit 3 Many Jobs（11/30 开始，课文没讲完）：作业是复习词和词义、每个新词试着说句子、自己试读课文。
+// 课后 Check Understanding 老师说这周不用做。词的例句用老师发的 Picture Lesson。
+const AT3 = 'American Textbook · Unit 3'
+const MANY_JOBS_TEXT: ReadCard = {
+  kind: 'read',
+  title: 'Many Jobs',
+  tag: `${AT3} · p.18–19`,
+  tip: '自己试着读，读不出来的点一下听。读完说说：What are your jobs at home? 课后的题这周不用做。',
+  sections: [
+    {
+      label: 'At Home',
+      lines: ['My name is John. This is my home.', 'I do lots of jobs to help at home.', 'I feed my dog. I water the plants.', 'I help my mom cook dinner.', 'What are your jobs at home?'],
+      words: [{ word: 'lots of', note: '很多' }],
+    },
+    {
+      label: 'What Is a Job?',
+      lines: ['A job is the work people do.', 'Most people have jobs to earn money.', 'There are many kinds of jobs.', 'Farmers grow fruits and vegetables.', 'Some workers work in factories.'],
+      words: [{ word: 'kinds', note: '种类' }, { word: 'factories', note: '工厂' }],
+    },
+    {
+      label: 'Service Jobs',
+      lines: ['Some people have service jobs.', 'A waiter serves food at a restaurant.', 'A doctor helps people who are sick.'],
+    },
+    {
+      label: 'Community Jobs',
+      lines: ['Some people work for the community.', 'Firefighters put out dangerous fires.', 'Police officers work for the safety of the community.'],
+      words: [{ word: 'community', note: '社区' }, { word: 'dangerous', note: '危险的' }, { word: 'safety', note: '安全' }],
+    },
+    {
+      label: 'Volunteers',
+      lines: ['Some workers are volunteers.', 'Volunteers work for free to help others.', 'Some volunteers serve food to homeless people.', 'Some volunteers work at hospitals.', 'All kinds of work are important.', 'What kind of work would you like to do?'],
+      words: [{ word: 'volunteers', note: '志愿者' }, { word: 'homeless', note: '无家可归的' }, { word: 'hospitals', note: '医院' }, { word: 'important', note: '重要的' }],
+    },
+  ],
+}
 
 export const ETON_LESSONS: EtonLesson[] = [
   {
@@ -1199,6 +1236,18 @@ export const ETON_LESSONS: EtonLesson[] = [
           { q: 'Where is your bag?', a: 'My bag is here.' },
         ],
       },
+      {
+        kind: 'review',
+        title: 'Service Jobs',
+        tag: `${AT3} · Key Words`,
+        tip: 'Service jobs: doing things for other people. 每个词说一句：A bus driver helps people by driving them to school.',
+        words: [
+          { word: 'waiter', zh: '服务员', sentence: 'The waiter brings soup to our table.' },
+          { word: 'doctor', zh: '医生', sentence: 'The doctor checks my sore throat.' },
+          { word: 'bus driver', zh: '公交车司机', sentence: 'Our bus driver takes us to school.' },
+          { word: 'deliveryman', zh: '送货员', sentence: 'The deliveryman carries a box to our door.' },
+        ],
+      },
       workbook(
         [
           [26, 'my', '题目以练习册为准'],
@@ -1243,6 +1292,19 @@ export const ETON_LESSONS: EtonLesson[] = [
           { q: 'Is it Mia’s bag?', a: 'Yes, it is her bag.' },
           { q: 'What is his name?', a: 'His name is Tom.' },
           { q: 'What is her name?', a: 'Her name is Mia.' },
+        ],
+      },
+      {
+        kind: 'review',
+        title: 'Community Jobs & Volunteers',
+        tag: `${AT3} · Key Words`,
+        tip: 'Community jobs help everyone in our town. Volunteers help others and work for free（不拿钱）.',
+        words: [
+          { word: 'police officer', zh: '警察', sentence: 'A police officer helps a lost child find her family.' },
+          { word: 'firefighter', zh: '消防员', sentence: 'The firefighter puts out the fire.' },
+          { word: 'mail carrier', zh: '邮递员', sentence: 'The mail carrier puts a letter in our mailbox.' },
+          { word: 'help others', zh: '帮助别人', sentence: 'A volunteer helps others.' },
+          { word: 'work for free', zh: '不拿钱地工作', sentence: 'Volunteers work for free.' },
         ],
       },
       workbook(
@@ -1347,13 +1409,16 @@ export const ETON_LESSONS: EtonLesson[] = [
       },
       poster('Whose Is It?', 'u4-whose-is-it', ['This is my book.', 'Her bag is red.', 'Their ball is blue.', 'Its tail is long.']),
       {
-        kind: 'talk',
-        title: 'Which Is Longer?',
-        tag: 'Warm-up · Compare',
-        tip: 'Take two real pencils. Put them side by side. Look, then say it!',
-        talk: [
-          { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },
-          { q: 'Which pencil is shorter?', a: 'The red pencil is shorter than the blue pencil.' },
+        kind: 'review',
+        title: 'Power Verbs',
+        tag: `${AT3} · p.17`,
+        tip: '边做动作边说。说两种：I feed my dog. She feeds her dog.（she 后面加 s）',
+        words: [
+          { word: 'work', zh: '工作', sentence: 'He works hard.' },
+          { word: 'earn', zh: '挣（钱）', sentence: 'People earn money at work.' },
+          { word: 'feed', zh: '喂', sentence: 'I feed my dog.' },
+          { word: 'water', zh: '浇水', sentence: 'I water plants.' },
+          { word: 'serve', zh: '上菜，服务', sentence: 'A waiter serves food.' },
         ],
       },
       {
@@ -1377,53 +1442,43 @@ export const ETON_LESSONS: EtonLesson[] = [
     date: '2026-12-05',
     title: '12 月 5 日 · 周六',
     cards: [
+      MANY_JOBS_TEXT,
       {
-        kind: 'review',
-        title: 'Jobs & Work',
-        tag: 'Jobs & Work · Words',
-        words: [
-          { word: 'earn', sentence: 'People work to earn money.' },
-          { word: 'waiter', sentence: 'A waiter serves food.' },
-          { word: 'cook', sentence: 'A cook makes food in the kitchen.' },
-          { word: 'farmer', sentence: 'A farmer grows food.' },
-          { word: 'mail carrier', sentence: 'A mail carrier delivers the mail.' },
-          { word: 'police officer', sentence: 'A police officer keeps us safe.' },
-          { word: 'firefighter', sentence: 'A firefighter puts out fires.' },
+        kind: 'talk',
+        title: 'What Do They Do?',
+        tag: `${AT3} · Word Families`,
+        tip: 'Mum or Dad asks, you answer. Then you ask!',
+        talk: [
+          { q: 'What is a job?', a: 'A job is the work people do.' },
+          { q: 'Why do people work?', a: 'Most people have jobs to earn money.' },
+          { q: 'What do farmers do?', a: 'Farmers grow fruits and vegetables.' },
+          { q: 'What do doctors do?', a: 'Doctors help sick people.' },
+          { q: 'What do waiters do?', a: 'Waiters serve food at restaurants.' },
+          { q: 'What do firefighters do?', a: 'Firefighters put out fires.' },
+          { q: 'What do volunteers do?', a: 'Volunteers work for free to help others.' },
+          { q: 'What are your jobs at home?', a: 'I help my mom cook dinner.' },
         ],
       },
       {
         kind: 'talk',
         title: 'At the Restaurant',
         tag: 'Act it out · Service jobs',
-        tip: 'Mum or Dad is the waiter, you order. Then switch! waiter 读 “way-ter”。做饭的人是 cook，不是 cooker（cooker 是锅）。',
+        tip: 'You are the waiter, Mum or Dad orders. Then switch! waiter 读 “way-ter”。做饭的人是 cook，不是 cooker（cooker 是锅）。',
         talk: [
           { q: 'Good afternoon. What would you like to have today?', a: 'I would like noodles, please.' },
-          { q: 'Here is the menu.', a: 'Thank you.' },
           { q: 'Who writes down your order?', a: 'The waiter writes down my order.' },
           { q: 'Who makes the food in the kitchen?', a: 'The cook makes the food.' },
         ],
       },
       {
         kind: 'talk',
-        title: 'Why Do People Work?',
-        tag: 'Say it · Jobs',
-        tip: 'Service jobs help people. Community jobs help our town.',
-        talk: [
-          { q: 'Why do people do jobs?', a: 'People work to earn money.' },
-          { q: 'What does a waiter do?', a: 'A waiter serves food.' },
-          { q: 'What does a mail carrier do?', a: 'A mail carrier delivers the mail.' },
-          { q: 'Name a community job.', a: 'A firefighter. A police officer. A mail carrier.' },
-          { q: 'What do you want to be?', a: 'I want to be a doctor.' },
-        ],
-      },
-      {
-        kind: 'talk',
-        title: 'Island or Lake?',
-        tag: 'Warm-up · You ask!',
-        tip: 'Draw an island and a lake. You are the teacher: ask Mum or Dad!',
+        title: 'Warm-up for Sunday',
+        tag: 'You ask! · Island, lake, longer',
+        tip: 'Draw an island and a lake, and take two real pencils. You are the teacher: ask Mum or Dad!',
         talk: [
           { q: 'What do we call land that is surrounded by water?', a: 'An island.' },
           { q: 'What do we call water that is surrounded by land?', a: 'A lake.' },
+          { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },
         ],
       },
       {
@@ -1455,15 +1510,16 @@ export const ETON_LESSONS: EtonLesson[] = [
         kind: 'talk',
         title: 'Be the Teacher!',
         tag: 'Say it all · This week',
-        tip: '“Yoyo，今天我没去上伊顿，你教教我这周学了什么？”桌上放玩具车、菜单、岛湖图、两支笔，让她挑着讲。下面的问题只在她卡住时用；讲完车换成小兔，看她能不能自己从 Its wheels are round 换到 Its ears are long。',
+        tip: '“Yoyo，今天我没去上伊顿，你教教我这周学了什么？”桌上放玩具车、菜单、课本 Many Jobs、岛湖图、两支笔，让她挑着讲。下面的问题只在她卡住时用；讲完车换成小兔，看她能不能自己从 Its wheels are round 换到 Its ears are long。',
         talk: [
           { q: 'Whose book is it?', a: 'It is my book.' },
           { q: 'Is it Tom’s bag or Mia’s bag?', a: 'It is her bag.' },
           { q: 'Look at the cat. Tell me about its tail.', a: 'Its tail is long.' },
           { q: 'Look at the car. Tell me about its wheels.', a: 'Its wheels are round.' },
-          { q: 'Why do people do jobs?', a: 'People work to earn money.' },
+          { q: 'Why do people work?', a: 'Most people have jobs to earn money.' },
           { q: 'What does a waiter do?', a: 'A waiter serves food.' },
-          { q: 'What does a mail carrier do?', a: 'A mail carrier delivers the mail.' },
+          { q: 'What does a mail carrier do?', a: 'A mail carrier brings letters to our home.' },
+          { q: 'What do volunteers do?', a: 'Volunteers work for free to help others.' },
           { q: 'What do we call land that is surrounded by water?', a: 'An island.' },
           { q: 'What do we call water that is surrounded by land?', a: 'A lake.' },
           { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },

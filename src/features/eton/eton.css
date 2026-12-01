@@ -147,3 +147,6 @@
 .eton-match-choice.wrong { animation: eton-shake 0.45s; border-color: #d9534f; background: #fde4e4; box-shadow: 0 4px 0 #d9534f; }
 .eton-match-choice.right { border-color: #7ed7b5; background: #eafaf3; box-shadow: 0 4px 0 #7ed7b5; }
 @media (prefers-reduced-motion: reduce) { .eton-match-choice.wrong { animation: none; } }
+
+/* 复习卡词下面的中文词义 */
+.eton-zh { display: block; margin-top: 2px; font-size: var(--fs-s); font-weight: 400; opacity: .7; }

@@ -4,19 +4,18 @@ import { confirmRecord, rejectRecord } from '../../db/actions'
 import { confirmExerciseRecord, getVideo, rejectExerciseRecord } from '../../db/exercise'
 import type { ExerciseRecord } from '../../data/types'
 import { formatValue } from '../tasks/Exercise'
-import { formatDay, isEditable } from '../../engine/taskDay'
+import { formatDay } from '../../engine/taskDay'
 import type { TaskRecord } from '../../data/types'
 import { Modal } from '../../ui/Modal'
 import { formatReadTime } from '../../data/pinyinCards'
 import { SpellReview, needsGrading, sessionOfRecord } from '../spelling/SpellReview'
 
 export function PendingPanel() {
-  const { records, tasks, today, settings, exerciseRecords, exercises, spellSessions } = useStore()
+  const { records, tasks, today, exerciseRecords, exercises, spellSessions } = useStore()
   const [rejecting, setRejecting] = useState<TaskRecord | null>(null)
   const [rejectingEx, setRejectingEx] = useState<ExerciseRecord | null>(null)
   const videos = exerciseRecords.filter((r) => r.status === 'pending')
   const [note, setNote] = useState('')
-  const backfill = settings?.backfillDays ?? 2
   const pending = records.filter((r) => r.status === 'pending')
   const byDay = new Map<string, TaskRecord[]>()
   for (const r of pending) byDay.set(r.date, [...(byDay.get(r.date) ?? []), r])
@@ -28,9 +27,16 @@ export function PendingPanel() {
   // 周末小听写要先批改，不跟着“全部确认”
   const ungraded = (r: TaskRecord) => needsGrading(sessionOfRecord(r, spellSessions))
   const confirmable = pending.filter((r) => !ungraded(r))
+  // 待确认的是孩子当天自己交的，家长晚几天确认也照样算那一天（补录期只管家长替她补勾，不管这里）。
+  // 出错要说出来，不能点了没反应
+  const run = (fn: () => Promise<unknown>) =>
+    act(fn).catch((e) => {
+      console.error(e)
+      alert(`没确认成功：${e instanceof Error ? e.message : String(e)}。请再点一次，还不行就告诉开发者。`)
+    })
   const confirmAll = () =>
-    act(async () => {
-      for (const r of confirmable) if (isEditable(r.date, today, backfill)) await confirmRecord(r.id)
+    run(async () => {
+      for (const r of confirmable) await confirmRecord(r.id)
     })
 
   return (
@@ -47,7 +53,7 @@ export function PendingPanel() {
                 <VideoPlayer id={r.videoBlobId} />
                 <div className="modal-actions">
                   <button className="btn btn-ghost" onClick={() => { setRejectingEx(r); setNote('') }}>驳回</button>
-                  <button className="btn btn-primary" onClick={() => act(() => confirmExerciseRecord(r.id))}>✓ 确认是新纪录</button>
+                  <button className="btn btn-primary" onClick={() => run(() => confirmExerciseRecord(r.id))}>✓ 确认是新纪录</button>
                 </div>
               </div>
             )
@@ -57,10 +63,9 @@ export function PendingPanel() {
       {confirmable.length > 0 && <button className="btn btn-primary btn-big" onClick={confirmAll}>✓ 全部确认任务（{confirmable.length}）</button>}
       {confirmable.length < pending.length && <p className="row-sub">周末小听写要先在下面批改，批改完会自动确认。</p>}
       {days.map((d) => {
-        const editable = isEditable(d, today, backfill)
         return (
           <div key={d}>
-            <h3 className="panel-day">{formatDay(d, today)}{!editable && '（已过补录期，只读）'}</h3>
+            <h3 className="panel-day">{formatDay(d, today)}</h3>
             {byDay.get(d)!.map((r) => {
               const t = taskOf(r.taskId)
               const spell = sessionOfRecord(r, spellSessions)
@@ -73,14 +78,10 @@ export function PendingPanel() {
                     {t?.hint && <div className="row-sub">达标：{t.hint}</div>}
                     {r.readTimes && <div className="row-sub">🔤 读了 {r.readTimes} 遍，最快 {formatReadTime(r.readBestSec ?? 0)}</div>}
                   </div>
-                  {editable && (
-                    <>
-                      <button className="btn btn-ghost" onClick={() => { setRejecting(r); setNote('') }}>驳回</button>
-                      {!needsGrading(spell) && <button className="btn btn-primary" onClick={() => act(() => confirmRecord(r.id))}>确认</button>}
-                    </>
-                  )}
+                  <button className="btn btn-ghost" onClick={() => { setRejecting(r); setNote('') }}>驳回</button>
+                  {!needsGrading(spell) && <button className="btn btn-primary" onClick={() => run(() => confirmRecord(r.id))}>确认</button>}
                 </div>
-                {spell && <SpellReview session={spell} editable={editable} />}
+                {spell && <SpellReview session={spell} editable />}
                 </div>
               )
             })}
@@ -97,7 +98,7 @@ export function PendingPanel() {
             <button
               className="btn btn-primary"
               onClick={async () => {
-                await act(() => rejectExerciseRecord(rejectingEx.id, note))
+                await run(() => rejectExerciseRecord(rejectingEx.id, note))
                 setRejectingEx(null)
               }}
             >
@@ -116,7 +117,7 @@ export function PendingPanel() {
             <button
               className="btn btn-primary"
               onClick={async () => {
-                await act(() => rejectRecord(rejecting.id, note))
+                await run(() => rejectRecord(rejecting.id, note))
                 setRejecting(null)
               }}
             >

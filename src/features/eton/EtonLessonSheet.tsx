@@ -396,8 +396,14 @@ function ReviewView({ card }: { card: ReviewCard }) {
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
+      {card.tip && <p className="eton-tip">{card.tip}</p>}
       <div className="eton-grid three">
-        {card.words.map((w) => <button key={w.word} className="eton-chip eton-big" onClick={() => speakEn(w.word)}>{w.word}</button>)}
+        {card.words.map((w) => (
+          <button key={w.word} className="eton-chip eton-big" onClick={() => speakEn(w.word)}>
+            {w.word}
+            {w.zh && <small className="eton-zh">{w.zh}</small>}
+          </button>
+        ))}
       </div>
       <section className="eton-block">
         <h3 className="eton-sub">Say it</h3>

@@ -105,11 +105,11 @@ describe('Room on the Broom 复述作业（11/24–11/29）', () => {
 describe('Unit 4 It Is My Book（12/1–12/6）', () => {
   const kinds = (d: string) => lessonFor(d)?.cards.map((c) => c.kind)
   it('周二到周日每天都有，周四练 its，周日全说一遍', () => {
-    expect(kinds('2026-12-01')).toEqual(['word', 'word', 'talk', 'paper'])
-    expect(kinds('2026-12-02')).toEqual(['word', 'word', 'talk', 'paper'])
+    expect(kinds('2026-12-01')).toEqual(['word', 'word', 'talk', 'review', 'paper'])
+    expect(kinds('2026-12-02')).toEqual(['word', 'word', 'talk', 'review', 'paper'])
     expect(kinds('2026-12-03')).toEqual(['word', 'word', 'poster', 'match', 'paper', 'paper'])
-    expect(kinds('2026-12-04')).toEqual(['word', 'word', 'poster', 'talk', 'paper', 'paper'])
-    expect(kinds('2026-12-05')).toEqual(['review', 'talk', 'talk', 'talk', 'paper'])
+    expect(kinds('2026-12-04')).toEqual(['word', 'word', 'poster', 'review', 'paper', 'paper'])
+    expect(kinds('2026-12-05')).toEqual(['read', 'talk', 'talk', 'talk', 'paper'])
     expect(kinds('2026-12-06')).toEqual(['review', 'paper', 'talk'])
   })
   it('8 个新词每个都有单词卡；its 的 5 句分周四 2、周五 1、周六 2；每天手写不超过 4 句', async () => {
@@ -125,8 +125,11 @@ describe('Unit 4 It Is My Book（12/1–12/6）', () => {
   })
   it('周日的 8 个词进拼词，职业词不进', () => {
     expect(etonSpellWords('2026-12-06').slice(0, 8).map((w) => w.word)).toEqual(['it', 'my', 'your', 'his', 'her', 'our', 'its', 'their'])
-    const jobs = lessonFor('2026-12-05')!.cards.find((c) => c.kind === 'review')
-    expect(jobs && /dictation|spelling/i.test(jobs.tag)).toBe(false)
+    // 主教材的职业词、动词只复习不默写
+    const jobs = ['2026-12-01', '2026-12-02', '2026-12-04'].flatMap((d) => lessonFor(d)!.cards.filter((c) => c.kind === 'review'))
+    expect(jobs).toHaveLength(3)
+    for (const c of jobs) expect(/dictation|spelling/i.test(c.tag)).toBe(false)
+    expect(etonSpellWords('2026-12-04').map((w) => w.word)).not.toContain('waiter')
   })
 })
 
