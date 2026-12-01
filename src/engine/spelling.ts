@@ -38,7 +38,11 @@ export function spellQueue(words: SpellWord[], today: string, cap = SPELL_DAILY_
   const due = words
     .filter((w) => w.step < SPELL_DONE_STEP && w.due <= today)
     .sort((a, b) => a.due.localeCompare(b.due) || a.addedAt.localeCompare(b.addedAt))
-  const fresh = due.filter((w) => w.step === 0).slice(0, Math.min(cap, SPELL_FRESH_CAP))
+  // 今天才开始学的新词（伊顿课上今天的词）先练，以前没练完的往后排
+  const fresh = due
+    .filter((w) => w.step === 0)
+    .sort((a, b) => Number(b.startDay === toSchoolDay(today)) - Number(a.startDay === toSchoolDay(today)))
+    .slice(0, Math.min(cap, SPELL_FRESH_CAP))
   const review = due.filter((w) => w.step > 0).slice(0, Math.max(0, cap - fresh.length))
   return { fresh, review }
 }

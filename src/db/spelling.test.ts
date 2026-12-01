@@ -3,6 +3,7 @@ import Dexie from 'dexie'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GardenDB, db, useDatabase } from './schema'
 import { confirmRecord, setupChild } from './actions'
+import { newSpellWord, spellQueue } from '../engine/spelling'
 import { addSpellWords, correctSpellResult, gradeSpellQuiz, inksOf, markSpellKnown, spellPathFor, submitSpellSession, topUpSpellWords } from './spelling'
 import { updateTask } from './actions'
 import { exportBackup, parseBackup } from './backup'
@@ -164,13 +165,30 @@ describe('自动给词', () => {
 })
 
 describe('跟伊顿走', () => {
-  it('11 月 20 日先给伊顿 Unit 3 要默写的词（I 不用练），再接 Unit 2 的拼写词，最后才是幼儿词库', () => {
+  it('11 月 20 日先给当天课上的 he、she，再是这周学过的 Unit 3 词（I 不用练），再接 Unit 2 的拼写词，最后才是幼儿词库', () => {
     const path = spellPathFor('2026-11-20').map((w) => w.word)
-    expect(path.slice(0, 7)).toEqual(['am', 'you', 'are', 'we', 'they', 'he', 'she'])
+    expect(path.slice(0, 7)).toEqual(['he', 'she', 'am', 'you', 'are', 'we', 'they'])
     expect(path).not.toContain('I')
     expect(path.indexOf('look')).toBeGreaterThan(6)
     expect(path.indexOf('look')).toBeLessThan(path.indexOf('cat'))
     expect(spellPathFor('2026-10-19')[0].word).toBe('cat')
+  })
+})
+
+describe('伊顿当天的词当新词', () => {
+  const book = async () => (await db.spellWords.where('childId').equals(childId).sortBy('addedAt'))
+  it('12/1 周二：顶掉早上自动给、还没练的别的词，补上 my 和 your；练过的不动', async () => {
+    await db.spellWords.add(newSpellWord({ id: 'x1', childId, word: 'they', kind: 'sight', source: 'auto', addedAt: '2026-12-01T00:00:00.000Z' }, '2026-12-01'))
+    await db.spellWords.add({ ...newSpellWord({ id: 'x2', childId, word: 'she', kind: 'sight', source: 'auto', addedAt: '2026-11-30T00:00:00.000Z' }, '2026-11-30'), step: 1, due: '2026-12-01' })
+    expect(await topUpSpellWords(childId, '2026-12-01', new Date('2026-12-01T08:00:00Z'))).toEqual(['my', 'your'])
+    expect((await book()).map((w) => w.word)).toEqual(['she', 'my', 'your'])
+    expect(await topUpSpellWords(childId, '2026-12-01', new Date('2026-12-01T09:00:00Z'))).toEqual([])
+  })
+  it('以前没练完的新词不占今天课上的词', async () => {
+    await db.spellWords.add(newSpellWord({ id: 'p1', childId, word: 'sunny', kind: 'phonics', source: 'parent', addedAt: '2026-11-20T00:00:00.000Z' }, '2026-11-20'))
+    expect(await topUpSpellWords(childId, '2026-12-02', new Date('2026-12-02T08:00:00Z'))).toEqual(['his', 'her'])
+    const q = spellQueue(await book(), '2026-12-02')
+    expect(q.fresh.map((w) => w.word)).toEqual(['his', 'her'])
   })
 })
 

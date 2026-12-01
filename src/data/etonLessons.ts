@@ -341,6 +341,19 @@ const AM_ARE_IS: MatchCard = {
   ],
 }
 
+// ---- Unit 4 It Is My Book（12/1–12/6）----
+const U4 = 'Sight Word Key · Unit 4'
+const U4_WORDS: { word: string; sentence: string }[] = [
+  { word: 'it', sentence: 'It is my book.' },
+  { word: 'my', sentence: 'My bag is red.' },
+  { word: 'your', sentence: 'Is it your book?' },
+  { word: 'his', sentence: 'His name is Tom.' },
+  { word: 'her', sentence: 'Her bag is red.' },
+  { word: 'our', sentence: 'This is our home.' },
+  { word: 'its', sentence: 'Its tail is long.' },
+  { word: 'their', sentence: 'Their ball is blue.' },
+]
+
 export const ETON_LESSONS: EtonLesson[] = [
   {
     date: '2026-11-03',
@@ -1140,6 +1153,324 @@ export const ETON_LESSONS: EtonLesson[] = [
       },
     ],
   },
+  // ---- Unit 4 It Is My Book（11/30 线下课，Sight Word Key 第 22–23 页，Sight Words 25–32）----
+  // 作业：①练习册里用 8 个新词各写自己的句子 ②本子上用 its 写 5 句。
+  // 课上还讲了 Its + 名词 + is / are、职业（earn、waiter、mail carrier、service / community jobs）、复习 island / lake 和比较级。
+  // 每天 10 分钟左右：周二到周五每天两个新词（周四专门练 its），周六讲职业，周日把整个单元说一遍。
+  {
+    date: '2026-12-01',
+    title: '12 月 1 日 · 周二',
+    cards: [
+      {
+        kind: 'word',
+        word: 'my',
+        tag: 'Sight Words 26',
+        meaning: '我的',
+        spell: ['M', 'Y'],
+        tip: 'my = it belongs to me 🙋 The y says “eye”, like by and fly.',
+        family: [
+          { head: 'm', tail: 'y' },
+          { head: 'b', tail: 'y' },
+          { head: 'fl', tail: 'y' },
+          { head: 'cr', tail: 'y' },
+        ],
+        sentences: ['It is my book.', 'This is my mom.', 'My bag is red.'],
+        remember: { say: 'my book', not: 'me book' },
+      },
+      {
+        kind: 'word',
+        word: 'your',
+        tag: 'Sight Words 27',
+        meaning: '你的',
+        spell: ['Y', 'O', 'U', 'R'],
+        tip: 'you + r = your 👉 It belongs to you.',
+        sentences: ['Is it your book?', 'Your bag is blue.', 'This is your pencil.'],
+        remember: { say: 'your book', not: 'you book' },
+      },
+      {
+        kind: 'talk',
+        title: 'Is It Your Book?',
+        tag: 'Say it · my / your',
+        tip: 'Point to things at home. Mum or Dad asks, you answer with my or your.',
+        talk: [
+          { q: 'Is it your book?', a: 'Yes, it is my book.' },
+          { q: 'Is it your cup?', a: 'No, it is your cup.' },
+          { q: 'What is your name?', a: 'My name is Yoyo.' },
+          { q: 'Where is your bag?', a: 'My bag is here.' },
+        ],
+      },
+      workbook(
+        [
+          [26, 'my', '题目以练习册为准'],
+          [27, 'your', '题目以练习册为准'],
+        ],
+        ['It is my book.', 'My name is Yoyo.', 'Is it your pencil?', 'Your bag is blue.'],
+        '老师要的是⑤：my、your 各造一句自己的，先说再写。①–④ 按练习册实际题目做。',
+      ),
+    ],
+  },
+  {
+    date: '2026-12-02',
+    title: '12 月 2 日 · 周三',
+    cards: [
+      {
+        kind: 'word',
+        word: 'his',
+        tag: 'Sight Words 28',
+        meaning: '他的',
+        spell: ['H', 'I', 'S'],
+        tip: 'he 👦 → his. It belongs to a boy.',
+        sentences: ['It is his bag.', 'His name is Tom.', 'His hat is big.'],
+        remember: { say: 'his bag', not: 'he bag' },
+      },
+      {
+        kind: 'word',
+        word: 'her',
+        tag: 'Sight Words 29',
+        meaning: '她的',
+        spell: ['H', 'E', 'R'],
+        tip: 'she 👧 → her. It belongs to a girl.',
+        sentences: ['Her bag is red.', 'Her name is Mia.', 'It is her dog.'],
+        remember: { say: 'her bag', not: 'she bag' },
+      },
+      {
+        kind: 'talk',
+        title: 'His or Her?',
+        tag: 'Say it · Boy: his · Girl: her',
+        tip: 'A boy 👦 → his. A girl 👧 → her.',
+        talk: [
+          { q: 'Is it Tom’s hat?', a: 'Yes, it is his hat.' },
+          { q: 'Is it Mia’s bag?', a: 'Yes, it is her bag.' },
+          { q: 'What is his name?', a: 'His name is Tom.' },
+          { q: 'What is her name?', a: 'Her name is Mia.' },
+        ],
+      },
+      workbook(
+        [
+          [28, 'his', '题目以练习册为准'],
+          [29, 'her', '题目以练习册为准'],
+        ],
+        ['His name is Tom.', 'It is his ball.', 'Her bag is red.', 'Her name is Mia.'],
+        '老师要的是⑤：his、her 各造一句自己的，先说再写。①–④ 按练习册实际题目做。',
+      ),
+    ],
+  },
+  {
+    date: '2026-12-03',
+    title: '12 月 3 日 · 周四',
+    cards: [
+      {
+        kind: 'word',
+        word: 'it',
+        tag: 'Sight Words 25',
+        meaning: '它',
+        spell: ['I', 'T'],
+        tip: 'Hold a toy cat 🐱 Point to the cat: It is my cat.',
+        family: [
+          { head: 'h', tail: 'it' },
+          { head: 's', tail: 'it' },
+          { head: 'b', tail: 'it' },
+          { head: 'k', tail: 'it' },
+        ],
+        sentences: ['It is my cat.', 'It is a book.', 'It is red.'],
+        remember: { say: 'It is a cat.', not: 'It a cat.' },
+      },
+      {
+        kind: 'word',
+        word: 'its',
+        tag: 'Sight Words 31',
+        meaning: '它的',
+        spell: ['I', 'T', 'S'],
+        tip: 'Same toy cat! Point to the cat: It is my cat. Point to the tail: Its tail is long. No ’ in its!',
+        sentences: ['It is my cat. Its tail is long.', 'Its ears are long.', 'Its color is red.'],
+        remember: { say: 'Its tail is long.', not: 'It’s tail is long.' },
+      },
+      poster("Let's Learn ITS!", 'u4-lets-learn-its', ['Its tail is long.', 'Its ears are long.', 'Its ball is red.', 'Its nest is small.', 'Its leaves are green.', 'Its wheels are black.']),
+      {
+        kind: 'match',
+        title: 'Its … is or are?',
+        tag: 'Unit 4 · Game',
+        tip: 'One thing: is ☝️ Two or more: are ✌️ 写字慢的话，这个游戏玩一半就行。',
+        choices: ['is', 'are'],
+        items: [
+          { who: 'Its tail', answer: 'is', sentences: ['Its tail is long.', 'Its tail is white.'] },
+          { who: 'Its ears', answer: 'are', sentences: ['Its ears are long.', 'Its ears are pink.'] },
+          { who: 'Its color', answer: 'is', sentences: ['Its color is red.', 'Its color is blue.'] },
+          { who: 'Its wheels', answer: 'are', sentences: ['Its wheels are round.', 'Its wheels are black.'] },
+          { who: 'Its nest', answer: 'is', sentences: ['Its nest is small.', 'Its nest is in the tree.'] },
+          { who: 'Its windows', answer: 'are', sentences: ['Its windows are shiny.', 'Its windows are big.'] },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Its Sentences 1–2',
+        tag: 'Notebook · Homework',
+        tip: '先找家里一个玩具或小动物说出来，再写。一句用 is，一句用 are。检查：句首大写，句末有句号。',
+        items: [
+          { n: '1', text: 'Its ____ is ____.', options: ['Its tail is long.', 'Its color is red.'] },
+          { n: '2', text: 'Its ____ are ____.', options: ['Its ears are big.', 'Its wheels are round.'] },
+        ],
+      },
+      workbook(
+        [
+          [25, 'it', '题目以练习册为准'],
+          [31, 'its', '题目以练习册为准'],
+        ],
+        ['It is my cat.', 'It is big.', 'Its tail is long.', 'Its ears are small.'],
+        '老师要的是⑤：it、its 各造一句自己的，先说再写。①–④ 按练习册实际题目做。',
+      ),
+    ],
+  },
+  {
+    date: '2026-12-04',
+    title: '12 月 4 日 · 周五',
+    cards: [
+      {
+        kind: 'word',
+        word: 'our',
+        tag: 'Sight Words 30',
+        meaning: '我们的',
+        spell: ['O', 'U', 'R'],
+        tip: 'we 🤝 → our. It belongs to us.',
+        sentences: ['This is our home.', 'Our class is fun.', 'Our teacher is kind.'],
+        remember: { say: 'our home', not: 'we home' },
+      },
+      {
+        kind: 'word',
+        word: 'their',
+        tag: 'Sight Words 32',
+        meaning: '他们的',
+        spell: ['T', 'H', 'E', 'I', 'R'],
+        tip: 'they 👫 → their. It belongs to them.',
+        sentences: ['Their ball is blue.', 'This is their house.', 'Their toys are in the box.'],
+        remember: { say: 'their ball', not: 'they ball' },
+      },
+      poster('Whose Is It?', 'u4-whose-is-it', ['This is my book.', 'Her bag is red.', 'Their ball is blue.', 'Its tail is long.']),
+      {
+        kind: 'talk',
+        title: 'Which Is Longer?',
+        tag: 'Warm-up · Compare',
+        tip: 'Take two real pencils. Put them side by side. Look, then say it!',
+        talk: [
+          { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },
+          { q: 'Which pencil is shorter?', a: 'The red pencil is shorter than the blue pencil.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Its Sentence 3',
+        tag: 'Notebook · Homework',
+        tip: '今天只写 1 句，换一样新东西（不用小猫了）。检查 is / are 对不对。',
+        items: [{ n: '3', text: 'Its ____ is / are ____.', options: ['Its nose is small.', 'Its eyes are black.'] }],
+      },
+      workbook(
+        [
+          [30, 'our', '题目以练习册为准'],
+          [32, 'their', '题目以练习册为准'],
+        ],
+        ['This is our home.', 'Our class is fun.', 'Their ball is blue.', 'Their toys are in the box.'],
+        '老师要的是⑤：our、their 各造一句自己的。写完这两句，8 个词的练习册就全写完了。',
+      ),
+    ],
+  },
+  {
+    date: '2026-12-05',
+    title: '12 月 5 日 · 周六',
+    cards: [
+      {
+        kind: 'review',
+        title: 'Jobs & Work',
+        tag: 'Jobs & Work · Words',
+        words: [
+          { word: 'earn', sentence: 'People work to earn money.' },
+          { word: 'waiter', sentence: 'A waiter serves food.' },
+          { word: 'cook', sentence: 'A cook makes food in the kitchen.' },
+          { word: 'farmer', sentence: 'A farmer grows food.' },
+          { word: 'mail carrier', sentence: 'A mail carrier delivers the mail.' },
+          { word: 'police officer', sentence: 'A police officer keeps us safe.' },
+          { word: 'firefighter', sentence: 'A firefighter puts out fires.' },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'At the Restaurant',
+        tag: 'Act it out · Service jobs',
+        tip: 'Mum or Dad is the waiter, you order. Then switch! waiter 读 “way-ter”。做饭的人是 cook，不是 cooker（cooker 是锅）。',
+        talk: [
+          { q: 'Good afternoon. What would you like to have today?', a: 'I would like noodles, please.' },
+          { q: 'Here is the menu.', a: 'Thank you.' },
+          { q: 'Who writes down your order?', a: 'The waiter writes down my order.' },
+          { q: 'Who makes the food in the kitchen?', a: 'The cook makes the food.' },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'Why Do People Work?',
+        tag: 'Say it · Jobs',
+        tip: 'Service jobs help people. Community jobs help our town.',
+        talk: [
+          { q: 'Why do people do jobs?', a: 'People work to earn money.' },
+          { q: 'What does a waiter do?', a: 'A waiter serves food.' },
+          { q: 'What does a mail carrier do?', a: 'A mail carrier delivers the mail.' },
+          { q: 'Name a community job.', a: 'A firefighter. A police officer. A mail carrier.' },
+          { q: 'What do you want to be?', a: 'I want to be a doctor.' },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'Island or Lake?',
+        tag: 'Warm-up · You ask!',
+        tip: 'Draw an island and a lake. You are the teacher: ask Mum or Dad!',
+        talk: [
+          { q: 'What do we call land that is surrounded by water?', a: 'An island.' },
+          { q: 'What do we call water that is surrounded by land?', a: 'A lake.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Its Sentences 4–5',
+        tag: 'Notebook · Homework',
+        tip: '挑一个最喜欢的玩具，先说再写，凑够 5 句 its。写完这周两项作业就都完成啦。',
+        items: [
+          { n: '4', text: 'Its ____ is ____.', options: ['Its fur is soft.', 'Its color is pink.'] },
+          { n: '5', text: 'Its ____ are ____.', options: ['Its eyes are big.', 'Its legs are short.'] },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-06',
+    title: '12 月 6 日 · 周日',
+    cards: [
+      { kind: 'review', title: 'My 8 Words', tag: 'Unit 4 · Dictation', words: U4_WORDS },
+      {
+        kind: 'paper',
+        title: 'Word List',
+        tag: `${U4} · p.22–23`,
+        tip: '课本第 22–23 页课上没填完的才补：补字母，勾出会读的词。',
+        bank: U4_WORDS.map((w) => w.word),
+        items: [],
+      },
+      {
+        kind: 'talk',
+        title: 'Be the Teacher!',
+        tag: 'Say it all · This week',
+        tip: '“Yoyo，今天我没去上伊顿，你教教我这周学了什么？”桌上放玩具车、菜单、岛湖图、两支笔，让她挑着讲。下面的问题只在她卡住时用；讲完车换成小兔，看她能不能自己从 Its wheels are round 换到 Its ears are long。',
+        talk: [
+          { q: 'Whose book is it?', a: 'It is my book.' },
+          { q: 'Is it Tom’s bag or Mia’s bag?', a: 'It is her bag.' },
+          { q: 'Look at the cat. Tell me about its tail.', a: 'Its tail is long.' },
+          { q: 'Look at the car. Tell me about its wheels.', a: 'Its wheels are round.' },
+          { q: 'Why do people do jobs?', a: 'People work to earn money.' },
+          { q: 'What does a waiter do?', a: 'A waiter serves food.' },
+          { q: 'What does a mail carrier do?', a: 'A mail carrier delivers the mail.' },
+          { q: 'What do we call land that is surrounded by water?', a: 'An island.' },
+          { q: 'What do we call water that is surrounded by land?', a: 'A lake.' },
+          { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },
+        ],
+      },
+    ],
+  },
 ]
 
 /** 海报的图片地址（部署在子路径下） */
@@ -1150,9 +1481,19 @@ export function lessonFor(today: string): EtonLesson | undefined {
   return ETON_LESSONS.find((l) => l.date === today)
 }
 
+/** 某个词在伊顿课上第一次出单词卡是哪天（只看 from 之后的课） */
+function wordCardDays(from: number): Map<string, string> {
+  const days = new Map<string, string>()
+  for (const l of [...ETON_LESSONS].sort((a, b) => a.date.localeCompare(b.date)))
+    if (Date.parse(l.date) >= from)
+      for (const c of l.cards) if (c.kind === 'word' && !days.has(c.word.toLowerCase())) days.set(c.word.toLowerCase(), l.date)
+  return days
+}
+
 /**
  * 拼词先用伊顿最近要默写的词（标着 Dictation / Spelling 的复习卡）：
- * 前两周到后一周的课里找，新的单元排前面；一个字母的词（I）不用练。
+ * 前两周到后一周的课里找，但只给课上已经学过的词（单词卡那天到了；没有单词卡的看复习卡那天）——
+ * 今天单词卡上的词排最前，再是新单元、旧单元；一个字母的词（I）不用练。
  */
 export function etonSpellWords(today: string): { word: string; sentence: string }[] {
   const day = Date.parse(today)
@@ -1160,10 +1501,21 @@ export function etonSpellWords(today: string): { word: string; sentence: string 
     const d = (Date.parse(l.date) - day) / 86400000
     return d >= -13 && d <= 6
   }).sort((a, b) => b.date.localeCompare(a.date))
-  const units = new Map<string, { word: string; sentence: string }[]>()
+  const cardDay = wordCardDays(day - 13 * 86400000)
+  const units = new Map<string, { list: { word: string; sentence: string }[]; date: string }>()
   for (const l of near)
     for (const c of l.cards)
-      if (c.kind === 'review' && /dictation|spelling/i.test(c.tag) && !units.has(c.tag)) units.set(c.tag, c.words)
+      if (c.kind === 'review' && /dictation|spelling/i.test(c.tag) && !units.has(c.tag)) units.set(c.tag, { list: c.words, date: l.date })
   const seen = new Set<string>()
-  return [...units.values()].flat().filter((w) => /^[a-z]{2,}$/i.test(w.word) && !seen.has(w.word.toLowerCase()) && seen.add(w.word.toLowerCase()))
+  const words = [...units.values()].flatMap(({ list, date }) =>
+    list.filter((w) => (cardDay.get(w.word.toLowerCase()) ?? date) <= today).map((w) => ({ ...w, taught: cardDay.get(w.word.toLowerCase()) ?? date })),
+  )
+  const picked = words.filter((w) => /^[a-z]{2,}$/i.test(w.word) && !seen.has(w.word.toLowerCase()) && seen.add(w.word.toLowerCase()))
+  return [...picked.filter((w) => w.taught === today), ...picked.filter((w) => w.taught !== today)].map(({ word, sentence }) => ({ word, sentence }))
+}
+
+/** 今天伊顿单词卡上、又要默写的词：这几个就是今天拼写的新词 */
+export function etonTodayWords(today: string): string[] {
+  const cardDay = wordCardDays(Date.parse(today))
+  return etonSpellWords(today).map((w) => w.word).filter((w) => cardDay.get(w.toLowerCase()) === today)
 }

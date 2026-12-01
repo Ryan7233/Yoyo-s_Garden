@@ -4,7 +4,7 @@ import type { SpellKind, SpellResult, SpellSession } from '../data/types'
 import { SPELLING_QUIZ_TASK_ID, SPELLING_TASK_ID } from '../data/tasks'
 import { SIGHT_WORDS, classifySpellWord } from '../data/spelling'
 import { WORDS_KIDS } from '../data/wordsKids'
-import { etonSpellWords } from '../data/etonLessons'
+import { etonSpellWords, etonTodayWords } from '../data/etonLessons'
 import {
   SPELL_NEW_PER_DAY, applySpellResult, autoPick, markKnownWord, newSpellWord, regradeSpellResult, requeueWord, spellPath, toSchoolDay,
 } from '../engine/spelling'
@@ -54,13 +54,30 @@ export async function addSpellWords(childId: string, list: NewSpellWord[], today
   })
 }
 
-/** 上学日打开花园时，今天还没有新词就按顺序自动补 1 个（“拼 3 个词”关掉或今天没安排时不补） */
+/**
+ * 上学日打开花园时，今天还没有新词就按顺序自动补 1 个（“拼 3 个词”关掉或今天没安排时不补）。
+ * 伊顿课今天有单词卡：今天学的这几个词就是今天的新词——自动给了、还没练的别的词先拿掉（以后还会按顺序再给）。
+ */
 export async function topUpSpellWords(childId: string, today: string, now = new Date()): Promise<string[]> {
   return db.transaction('rw', [db.tasks, db.spellWords], async () => {
     const task = await db.tasks.get(SPELLING_TASK_ID)
     if (!task || task.childId !== childId || !isScheduledOn(task, today)) return []
-    const words = await db.spellWords.where('childId').equals(childId).toArray()
-    const picks = autoPick(words, spellPathFor(today), today)
+    let words = await db.spellWords.where('childId').equals(childId).toArray()
+    const lesson = etonTodayWords(today)
+    const inBook = new Set(words.map((w) => w.word))
+    if (lesson.some((w) => !inBook.has(w))) {
+      const keep = new Set(lesson)
+      const stale = words.filter((w) => w.source === 'auto' && w.step === 0 && w.misses === 0 && !keep.has(w.word))
+      if (stale.length) {
+        await db.spellWords.bulkDelete(stale.map((w) => w.id))
+        words = words.filter((w) => !stale.includes(w))
+      }
+    }
+    // 今天课上的词一定加上（不管还有没有以前没练完的新词）；没有伊顿单词卡的日子照旧补 1 个
+    const have = new Set(words.map((w) => w.word))
+    const picks: { word: string; zh?: string }[] = lesson.length
+      ? lesson.filter((w) => !have.has(w)).map((word) => ({ word }))
+      : autoPick(words, spellPathFor(today), today)
     // 同一时刻加的几个词，用毫秒错开，保持顺序
     await db.spellWords.bulkAdd(picks.map((p, i) => newSpellWord({
       id: uid(), childId, word: p.word, kind: classifySpellWord(p.word), source: 'auto',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lessonFor } from './etonLessons'
+import { etonSpellWords, etonTodayWords, lessonFor } from './etonLessons'
 
 describe('伊顿英语课', () => {
   it('只在课程那一天显示，前一天和第二天都没有', () => {
@@ -99,5 +99,51 @@ describe('Room on the Broom 复述作业（11/24–11/29）', () => {
   it('老师的词不进拼词（标签里没有 Dictation / Spelling）', () => {
     const r = lessonFor('2026-11-27')!.cards.find((c) => c.kind === 'review')
     expect(r && /dictation|spelling/i.test(r.tag)).toBe(false)
+  })
+})
+
+describe('Unit 4 It Is My Book（12/1–12/6）', () => {
+  const kinds = (d: string) => lessonFor(d)?.cards.map((c) => c.kind)
+  it('周二到周日每天都有，周四练 its，周日全说一遍', () => {
+    expect(kinds('2026-12-01')).toEqual(['word', 'word', 'talk', 'paper'])
+    expect(kinds('2026-12-02')).toEqual(['word', 'word', 'talk', 'paper'])
+    expect(kinds('2026-12-03')).toEqual(['word', 'word', 'poster', 'match', 'paper', 'paper'])
+    expect(kinds('2026-12-04')).toEqual(['word', 'word', 'poster', 'talk', 'paper', 'paper'])
+    expect(kinds('2026-12-05')).toEqual(['review', 'talk', 'talk', 'talk', 'paper'])
+    expect(kinds('2026-12-06')).toEqual(['review', 'paper', 'talk'])
+  })
+  it('8 个新词每个都有单词卡；its 的 5 句分周四 2、周五 1、周六 2；每天手写不超过 4 句', async () => {
+    const { existsSync } = await import('node:fs')
+    const words = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'].flatMap((d) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'word' ? [c.word] : [])))
+    expect(words.sort()).toEqual(['her', 'his', 'it', 'its', 'my', 'our', 'their', 'your'])
+    const written = (d: string) => lessonFor(d)!.cards.reduce((n, c) => n + (c.kind === 'paper' ? (c.title.startsWith('Its') ? c.items.length : c.items.length - 1) : 0), 0)
+    expect(['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05'].map(written)).toEqual([2, 2, 4, 3, 2])
+    const its = ['2026-12-03', '2026-12-04', '2026-12-05'].flatMap((d) => lessonFor(d)!.cards.filter((c) => c.kind === 'paper' && c.title.startsWith('Its')))
+    expect(its.flatMap((c) => (c.kind === 'paper' ? c.items : []))).toHaveLength(5)
+    for (const d of ['2026-12-03', '2026-12-04'])
+      for (const c of lessonFor(d)!.cards) if (c.kind === 'poster') expect(existsSync(`public/${c.image}`)).toBe(true)
+  })
+  it('周日的 8 个词进拼词，职业词不进', () => {
+    expect(etonSpellWords('2026-12-06').slice(0, 8).map((w) => w.word)).toEqual(['it', 'my', 'your', 'his', 'her', 'our', 'its', 'their'])
+    const jobs = lessonFor('2026-12-05')!.cards.find((c) => c.kind === 'review')
+    expect(jobs && /dictation|spelling/i.test(jobs.tag)).toBe(false)
+  })
+})
+
+describe('每日拼写跟伊顿当天的词走', () => {
+  it('当天单词卡上的词就是当天的新词，周末和周一没有', () => {
+    expect(etonTodayWords('2026-12-01')).toEqual(['my', 'your'])
+    expect(etonTodayWords('2026-12-02')).toEqual(['his', 'her'])
+    expect(etonTodayWords('2026-12-03')).toEqual(['it', 'its'])
+    expect(etonTodayWords('2026-12-04')).toEqual(['our', 'their'])
+    expect(etonTodayWords('2026-12-05')).toEqual([])
+    expect(etonTodayWords('2026-11-30')).toEqual([])
+  })
+  it('课上还没学的词不提前出：周二只有 my、your，再接 Unit 3 的词', () => {
+    const w = etonSpellWords('2026-12-01').map((x) => x.word)
+    expect(w.slice(0, 2)).toEqual(['my', 'your'])
+    expect(w).not.toContain('his')
+    expect(w).not.toContain('its')
+    expect(w).toContain('they')
   })
 })
