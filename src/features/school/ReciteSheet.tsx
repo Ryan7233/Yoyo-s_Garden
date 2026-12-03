@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ReciteText } from '../../data/reciteTexts'
+import { reciteVerb, type ReciteText } from '../../data/reciteTexts'
 import { Modal } from '../../ui/Modal'
 import './school.css'
 
@@ -20,7 +20,7 @@ export function ReciteSheet({ texts, today, onFinish, onClose }: { texts: Recite
           <div className="recite-tabs" role="tablist">
             {texts.map((t, i) => (
               <button key={t.title} role="tab" aria-selected={i === at} className={`btn ${i === at ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setAt(i)}>
-                {counts[i] >= goalOf(t) ? '✓ ' : ''}{t.kind === 'read' ? '读' : '背'}《{t.title}》
+                {counts[i] >= goalOf(t) ? '✓ ' : ''}{reciteVerb(t)}《{t.title}》
               </button>
             ))}
           </div>
@@ -30,9 +30,9 @@ export function ReciteSheet({ texts, today, onFinish, onClose }: { texts: Recite
           {onFinish ? (
             <button className="btn btn-primary btn-big" disabled={left.length > 0} onClick={async () => { await onFinish(); onClose() }}>
               {left.length === 0
-                ? '✋ 读 / 背给爸爸妈妈听'
+                ? `✋ ${[...new Set(texts.map(reciteVerb))].join(' / ')}给爸爸妈妈听`
                 : left.length === 1 && left[0] === text
-                  ? goalOf(text) > 1 ? `再${text.kind === 'read' ? '读' : '背'} ${goalOf(text) - counts[at]} 遍就能交` : `先${text.kind === 'read' ? '读' : '背'}一遍再交`
+                  ? goalOf(text) > 1 ? `再${reciteVerb(text)} ${goalOf(text) - counts[at]} 遍就能交` : `先${reciteVerb(text)}一遍再交`
                   : `还有《${left.map((t) => t.title).join('》《')}》`}
             </button>
           ) : (
@@ -51,10 +51,13 @@ function ReciteBody({ text, today, times, onTimes }: { text: ReciteText; today: 
   const [peek, setPeek] = useState<Set<string>>(new Set())
   const setTimes = onTimes
   const read = text.kind === 'read'
+  const tell = text.kind === 'tell'
   const goal = text.goal ?? 1
-  const verb = read ? '读' : '背'
+  const verb = reciteVerb(text)
   const days = Math.round((Date.parse(text.due) - Date.parse(today)) / 86400000)
-  const when = !text.dueLabel
+  const when = tell
+    ? '今天讲给爸爸妈妈听'
+    : !text.dueLabel
     ? read ? '读熟它' : '这几天把它背熟'
     : read
     ? days <= 0 ? `今天有${text.dueLabel}` : days === 1 ? `明天有${text.dueLabel}，今天读熟它` : `${text.dueLabel}还有 ${days} 天`
@@ -69,13 +72,14 @@ function ReciteBody({ text, today, times, onTimes }: { text: ReciteText; today: 
 
   return (
     <>
-        <h2 className="modal-title">{read ? `📖 读熟《${text.title}》` : `🎙️ 背课文《${text.title}》`}</h2>
+        <h2 className="modal-title">{read ? `📖 读熟《${text.title}》` : tell ? `🗣️ 讲故事《${text.title}》` : `🎙️ 背课文《${text.title}》`}</h2>
         <p className="recite-due">⏰ {when}</p>
 
         {read && <p className="hint recite-hint">大声读，读得慢一点、清楚一点，至少读 {goal} 遍。</p>}
-        {!read && <div className="recite-modes" role="group" aria-label="怎么背">
-          <button className={`btn ${hide ? 'btn-ghost' : 'btn-primary'}`} aria-pressed={!hide} onClick={() => { setHide(false); setPeek(new Set()) }}>👀 看着读</button>
-          <button className={`btn ${hide ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={hide} onClick={() => { setHide(true); setPeek(new Set()) }}>🙈 遮住背</button>
+        {tell && <p className="hint recite-hint">下面是故事的样子，不用一字不差，用自己的话讲。先看着讲一遍，再遮住讲。</p>}
+        {!read && <div className="recite-modes" role="group" aria-label={`怎么${verb}`}>
+          <button className={`btn ${hide ? 'btn-ghost' : 'btn-primary'}`} aria-pressed={!hide} onClick={() => { setHide(false); setPeek(new Set()) }}>👀 看着{tell ? '讲' : '读'}</button>
+          <button className={`btn ${hide ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={hide} onClick={() => { setHide(true); setPeek(new Set()) }}>🙈 遮住{verb}</button>
         </div>}
         {hide && <p className="hint recite-hint">每句只露出第一个字，想不起来就点那一句看一眼。</p>}
 

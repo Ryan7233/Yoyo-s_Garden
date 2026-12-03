@@ -10,7 +10,7 @@ describe('11/24 作业', () => {
     expect(recitesFor('2026-11-24').map((t) => [t.title, t.kind ?? 'recite'])).toEqual([['江南', 'recite']])
     expect(recitesFor('2026-11-30').map((t) => t.title)).toEqual(['江南', '雨点儿'])
     expect(recitesFor('2026-12-01').map((t) => t.title)).toEqual(['雨点儿'])
-    expect(recitesFor('2026-12-05')).toHaveLength(0)
+    expect(recitesFor('2026-12-08')).toHaveLength(0)
   })
   it('看图写拼音周二到周五每天一部分，正好 81 个词，下周一复默', () => {
     const n = ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].map((d) => pinyinCardFor(d)?.answers?.length)
@@ -52,5 +52,20 @@ describe('12/1 作业', () => {
     expect(c?.answers).toHaveLength(43)
     expect(c?.title).toContain('明天默写')
     expect(mathHomeworkFor('2026-12-01')?.prompts.map((p) => p.kind)).toEqual(['我会算了', '我会想办法', '我会解决问题', '我会找规律'])
+  })
+})
+
+describe('12/3 作业', () => {
+  it('《对韵歌》读熟 + 背前两句，《拔萝卜》讲一讲；《雨点儿》不再挂', () => {
+    const t = recitesFor('2026-12-03')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['对韵歌（前两句）', 'recite'], ['对韵歌', 'read'], ['拔萝卜', 'tell']])
+    expect(t[0].paragraphs.flat().join('')).toBe('云对雨，雪对风。花对树，鸟对虫。')
+    expect(t[1].paragraphs.flat().join('')).toBe('云对雨，雪对风。花对树，鸟对虫。山清对水秀，柳绿对桃红。')
+    expect(t[2].words?.[0].items).toEqual(['老公公', '老婆婆', '小姑娘', '小狗', '小猫', '小老鼠'])
+    expect(recitesFor('2026-12-05').map((x) => x.title)).toEqual(['对韵歌（前两句）'])
+    expect(new Set(t.map((x) => x.title)).size).toBe(t.length)
+  })
+  it('数学 10 以内口算', () => {
+    expect(mathHomeworkFor('2026-12-03')?.title).toBe('10 以内口算')
   })
 })

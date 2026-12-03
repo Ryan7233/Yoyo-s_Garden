@@ -2,11 +2,12 @@
  * 要背的课文：从布置那天到老师检查那天都显示在“课文背诵”上。
  * 先看着读，再“遮住背”：每句只露出第一个字，想不起来点一下那句看一眼。
  * 只要“读熟”的课文（kind: 'read'）也挂在“课文朗读和背诵”上，读够 goal 遍才能交。
+ * 在家“讲一讲”的故事（kind: 'tell'）也放这里：给的是讲故事的提示，不用背原文。
  */
 export interface ReciteText {
   title: string
-  /** 默认 'recite' 背诵；'read' 只要读熟 */
-  kind?: 'recite' | 'read'
+  /** 默认 'recite' 背诵；'read' 只要读熟；'tell' 用自己的话讲给家长听 */
+  kind?: 'recite' | 'read' | 'tell'
   /** 至少读/背几遍才能交，默认 1 */
   goal?: number
   /** 第一天和老师检查那天（含） */
@@ -24,6 +25,13 @@ export interface ReciteText {
 const JIANGNAN = [
   ['江南／可采莲，', '莲叶／何田田。', '鱼戏／莲叶间。'],
   ['鱼戏／莲叶东，', '鱼戏／莲叶西，', '鱼戏／莲叶南，', '鱼戏／莲叶北。'],
+]
+
+/** 《对韵歌》2024 新版一年级上册识字，三句 */
+const DUIYUNGE = [
+  ['云对雨，', '雪对风。'],
+  ['花对树，', '鸟对虫。'],
+  ['山清对水秀，', '柳绿对桃红。'],
 ]
 
 export const RECITE_TEXTS: ReciteText[] = [
@@ -69,13 +77,13 @@ export const RECITE_TEXTS: ReciteText[] = [
     paragraphs: JIANGNAN,
   },
   {
-    // 11/27：读至少三遍、会读课后词语。下周有《雨点儿》录像课（哪天没说），先挂到下周五
+    // 11/27：读至少三遍、会读课后词语。录像课在 11/30 周一，12/1 听写完，12/3 起换成《对韵歌》
     // 2024 新版第 10 课：“从云彩里落下来”（旧版是“飘落”），最后一句“开出了红的花，长出了绿的草”
     title: '雨点儿',
     kind: 'read',
     goal: 3,
     from: '2026-11-27',
-    due: '2026-12-04',
+    due: '2026-12-02',
     paragraphs: [
       ['数不清的雨点儿，', '从云彩里落下来。'],
       ['半空中，', '大雨点儿问小雨点儿：', '“你要到哪里去？”'],
@@ -89,14 +97,55 @@ export const RECITE_TEXTS: ReciteText[] = [
       { title: '注意“不”的读音', tip: '后面的字是第四声，“不”读 bú', items: ['不（bù）多', '不（bù）行', '不（bù）久', '不（bú）用', '不（bú）去'] },
     ],
   },
+  {
+    // 12/3：自读读熟练。2024 新版识字《对韵歌》，全文三句
+    title: '对韵歌',
+    kind: 'read',
+    goal: 3,
+    from: '2026-12-03',
+    due: '2026-12-04',
+    paragraphs: DUIYUNGE,
+    words: [
+      { title: '找一找，谁和谁是一对', tip: '读的时候，对上的两个词读得响一点', items: ['云 — 雨', '雪 — 风', '花 — 树', '鸟 — 虫', '山清 — 水秀', '柳绿 — 桃红'] },
+    ],
+  },
+  {
+    // 12/3：会背前两句（老师没说哪天查，先挂到下周一）
+    title: '对韵歌（前两句）',
+    from: '2026-12-03',
+    due: '2026-12-07',
+    paragraphs: DUIYUNGE.slice(0, 2),
+  },
+  {
+    // 12/3：在家讲一讲。2024 新版语文园地五“和大人一起读”《拔萝卜》：老公公→老婆婆→小姑娘→小狗→小猫→小老鼠
+    title: '拔萝卜',
+    kind: 'tell',
+    from: '2026-12-03',
+    due: '2026-12-03',
+    paragraphs: [
+      ['老公公种了一个萝卜。', '萝卜长大了，老公公去拔萝卜。'],
+      ['老公公拉着萝卜叶子，', '“嗨哟！嗨哟！”拔呀拔，拔不动。'],
+      ['老公公喊老婆婆来帮忙。', '老婆婆喊小姑娘来帮忙。', '小姑娘喊小狗来帮忙。', '小狗喊小猫来帮忙。', '小猫喊小老鼠来帮忙。'],
+      ['小老鼠拉着小猫，小猫拉着小狗……', '“嗨哟！嗨哟！”', '大萝卜拔出来了！'],
+    ],
+    words: [
+      { title: '谁来帮忙？按顺序记住', tip: '一个喊一个，越来越小', items: ['老公公', '老婆婆', '小姑娘', '小狗', '小猫', '小老鼠'] },
+      { title: '讲的时候学一学', items: ['嗨哟！嗨哟！', '拔呀拔', '拔不动', '快来帮忙拔萝卜！'] },
+    ],
+  },
 ]
 
-/** 今天“课文朗读和背诵”上的全部课文：要背的在前，读熟的在后 */
+/** 今天“课文朗读和背诵”上的全部课文：要背的在前，读熟的、要讲的在后 */
 export function recitesFor(today: string): ReciteText[] {
-  return [reciteFor(today, 'recite'), ...RECITE_TEXTS.filter((t) => t.kind === 'read' && t.from <= today && today <= t.due)].filter((t): t is ReciteText => !!t)
+  return [reciteFor(today, 'recite'), ...RECITE_TEXTS.filter((t) => (t.kind === 'read' || t.kind === 'tell') && t.from <= today && today <= t.due)].filter((t): t is ReciteText => !!t)
+}
+
+/** 读 / 背 / 讲 */
+export function reciteVerb(t: ReciteText): string {
+  return t.kind === 'read' ? '读' : t.kind === 'tell' ? '讲' : '背'
 }
 
 /** 某一类的第一篇 */
-export function reciteFor(today: string, kind: 'recite' | 'read' = 'recite'): ReciteText | undefined {
+export function reciteFor(today: string, kind: NonNullable<ReciteText['kind']> = 'recite'): ReciteText | undefined {
   return RECITE_TEXTS.find((t) => (t.kind ?? 'recite') === kind && t.from <= today && today <= t.due)
 }
