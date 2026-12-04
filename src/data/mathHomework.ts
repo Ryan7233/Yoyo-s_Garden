@@ -125,6 +125,19 @@ export const MATH_HOMEWORK: MathHomework[] = [
     ],
     button: { todo: '这一步做好了', done: '✓ 做好了', left: '步' },
   },
+  {
+    // 连着第二天练口算，换个玩法：加一个一分钟挑战
+    date: '2026-12-04',
+    title: '10 以内口算 · 一分钟挑战',
+    teacher: '数学：自主练习 10 以内口算。',
+    where: '拿口算本，或者请爸爸妈妈出 10 以内的加减法。今天多一个一分钟挑战。',
+    prompts: [
+      { kind: '算一组', means: '10 道 10 以内加减法', ask: '先说出得数，再写下来，算对最重要。', shape: '4 + 5 = 9　10 − 7 = 3' },
+      { kind: '一分钟挑战', means: '爸爸妈妈计时 1 分钟', ask: '爸爸妈妈一道一道念，你说得数。一分钟能说对几道？记下来，下次比一比。', shape: '⏱️ 1 分钟 → 对了 □ 道' },
+      { kind: '错的再练', means: '错的和慢的', ask: '把错的、想了很久的题再说两遍，越说越快。', shape: '又对又快' },
+    ],
+    button: { todo: '这一步做好了', done: '✓ 做好了', left: '步' },
+  },
 ]
 
 export function mathHomeworkFor(today: string): MathHomework | undefined {

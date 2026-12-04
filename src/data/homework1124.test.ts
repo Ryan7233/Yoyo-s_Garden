@@ -62,10 +62,21 @@ describe('12/3 作业', () => {
     expect(t[0].paragraphs.flat().join('')).toBe('云对雨，雪对风。花对树，鸟对虫。')
     expect(t[1].paragraphs.flat().join('')).toBe('云对雨，雪对风。花对树，鸟对虫。山清对水秀，柳绿对桃红。')
     expect(t[2].words?.[0].items).toEqual(['老公公', '老婆婆', '小姑娘', '小狗', '小猫', '小老鼠'])
-    expect(recitesFor('2026-12-05').map((x) => x.title)).toEqual(['对韵歌（前两句）'])
+    expect(recitesFor('2026-12-05').map((x) => x.title)).toEqual(['对韵歌'])
     expect(new Set(t.map((x) => x.title)).size).toBe(t.length)
   })
   it('数学 10 以内口算', () => {
     expect(mathHomeworkFor('2026-12-03')?.title).toBe('10 以内口算')
+  })
+})
+
+describe('12/4 作业', () => {
+  it('《对韵歌》背全文带课后字词；拼音二三四单元 81 个；数学一分钟挑战', () => {
+    const t = recitesFor('2026-12-04')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['对韵歌', 'recite']])
+    expect(t[0].paragraphs).toHaveLength(3)
+    expect(t[0].words?.[0].items).toHaveLength(7)
+    expect(pinyinCardFor('2026-12-04')?.answers).toHaveLength(81)
+    expect(mathHomeworkFor('2026-12-04')?.prompts.map((p) => p.kind)).toEqual(['算一组', '一分钟挑战', '错的再练'])
   })
 })

@@ -166,6 +166,14 @@ export const PINYIN_CARDS: PinyinCard[] = [
     tip: '明天默写。第四单元两页一起复习，上周都练过。先写第一页 26 个，歇一会儿再写第二页 17 个。写完点“对答案”，错的圈出来，睡前再读两遍。',
     answers: [...U4A, ...U4B],
   },
+  {
+    // 12/4 周五：二三四单元全部复习，还要再默写（哪天没说）。三页拼成一张长图
+    date: '2026-12-04',
+    title: '看图写拼音复习 · 第二、三、四单元（还要再默写）',
+    image: 'pinyin/review-u234.jpg',
+    tip: '老师还要再默写一次。一共 81 个词，分三次写：第二单元 9 个 → 第三单元 29 个 → 第四单元 43 个，中间歇一歇。今天写不完的周末接着写（周末这张卡不弹出，写完请爸爸妈妈对）。写完点“对答案”，错的圈出来，多读几遍。',
+    answers: [...U2, ...U3, ...U4A, ...U4B],
+  },
 ]
 
 export function pinyinCardFor(today: string): PinyinCard | undefined {
