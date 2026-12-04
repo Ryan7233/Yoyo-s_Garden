@@ -8,7 +8,7 @@ import { childReportTask } from '../../db/actions'
 import { CHINESE_READING_TASK_ID, ENGLISH_CLASS_TASK_ID, ETON_HOMEWORK_TASK_ID, EXERCISE_TASK_ID, MATH_TASK_ID, RECITE_TASK_ID, PINYIN_TASK_ID, RAISE_HAND_TASK_ID, SPELLING_QUIZ_TASK_ID, SPELLING_TASK_ID } from '../../data/tasks'
 import { ETON_LESSONS, etonSpellWords, lessonFor, type EtonLesson } from '../../data/etonLessons'
 import { PU_LESSONS, puLessonFor } from '../../data/puLessons'
-import { recentDates } from '../../data/recent'
+import { aheadDate, recentDates } from '../../data/recent'
 import { datedTaskNoteFor, taskNoteFor } from '../../data/taskNotes'
 import { recitesFor } from '../../data/reciteTexts'
 import { TaskNoteSheet } from '../school/TaskNoteSheet'
@@ -55,9 +55,12 @@ export function TodayTasks() {
   const pinyin = pinyinCardFor(today)
   const math = mathHomeworkFor(today)
   const recites = recitesFor(today)
+  // 周六可以提前做周日的伊顿课
+  const etonAhead = aheadDate(ETON_LESSONS, today)
   // 当天有伊顿课 / 拼读卡时，点“我完成了”先弹出来，学完再交
   const lessonOf = (task: TaskDef) => {
     if (task.id === ETON_HOMEWORK_TASK_ID && lesson) return () => setSheet({ kind: 'eton', date: today })
+    if (task.id === ETON_HOMEWORK_TASK_ID && etonAhead) return () => setSheet({ kind: 'eton', date: etonAhead })
     if (task.id === ENGLISH_CLASS_TASK_ID && pu) return () => setSheet({ kind: 'pu', date: today })
     if (task.id === PINYIN_TASK_ID && pinyin) return () => setSheet({ kind: 'pinyin', date: today })
     if (task.id === MATH_TASK_ID && math) return () => setSheet({ kind: 'math', date: today })
@@ -78,7 +81,7 @@ export function TodayTasks() {
     const last = recent[kind][0]
     return last ? () => setSheet({ kind, date: last }) : undefined
   }
-  const dayPick = (kind: SheetKind, date: string) => ({ dates: recent[kind], current: date, today, onPick: (d: string) => setSheet({ kind, date: d }) })
+  const dayPick = (kind: SheetKind, date: string) => ({ dates: kind === 'eton' && etonAhead ? [etonAhead, ...recent.eton] : recent[kind], current: date, today, onPick: (d: string) => setSheet({ kind, date: d }) })
   // 只有今天的内容能交；回看的只是看看、练练
   const finishIf = (taskId: string, date: string, fn: () => Promise<unknown>) =>
     date === today && !['done', 'pending'].includes(latest.get(taskId)?.status ?? '') ? fn : undefined
@@ -225,7 +228,10 @@ export function TodayTasks() {
           lesson={shown.eton}
           days={dayPick('eton', sheet.date)}
           // 这周的作业还没打卡时，看完今天的最后一张就算交作业（等家长确认）
-          onFinish={finishIf(ETON_HOMEWORK_TASK_ID, sheet.date, () => act(() => childReportTask(child.id, ETON_HOMEWORK_TASK_ID, today)))}
+          // 周六提前做周日的课：记在周日那天
+          onFinish={sheet.date === etonAhead
+            ? ['done', 'pending'].includes(cardRecords(records, tasks, etonAhead).get(ETON_HOMEWORK_TASK_ID)?.status ?? '') ? undefined : () => act(() => childReportTask(child.id, ETON_HOMEWORK_TASK_ID, etonAhead))
+            : finishIf(ETON_HOMEWORK_TASK_ID, sheet.date, () => act(() => childReportTask(child.id, ETON_HOMEWORK_TASK_ID, today)))}
           onClose={close}
         />
       )}

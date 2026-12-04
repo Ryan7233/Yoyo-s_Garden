@@ -21,7 +21,7 @@ export function Bag() {
   const harvests = owned.filter((i) => harvestInfo(i.catalogId))
   const things = owned.filter((i) => {
     const item = getCatalogItem(i.catalogId)
-    return item && !seeds.includes(i) && !harvests.includes(i) && item.kind !== 'wallStyle' && item.kind !== 'floorStyle'
+    return item && !seeds.includes(i) && !harvests.includes(i) && item.kind !== 'wallStyle' && item.kind !== 'floorStyle' && item.kind !== 'room'
   })
   const sellInfo = selling ? harvestInfo(selling) : undefined
 

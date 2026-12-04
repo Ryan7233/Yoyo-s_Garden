@@ -146,4 +146,22 @@ describe('伊顿作业：有课的日子按天交', () => {
     // 没课的日子还是按周看
     expect(cardRecords(records, tasks, nov(10)).get('eton-homework')?.id).toBe(fri.id)
   })
+
+  it('周六提前做周日的课：记在周日，周六的课还能单独交；周日打开已经算完成', async () => {
+    // 2026-12-05 周六、12-06 周日都有课
+    const at5 = new Date(2026, 11, 5, 18, 0)
+    const coins = () => db.ledger.toArray().then((l) => balanceOf(l).coin)
+    const before = await coins()
+    const sat = await childReportTask(childId, 'eton-homework', '2026-12-05', at5)
+    const sun = await childReportTask(childId, 'eton-homework', '2026-12-06', at5)
+    expect(sun.id).not.toBe(sat.id)
+    expect(sun.date).toBe('2026-12-06')
+    await confirmRecord(sat.id, at5)
+    await confirmRecord(sun.id, at5)
+    expect(await coins()).toBe(before + 10)
+    const records = await db.taskRecords.toArray()
+    const tasks = await db.tasks.toArray()
+    expect(cardRecords(records, tasks, '2026-12-06').get('eton-homework')?.status).toBe('done')
+    expect(cardRecords(records, tasks, '2026-12-05').get('eton-homework')?.id).toBe(sat.id)
+  })
 })

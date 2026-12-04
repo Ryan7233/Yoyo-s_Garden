@@ -8,10 +8,14 @@ export interface Child {
   theme: ThemeName
   mascotName: string
   createdAt: string
-  /** 当前墙纸和地板（墙纸地板物品 id） */
+  /** 当前墙纸和地板（墙纸地板物品 id）：卧室的 */
   wallStyle?: string
   floorStyle?: string
+  /** 卧室以外各房间的墙纸和地板 */
+  roomStyles?: Partial<Record<RoomId, { wall?: string; floor?: string }>>
 }
+/** 小屋里的房间：卧室一开始就有，其他的用金币解锁 */
+export type RoomId = 'bedroom' | 'kitchen' | 'bath' | 'attic'
 export type ThemeName = 'sakura' | 'lavender' | 'mint'
 
 export type TaskCategory = 'study' | 'health' | 'sport' | 'habit'
@@ -118,7 +122,7 @@ export interface PlantSpec {
   harvestItem?: string
   needs: 'soil' | 'pond' | 'indoor'
 }
-export type CatalogKind = 'seed' | 'outdoor' | 'indoor' | 'wall' | 'wallStyle' | 'floorStyle' | 'special'
+export type CatalogKind = 'seed' | 'outdoor' | 'indoor' | 'wall' | 'wallStyle' | 'floorStyle' | 'special' | 'room'
 export interface CatalogItem {
   id: string
   kind: CatalogKind
@@ -132,6 +136,8 @@ export interface CatalogItem {
   note?: string
   /** 初始拥有，不在商店出售 */
   starter?: boolean
+  /** 这个房间的成套家具：房间解锁了才能买；kind 为 'room' 时是解锁哪个房间 */
+  room?: RoomId
 }
 
 export interface InventoryItem { id: string; childId: string; catalogId: string; count: number }
@@ -139,6 +145,8 @@ export interface PlacedItem {
   id: string
   childId: string
   scene: 'outdoor' | 'indoor'
+  /** 室内摆在哪个房间，没写就是卧室 */
+  room?: RoomId
   layer: 'ground' | 'wall'
   catalogId: string
   x: number
@@ -151,6 +159,8 @@ export interface PlantInstance {
   id: string
   childId: string
   scene: 'outdoor' | 'indoor'
+  /** 室内盆栽在哪个房间，没写就是卧室 */
+  room?: RoomId
   x: number
   y: number
   catalogId: string

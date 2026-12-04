@@ -5,6 +5,7 @@ import { syncProgress } from '../db/progress'
 import { ensureDayPlans } from '../db/plans'
 import { topUpSpellWords } from '../db/spelling'
 import type {
+  RoomId,
   Child, DayPlan, ExerciseRecord, HandRaise, InventoryItem, LedgerEntry, PlacedItem, PlantInstance, Plot, Settings, SpellSession, SpellWord, TaskDef, TaskRecord, Unlock, Wish,
 } from '../data/types'
 import { balanceOf, type Balance } from '../engine/ledger'
@@ -40,12 +41,15 @@ interface State {
   /** 打开的面板（null 表示只看场景） */
   page: Page | null
   scene: SceneName
+  /** 小屋里正在看的房间 */
+  room: RoomId
   decorating: boolean
   parentOpen: boolean
 
   load: () => Promise<void>
   go: (page: Page | null) => void
   setScene: (scene: SceneName) => void
+  setRoom: (room: RoomId) => void
   setDecorating: (on: boolean) => void
   setParentOpen: (open: boolean) => void
   tick: () => void
@@ -74,6 +78,7 @@ export const useStore = create<State>((set, get) => ({
   today: toTaskDay(new Date()),
   page: null,
   scene: 'garden',
+  room: 'bedroom',
   decorating: false,
   parentOpen: false,
 
@@ -123,6 +128,9 @@ export const useStore = create<State>((set, get) => ({
   },
   setScene(scene) {
     set({ scene })
+  },
+  setRoom(room) {
+    set({ room })
   },
   setDecorating(on) {
     set({ decorating: on, page: null })

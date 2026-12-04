@@ -1,5 +1,6 @@
 // 摆放规则与占格校验（SPEC 5.5）
-import type { CatalogItem, PlacedItem, PlantInstance, Plot } from '../data/types'
+import type { CatalogItem, PlacedItem, PlantInstance, Plot, RoomId } from '../data/types'
+import { roomOf } from '../data/rooms'
 import { BALANCE } from '../data/balance'
 import { HOUSE_RECT, ORCHARD_RECT, plantRect, type Rect } from './plots'
 import { getCatalogItem } from '../data/catalog'
@@ -82,14 +83,15 @@ export function footprintOf(item: CatalogItem, x: number, y: number): Footprint 
   return { x, y, w: item.size[0], h: item.size[1], tile: TILE_IDS.has(item.id) }
 }
 
-/** 从全部数据里取出某个场景的占格情况 */
-export function buildSceneState(scene: Scene, plots: Plot[], placed: PlacedItem[], plants: PlantInstance[]): SceneState {
+/** 从全部数据里取出某个场景的占格情况；室内只看这一个房间 */
+export function buildSceneState(scene: Scene, plots: Plot[], placed: PlacedItem[], plants: PlantInstance[], room: RoomId = 'bedroom'): SceneState {
+  const here = (p: { scene: Scene; room?: RoomId }) => p.scene === scene && (scene === 'outdoor' || roomOf(p) === room)
   return {
     plots: scene === 'outdoor' ? plots : [],
     // 池塘里的植物在池塘占格之内，不另外占格
-    plants: plants.filter((p) => p.scene === scene && !p.pondId),
+    plants: plants.filter((p) => here(p) && !p.pondId),
     placed: placed.flatMap((p) => {
-      if (p.scene !== scene) return []
+      if (!here(p)) return []
       const item = getCatalogItem(p.catalogId)
       return item ? [{ ...p, footprint: footprintOf(item, p.x, p.y) }] : []
     }),

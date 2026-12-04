@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { recentDates } from './recent'
+import { aheadDate, recentDates } from './recent'
 import { datedTaskNoteFor, taskNoteFor } from './taskNotes'
 import { dictationSay } from '../features/spelling/SpellingSheet'
 
@@ -9,6 +9,16 @@ describe('回看前几天', () => {
     expect(recentDates(items, '2026-11-24')).toEqual(['2026-11-24', '2026-11-18'])
     expect(recentDates(items, '2026-11-23')).toEqual(['2026-11-18'])
     expect(recentDates(items, '2026-12-05')).toEqual([])
+  })
+})
+
+describe('周六提前做周日的课', () => {
+  const items = [{ date: '2026-12-05' }, { date: '2026-12-06' }, { date: '2026-12-08' }]
+  it('只有周六、且周日有课时才能提前', () => {
+    expect(aheadDate(items, '2026-12-05')).toBe('2026-12-06')
+    expect(aheadDate(items, '2026-12-04')).toBeUndefined()
+    expect(aheadDate(items, '2026-12-07')).toBeUndefined()
+    expect(aheadDate([{ date: '2026-12-05' }], '2026-12-05')).toBeUndefined()
   })
 })
 

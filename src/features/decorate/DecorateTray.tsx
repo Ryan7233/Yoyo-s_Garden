@@ -1,6 +1,7 @@
 import { useStore, act } from '../../app/store'
 import { getCatalogItem } from '../../data/catalog'
 import { STYLES } from '../../data/indoor'
+import { roomInfo, roomStyle } from '../../data/rooms'
 import { applyStyle } from '../../db/decorate'
 import { slotFor } from '../../engine/placement'
 import { Icon } from '../../ui/Icon'
@@ -15,7 +16,7 @@ import './decorate.css'
  * 点了场景里的物品时，工具盒上方换成这件物品的菜单（不盖住场景）。
  */
 export function DecorateTray() {
-  const { child, inventory, scene, setDecorating, setScene } = useStore()
+  const { child, inventory, scene, room, setDecorating, setScene } = useStore()
   const { holding, hold, reset, menuId } = useDecorate()
   if (!child) return null
   const target = scene === 'garden' ? 'outdoor' : 'indoor'
@@ -25,6 +26,8 @@ export function DecorateTray() {
   const ownedStyles = STYLES.filter((s) => s.starter || inventory.some((i) => i.catalogId === s.id))
   const held = holding ? getCatalogItem(holding.catalogId) : undefined
   const step = holding ? 2 : 1
+  const style = roomStyle(child, room)
+  const where = scene === 'garden' ? '花园' : room === 'bedroom' ? '小屋' : roomInfo(room).name
 
   const done = () => {
     reset()
@@ -37,7 +40,7 @@ export function DecorateTray() {
         <ItemMenu />
       ) : (
         <div className="tray-head">
-          <span className="title tray-title">🎨 装扮{scene === 'garden' ? '花园' : '小屋'}</span>
+          <span className="title tray-title">🎨 装扮{where}</span>
           <ol className="tray-steps" aria-label="装扮步骤">
             <li className={step === 1 ? 'on' : 'past'}>拿起物品</li>
             <li className={step === 2 ? 'on' : ''}>
@@ -55,7 +58,7 @@ export function DecorateTray() {
         </div>
       )}
       <div className="tray-items">
-        {items.length === 0 && <span className="tray-empty">背包里没有能摆在{scene === 'garden' ? '花园' : '小屋'}的东西，去商店挑一件吧</span>}
+        {items.length === 0 && <span className="tray-empty">背包里没有能摆在{where}的东西，去商店挑一件吧</span>}
         {items.map(({ inv, item }) => {
           const active = holding?.kind === 'new' && holding.catalogId === inv.catalogId
           return (
@@ -77,9 +80,9 @@ export function DecorateTray() {
           <>
             <span className="tray-sep" aria-hidden />
             {ownedStyles.map((s) => {
-              const on = child.wallStyle === s.id || child.floorStyle === s.id
+              const on = style.wall === s.id || style.floor === s.id
               return (
-                <button key={s.id} className={`tray-item style${on ? ' active' : ''}`} aria-pressed={on} onClick={() => act(() => applyStyle(child.id, s.id))}>
+                <button key={s.id} className={`tray-item style${on ? ' active' : ''}`} aria-pressed={on} onClick={() => act(() => applyStyle(child.id, s.id, room))}>
                   <span className="tray-icon"><Icon icon={s.icon} size={48} /></span>
                   <span className="tray-name">{s.name}</span>
                   {on && <span className="tray-check">✓</span>}

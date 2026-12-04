@@ -50,7 +50,7 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
   children: {
     key: ['id'],
     fields: { id: 's', name: 's', gardenName: 's', houseColor: 's', theme: ['sakura', 'lavender', 'mint'], mascotName: 's', createdAt: 's' },
-    optional: { wallStyle: 's', floorStyle: 's' },
+    optional: { wallStyle: 's', floorStyle: 's', roomStyles: 'o' },
   },
   tasks: {
     key: ['id'],
@@ -89,14 +89,14 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
   placed: {
     key: ['id'],
     fields: { id: 's', childId: 's', scene: ['outdoor', 'indoor'], layer: ['ground', 'wall'], catalogId: 's', x: 'n', y: 'n', flipped: 'b' },
-    optional: { content: 's' },
+    optional: { content: 's', room: ['bedroom', 'kitchen', 'bath', 'attic'] },
   },
   plants: {
     key: ['id'],
     fields: {
       id: 's', childId: 's', scene: ['outdoor', 'indoor'], x: 'n', y: 'n', catalogId: 's', plantedAt: 's', waterCount: 'n', stage: 'n',
     },
-    optional: { lastWateredDate: 's', lastHarvestWater: 'n', pondId: 's' },
+    optional: { lastWateredDate: 's', lastHarvestWater: 'n', pondId: 's', room: ['bedroom', 'kitchen', 'bath', 'attic'] },
   },
   plots: { key: ['childId', 'x', 'y'], fields: { childId: 's', x: 'n', y: 'n', kind: ['soil', 'pond'] } },
   unlocks: {

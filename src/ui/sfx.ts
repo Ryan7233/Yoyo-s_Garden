@@ -129,6 +129,18 @@ export const SOUNDS = {
   visitor: seq(['A6', 'F6', 'A6'], 0.06, 0.18),
   /** 解锁、心愿实现、新纪录 */
   fanfare: seq(['C5', 'E5', 'G5', 'C6', 'E6', 'G6'], 0.08, 0.5, true),
+  /** 烤箱：叮！ */
+  ding: seq(['E6', 'C7'], 0.18, 0.9, true),
+  /** 浴缸：一串往上冒的泡泡 */
+  bubbles: seq(['C6', 'E6', 'D6', 'G6', 'F6', 'A6', 'C7'], 0.07, 0.12),
+  /** 星星：闪闪的高音 */
+  twinkle: seq(['C6', 'G6', 'E6', 'C7', 'G6', 'E7'], 0.12, 0.6, true),
+  /** 钢琴：随手弹一句 */
+  piano: () => {
+    const phrases = [['C5', 'E5', 'G5', 'C6'], ['G5', 'E5', 'C5'], ['E5', 'D5', 'C5', 'D5', 'E5', 'E5'], ['C5', 'C5', 'G5', 'G5', 'A5', 'A5', 'G5']]
+    const p = phrases[Math.floor(Math.random() * phrases.length)]
+    p.forEach((n, i) => note(N[n], i * 0.24, 0.5))
+  },
   /** 唱歌角：一小段原创旋律 */
   song: () => {
     const melody: [string, number][] = [

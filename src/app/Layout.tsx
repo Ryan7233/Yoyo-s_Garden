@@ -18,6 +18,7 @@ import { isStandalone } from './standalone'
 import { THEMES } from './themes'
 import { updateChild } from '../db/actions'
 import { Modal } from '../ui/Modal'
+import { roomInfo } from '../data/rooms'
 import './layout.css'
 
 const NAV: { page: Page; icon: string; label: string }[] = [
@@ -28,7 +29,7 @@ const NAV: { page: Page; icon: string; label: string }[] = [
 ]
 
 export function Layout() {
-  const { child, balance, page, go, scene, setScene, decorating, setDecorating, parentOpen, setParentOpen } = useStore()
+  const { child, balance, page, go, scene, room, setScene, decorating, setDecorating, parentOpen, setParentOpen } = useStore()
   const [palette, setPalette] = useState(false)
   if (!child) return null
   const sheet = page
@@ -43,7 +44,7 @@ export function Layout() {
           {scene === 'house' && (
             <button className="btn btn-ghost icon-btn" onClick={() => { useDecorate.getState().reset(); setScene('garden') }} aria-label="回到花园">←</button>
           )}
-          <h1 className="garden-name"><span>{scene === 'house' ? `${child.name}的小屋` : child.gardenName}</span></h1>
+          <h1 className="garden-name"><span>{scene === 'house' ? `${child.name}的${room === 'bedroom' ? '小屋' : roomInfo(room).name}` : child.gardenName}</span></h1>
         </div>
         <BalanceBar balance={balance} />
         <div className="topbar-right">

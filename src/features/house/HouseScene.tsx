@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { useStore } from '../../app/store'
+import { act, useStore } from '../../app/store'
 import { BALANCE } from '../../data/balance'
 import { STYLE_CSS } from '../../data/indoor'
 import { harvestInfo } from '../../data/plants'
@@ -13,6 +13,13 @@ import { PlacementLayer } from '../decorate/PlacementLayer'
 import { VasePicker } from './VasePicker'
 import { Visitors } from '../garden/Visitors'
 import { play } from '../../ui/sfx'
+import { ROOMS, ownsRoom, roomInfo, roomItemId, roomOf, roomStyle, type RoomInfo } from '../../data/rooms'
+import type { RoomId } from '../../data/types'
+import { buyItem } from '../../db/garden'
+import { ConfirmDialog } from '../../ui/Modal'
+import { Celebrate } from '../../ui/Celebrate'
+import { toast } from '../../ui/Toast'
+import { useDecorate } from '../decorate/useDecorate'
 import './house.css'
 
 function useClock() {
@@ -48,16 +55,70 @@ function WallClock({ now }: { now: Date }) {
   )
 }
 
+/** 小屋顶上的房间牌：已有的点一下就过去，没解锁的显示要多少金币 */
+function RoomTabs({ room, onPick }: { room: RoomId; onPick: (r: RoomInfo) => void }) {
+  const { inventory } = useStore()
+  return (
+    <nav className="room-tabs" aria-label="房间">
+      {ROOMS.map((r) => {
+        const own = ownsRoom(inventory, r.id)
+        return (
+          <button key={r.id} className={`room-tab${r.id === room ? ' on' : ''}${own ? '' : ' locked'}`} aria-pressed={r.id === room} onClick={() => onPick(r)}>
+            <span aria-hidden>{r.icon}</span> {r.name}
+            {!own && <span className="room-price">🔒 <span className="num">{r.price}</span></span>}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
+/** 墙上的房间小摆设：卧室彩旗、厨房搁板、浴室泡泡、阁楼斜屋顶和圆窗 */
+function WallDecor({ room, sky }: { room: RoomId; sky: string }) {
+  if (room === 'kitchen') return <div className="kitchen-shelf" aria-hidden><span>🫙</span><span>🧂</span><span>🍯</span><span>🥫</span></div>
+  if (room === 'bath') return <div className="bath-bubbles" aria-hidden>{[12, 30, 55, 72, 88].map((x, i) => <span key={x} style={{ left: `${x}%`, animationDelay: `${i * 0.9}s` }} />)}</div>
+  if (room === 'attic') return (
+    <div className="attic-roof" aria-hidden>
+      <span className="attic-window" style={{ '--window-sky': sky } as CSSProperties} />
+    </div>
+  )
+  return (
+    <div className="bunting" aria-hidden>
+      <svg viewBox="0 0 400 46" preserveAspectRatio="none">
+        <path d="M0 6 Q200 30 400 6" fill="none" stroke="#B4824F" strokeWidth={2} />
+        {Array.from({ length: 11 }, (_, i) => {
+          const x = 18 + i * 36
+          const y = 6 + 24 * (1 - ((x - 200) / 200) ** 2)
+          const c = ['var(--primary)', '#FFD66B', '#7ED7B5', '#B79CED'][i % 4]
+          return <path key={i} d={`M${x - 11} ${y} L${x + 11} ${y} L${x} ${y + 18} Z`} fill={c} stroke="#5B4366" strokeWidth={1.5} strokeLinejoin="round" />
+        })}
+      </svg>
+    </div>
+  )
+}
+
+const SKY_VIEWS = ['🌙', '🪐', '⭐', '☄️', '🌕']
+
 /**
  * 室内小屋：上面是墙（挂件一排），下面是有透视感的地板（8 × 5）。
+ * 小屋分几个房间（卧室、厨房、浴室、阁楼），顶上的房间牌切换；没解锁的点了用金币解锁。
  * 地板每一行从里到外略微变高，格子仍是 DOM 网格，点击和摆放位置与看到的一致。
  */
 export function HouseScene() {
-  const { child, placed, plants, today, decorating } = useStore()
+  const { child, placed, plants, today, decorating, inventory, balance, room, setRoom } = useStore()
   const [plantId, setPlantId] = useState<string | null>(null)
   const [vaseId, setVaseId] = useState<string | null>(null)
   const [singing, setSinging] = useState<string | null>(null)
+  // 会动的家具：正在动的是哪一件（烤箱、浴缸、望远镜、旋转木马、钢琴）
+  const [busy, setBusy] = useState<{ id: string; n: number } | null>(null)
+  const [starry, setStarry] = useState(0)
+  const [unlocking, setUnlocking] = useState<RoomInfo | null>(null)
+  const [celebrate, setCelebrate] = useState(0)
   const now = useClock()
+  // 档案里的房间没了（比如恢复了旧备份）：回卧室
+  useEffect(() => {
+    if (!ownsRoom(inventory, room)) setRoom('bedroom')
+  }, [inventory, room, setRoom])
   if (!child) return null
 
   const sing = (id: string) => {
@@ -65,32 +126,65 @@ export function HouseScene() {
     setSinging(id)
     setTimeout(() => setSinging((cur) => (cur === id ? null : cur)), 3200)
   }
+  /** 点一下会动的家具：动几秒再停 */
+  const animate = (id: string, sound: Parameters<typeof play>[0], ms: number) => {
+    play(sound)
+    const n = Date.now()
+    setBusy({ id, n })
+    setTimeout(() => setBusy((cur) => (cur?.n === n ? null : cur)), ms)
+  }
+  const stars = () => {
+    play('twinkle')
+    const n = Date.now()
+    setStarry(n)
+    setTimeout(() => setStarry((cur) => (cur === n ? 0 : cur)), 4500)
+  }
+  const on = (id: string) => busy?.id === id
+  const tapOf = (p: { id: string; catalogId: string }): (() => void) | undefined => {
+    switch (p.catalogId) {
+      case 'in-vase': return () => setVaseId(p.id)
+      case 'in-sing-corner': return () => sing(p.id)
+      case 'in-oven': return () => animate(p.id, 'ding', 2600)
+      case 'in-bathtub': return () => animate(p.id, 'bubbles', 3000)
+      case 'in-telescope': return () => animate(p.id, 'twinkle', 3000)
+      case 'in-carousel': return () => animate(p.id, 'song', 3400)
+      case 'in-piano': return () => animate(p.id, 'piano', 1800)
+      case 'in-crystal-ball': return stars
+      default: return undefined
+    }
+  }
 
-  const indoor = placed.filter((p) => p.scene === 'indoor')
+  const pickRoom = (r: RoomInfo) => {
+    if (ownsRoom(inventory, r.id)) {
+      if (r.id !== room) {
+        useDecorate.getState().reset()
+        setRoom(r.id)
+      }
+      return
+    }
+    if (balance.coin < r.price) {
+      toast(`解锁${r.name}要 ${r.price} 金币，还差 ${r.price - balance.coin} 个。可以去商店把它设成心愿哦`)
+      return
+    }
+    setUnlocking(r)
+  }
+
+  const indoor = placed.filter((p) => p.scene === 'indoor' && roomOf(p) === room)
   const wall = indoor.filter((p) => p.layer === 'wall')
   const floor = indoor.filter((p) => p.layer === 'ground')
-  const pots = plants.filter((p) => p.scene === 'indoor')
+  const pots = plants.filter((p) => p.scene === 'indoor' && roomOf(p) === room)
   const sky = SKY[skyPhase(now.getHours())]
+  const style = roomStyle(child, room)
   const vars = { '--cols': BALANCE.indoorWidth, '--rows': BALANCE.indoorHeight, '--slots': BALANCE.wallSlots } as CSSProperties
 
   return (
     <>
       <ScrollHints />
       <div className="scene-scroll">
-        <div className="room" style={vars}>
-          <div className="wall" style={{ background: STYLE_CSS[child.wallStyle ?? 'wall-default'] }}>
+        <div className={`room room-${room}`} style={vars}>
+          <div className="wall" style={{ background: STYLE_CSS[style.wall] ?? STYLE_CSS['wall-default'] }}>
             <div className="wall-light" aria-hidden />
-            <div className="bunting" aria-hidden>
-              <svg viewBox="0 0 400 46" preserveAspectRatio="none">
-                <path d="M0 6 Q200 30 400 6" fill="none" stroke="#B4824F" strokeWidth={2} />
-                {Array.from({ length: 11 }, (_, i) => {
-                  const x = 18 + i * 36
-                  const y = 6 + 24 * (1 - ((x - 200) / 200) ** 2)
-                  const c = ['var(--primary)', '#FFD66B', '#7ED7B5', '#B79CED'][i % 4]
-                  return <path key={i} d={`M${x - 11} ${y} L${x + 11} ${y} L${x} ${y + 18} Z`} fill={c} stroke="#5B4366" strokeWidth={1.5} strokeLinejoin="round" />
-                })}
-              </svg>
-            </div>
+            <WallDecor room={room} sky={sky} />
             <div className="wall-grid">
               {wall.map((p) => (
                 <PlacedView key={p.id} {...placedProps(p)} className="wall-item" wall>
@@ -108,7 +202,7 @@ export function HouseScene() {
             </div>
             <div className="baseboard" aria-hidden />
           </div>
-          <div className="floor" style={{ background: STYLE_CSS[child.floorStyle ?? 'floor-wood'] }}>
+          <div className="floor" style={{ background: STYLE_CSS[style.floor] ?? STYLE_CSS['floor-wood'] }}>
             <div className="floor-shade" aria-hidden />
             <div className="floor-sides" aria-hidden />
             <div className="floor-grid">
@@ -119,7 +213,7 @@ export function HouseScene() {
                     key={p.id}
                     {...placedProps(p)}
                     className="floor-item"
-                    onTap={p.catalogId === 'in-vase' ? () => setVaseId(p.id) : p.catalogId === 'in-sing-corner' ? () => sing(p.id) : undefined}
+                    onTap={tapOf(p)}
                   >
                     {p.catalogId === 'in-vase' ? (
                       <span className="vase">
@@ -133,6 +227,30 @@ export function HouseScene() {
                           <span key={i} className="sing-note" style={{ left: `${10 + i * 28}%`, animationDelay: `${i * 0.3}s` }}>{n}</span>
                         ))}
                       </span>
+                    ) : p.catalogId === 'in-oven' ? (
+                      <span className={`toy oven${on(p.id) ? ' go' : ''}`}>
+                        <Icon icon="svg:oven" fluid />
+                        {on(p.id) && <><span className="toy-pop">🧁</span><span className="toy-word">叮！</span></>}
+                      </span>
+                    ) : p.catalogId === 'in-bathtub' ? (
+                      <span className={`toy tub${on(p.id) ? ' go' : ''}`}>
+                        <Icon icon="svg:bathtub" fluid />
+                        {on(p.id) && [8, 22, 38, 52, 66, 80].map((x, i) => <span key={x} className="toy-bubble" style={{ left: `${x}%`, animationDelay: `${(i % 3) * 0.35}s` }} />)}
+                      </span>
+                    ) : p.catalogId === 'in-telescope' ? (
+                      <span className="toy">
+                        <Icon icon="🔭" fluid />
+                        {on(p.id) && <span className="toy-sky">{SKY_VIEWS[busy!.n % SKY_VIEWS.length]}</span>}
+                      </span>
+                    ) : p.catalogId === 'in-carousel' || p.catalogId === 'in-piano' ? (
+                      <span className={`toy${on(p.id) ? (p.catalogId === 'in-carousel' ? ' spin' : ' hop') : ''}`}>
+                        <Icon icon={p.catalogId === 'in-carousel' ? '🎠' : '🎹'} fluid />
+                        {on(p.id) && ['🎵', '🎶', '🎵'].map((n, i) => (
+                          <span key={i} className="sing-note" style={{ left: `${10 + i * 28}%`, animationDelay: `${i * 0.3}s` }}>{n}</span>
+                        ))}
+                      </span>
+                    ) : p.catalogId === 'in-crystal-ball' ? (
+                      <span className={`toy${starry ? ' glow' : ''}`}><Icon icon="🔮" fluid /></span>
                     ) : p.catalogId === 'in-fish-tank' ? (
                       <span className="tank">
                         <span className="tank-water">
@@ -154,10 +272,40 @@ export function HouseScene() {
             </div>
           </div>
           <Visitors scene="indoor" />
+          {starry > 0 && (
+            <div className="starry" aria-hidden>
+              {Array.from({ length: 28 }, (_, i) => (
+                <span key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 90}%`, animationDelay: `${(i % 7) * 0.25}s` }}>{i % 4 ? '✦' : '⭐'}</span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
+      <RoomTabs room={room} onPick={pickRoom} />
       {plantId && <PlantSheet plantId={plantId} onClose={() => setPlantId(null)} onWatered={() => {}} />}
       {vaseId && <VasePicker vaseId={vaseId} onClose={() => setVaseId(null)} />}
+      {celebrate > 0 && <Celebrate key={celebrate} />}
+      {unlocking && (
+        <ConfirmDialog
+          title={`解锁${unlocking.name}？`}
+          message={`花 ${unlocking.price} 金币，解锁后还剩 ${balance.coin - unlocking.price} 金币`}
+          confirmText="解锁！"
+          cancelText="再想想"
+          onCancel={() => setUnlocking(null)}
+          onConfirm={async () => {
+            const r = unlocking
+            const res = await act(() => buyItem(child.id, roomItemId(r.id)))
+            setUnlocking(null)
+            if (res.ok) {
+              play('fanfare')
+              setCelebrate((n) => n + 1)
+              useDecorate.getState().reset()
+              setRoom(r.id)
+              toast(roomInfo(r.id).hello)
+            } else toast('没解锁成功，再试一次吧')
+          }}
+        />
+      )}
     </>
   )
 }

@@ -8,7 +8,9 @@ export async function dropAt(cell: Cell, h: Holding) {
   const child = useStore.getState().child
   if (!child) return
   const ok = await act(() =>
-    h.kind === 'new' ? placeFromInventory(child.id, h.catalogId, cell.x, cell.y) : moveTo(child.id, h.id, cell.x, cell.y),
+    h.kind === 'new'
+      ? placeFromInventory(child.id, h.catalogId, cell.x, cell.y, new Date(), cell.scene === 'indoor' ? useStore.getState().room : 'bedroom')
+      : moveTo(child.id, h.id, cell.x, cell.y),
   )
   const d = useDecorate.getState()
   if (ok) {

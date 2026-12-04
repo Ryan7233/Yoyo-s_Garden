@@ -244,10 +244,119 @@ const ART: Record<string, ReactNode> = {
       <circle cx={34} cy={40} r={2.5} fill="#FFD66B" />
     </g>
   ),
+  // ---- 新房间的墙地小样 ----
+  'wall-kitchen': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#FFF8EC" stroke="#DECEBE" strokeWidth={3} />
+      <path d="M6 20 H58 M6 34 H58 M6 48 H58 M22 6 V20 M42 20 V34 M22 34 V48 M42 48 V58" stroke="#DECEBE" strokeWidth={2} />
+    </g>
+  ),
+  'floor-checker': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#FFFAF3" stroke="#E58C8C" strokeWidth={3} />
+      <path d="M6 6 H32 V32 H6 Z M32 32 H58 V58 H32 Z" fill="#F2A3A3" />
+    </g>
+  ),
+  'wall-bath': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#CFEAF8" stroke="#8FC6E6" strokeWidth={3} />
+      <path d="M6 22 H58 M6 40 H58 M22 6 V58 M42 6 V58" stroke="#FFF" strokeWidth={2.5} />
+    </g>
+  ),
+  'floor-bath': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#BFECCF" stroke="#7ED7B5" strokeWidth={3} />
+      <path d="M6 18 H58 M6 32 H58 M6 46 H58 M18 6 V58 M32 6 V58 M46 6 V58" stroke="#FFF" strokeWidth={2} />
+    </g>
+  ),
+  'wall-attic': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#E7C39A" stroke="#B4824F" strokeWidth={3} />
+      <path d="M20 6 V58 M34 6 V58 M48 6 V58" stroke="#B4824F" strokeWidth={2.5} opacity={0.6} />
+    </g>
+  ),
+  'wall-cloud': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#BFE3FB" stroke="#8FC6E6" strokeWidth={3} />
+      <path d="M14 30 Q14 22 22 23 Q25 16 33 19 Q41 17 42 25 Q50 26 48 32 Z" fill="#FFF" />
+      <path d="M30 48 Q30 43 36 44 Q39 39 45 42 Q51 42 50 48 Z" fill="#FFF" />
+    </g>
+  ),
+  'floor-carpet': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#C9B4EF" stroke="#9F86D8" strokeWidth={3} />
+      {[14, 28, 42].flatMap((x) => [16, 30, 44].map((y) => <circle key={`${x}-${y}`} cx={x + 4} cy={y} r={2.5} fill="#FFF" opacity={0.5} />))}
+    </g>
+  ),
+  'wall-rainbow': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#E6DBFF" stroke="#B79CED" strokeWidth={3} />
+      {['#FFD6E4', '#FFE8C7', '#FFF6BF', '#D9F5D6', '#D4ECFF'].map((c, i) => <rect key={c} x={6} y={6 + i * 9} width={52} height={9} fill={c} />)}
+    </g>
+  ),
+  'floor-night': (
+    <g>
+      <rect x={4} y={4} width={56} height={56} rx={12} fill="#3B3168" stroke="#B79CED" strokeWidth={3} />
+      <circle cx={18} cy={18} r={2.5} fill="#FFD66B" />
+      <circle cx={44} cy={30} r={2} fill="#FFF" />
+      <circle cx={26} cy={46} r={2.5} fill="#FFD66B" />
+    </g>
+  ),
+  // ---- 厨房 ----
+  fridge: (
+    <g>
+      <rect x={14} y={4} width={36} height={56} rx={8} fill="#E8F6FF" stroke={STROKE} strokeWidth={2.5} />
+      <path d="M14 24 H50" stroke={STROKE} strokeWidth={2.5} />
+      <rect x={42} y={10} width={3.5} height={9} rx={1.75} fill={STROKE} />
+      <rect x={42} y={30} width={3.5} height={12} rx={1.75} fill={STROKE} />
+      <path d="M19 9 Q19 7 22 7" fill="none" stroke={HL} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={24} cy={14} r={3} fill="#FF9EC0" />
+      <rect x={20} y={34} width={9} height={7} rx={2} fill="#FFD66B" transform="rotate(-8 24 37)" />
+      <Face cx={32} cy={50} s={0.5} />
+    </g>
+  ),
+  oven: (
+    <g>
+      <rect x={8} y={10} width={48} height={48} rx={8} fill="#FFB5CF" stroke={STROKE} strokeWidth={2.5} />
+      <rect x={8} y={10} width={48} height={11} rx={6} fill="#FFE6EF" stroke={STROKE} strokeWidth={2.5} />
+      {[18, 30, 42].map((x) => <circle key={x} cx={x} cy={15.5} r={2.6} fill="#FFF" stroke={STROKE} strokeWidth={1.5} />)}
+      <rect x={14} y={27} width={36} height={24} rx={5} fill="#FFC56B" stroke={STROKE} strokeWidth={2.5} />
+      <rect x={14} y={27} width={36} height={24} rx={5} fill="url(#oven-glow)" />
+      <path d="M20 31 Q26 29 30 30" fill="none" stroke={HL} strokeOpacity={0.7} strokeWidth={2.5} strokeLinecap="round" />
+      <path d="M22 45 H42" stroke="#B4824F" strokeWidth={2} />
+      <defs>
+        <radialGradient id="oven-glow"><stop offset="0" stopColor="#FFF3C4" stopOpacity={0.9} /><stop offset="1" stopColor="#FF9E5A" stopOpacity={0.2} /></radialGradient>
+      </defs>
+    </g>
+  ),
 }
 
 /** 宽物件（2 × 1）用 128 × 64 的画布 */
 const WIDE: Record<string, ReactNode> = {
+  dining: (
+    <g>
+      <path d="M22 34 V58 M106 34 V58" stroke={STROKE} strokeWidth={4.5} strokeLinecap="round" />
+      <rect x={8} y={24} width={112} height={12} rx={5} fill="#D9A877" stroke={STROKE} strokeWidth={2.5} />
+      <path d="M14 24 H114 V40 Q104 46 94 40 Q84 46 74 40 Q64 46 54 40 Q44 46 34 40 Q24 46 14 40 Z" fill="#FFF" stroke={STROKE} strokeWidth={2} strokeLinejoin="round" />
+      <path d="M14 30 H114" stroke="#FF9EC0" strokeWidth={3} strokeDasharray="6 6" />
+      <ellipse cx={44} cy={21} rx={12} ry={4} fill="#FFF" stroke={STROKE} strokeWidth={2} />
+      <ellipse cx={84} cy={21} rx={12} ry={4} fill="#FFF" stroke={STROKE} strokeWidth={2} />
+      <circle cx={84} cy={17} r={4} fill="#FF6B6B" stroke={STROKE} strokeWidth={1.5} />
+      <path d="M40 17 Q44 13 48 17" fill="#FFD66B" stroke={STROKE} strokeWidth={1.5} />
+    </g>
+  ),
+  bathtub: (
+    <g>
+      <path d="M22 50 L18 60 M106 50 L110 60" stroke={STROKE} strokeWidth={4} strokeLinecap="round" />
+      <path d="M8 26 H120 V36 Q120 54 98 54 H30 Q8 54 8 36 Z" fill="#FFFFFF" stroke={STROKE} strokeWidth={2.5} strokeLinejoin="round" />
+      <path d="M16 34 Q18 46 32 47" fill="none" stroke="#CFEAF8" strokeWidth={4} strokeLinecap="round" />
+      <rect x={4} y={22} width={120} height={8} rx={4} fill="#8FD0FA" stroke={STROKE} strokeWidth={2.5} />
+      {[[28, 18, 7], [42, 14, 9], [58, 18, 6], [74, 13, 9], [92, 17, 7], [104, 20, 5]].map(([x, y, r]) => (
+        <circle key={x} cx={x} cy={y} r={r} fill="#FFF" stroke="#8FC6E6" strokeWidth={2} />
+      ))}
+      <path d="M112 22 V8 Q112 4 116 4 H120" fill="none" stroke={STROKE} strokeWidth={3} strokeLinecap="round" />
+    </g>
+  ),
   bed: (
     <g>
       {/* 床腿和侧面 */}

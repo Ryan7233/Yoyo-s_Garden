@@ -88,3 +88,37 @@ describe('花瓶、墙纸、卖家具', () => {
     expect(await sellItem(childId, 'in-bed', NOW)).toBe(false)
   })
 })
+
+describe('小屋的新房间', () => {
+  it('厨房要先解锁：没解锁不能往里摆、厨房家具不能买；解锁只能买一次、不能卖', async () => {
+    await giveBonus(childId, '攒钱', 600, NOW)
+    expect((await buyItem(childId, 'in-fridge', NOW)).ok).toBe(false)
+    await buyItem(childId, 'in-teddy', NOW)
+    expect(await placeFromInventory(childId, 'in-teddy', 3, 0, NOW, 'kitchen')).toBe(false)
+    const before = await coins()
+    expect((await buyItem(childId, 'room-kitchen', NOW)).ok).toBe(true)
+    expect(await coins()).toBe(before - 300)
+    expect((await buyItem(childId, 'room-kitchen', NOW)).ok).toBe(false)
+    expect(await sellItem(childId, 'room-kitchen', NOW)).toBe(false)
+    expect((await buyItem(childId, 'in-fridge', NOW)).ok).toBe(true)
+    // 卧室的 (0,3) 有床，厨房的同一格是空的
+    expect(await placeFromInventory(childId, 'in-fridge', 0, 3, NOW, 'kitchen')).toBe(true)
+    expect(await placeFromInventory(childId, 'in-teddy', 0, 3, NOW, 'kitchen')).toBe(false)
+    expect(await placeFromInventory(childId, 'in-teddy', 1, 3, NOW, 'kitchen')).toBe(true)
+    const fridge = (await db.placed.toArray()).find((p) => p.catalogId === 'in-fridge')!
+    expect(fridge.room).toBe('kitchen')
+    // 在厨房里挪，只看厨房的东西：卧室 (5,2) 的椅子挡不住
+    expect(await moveTo(childId, fridge.id, 5, 2)).toBe(true)
+    expect(await moveTo(childId, fridge.id, 1, 3)).toBe(false)
+  })
+
+  it('每个房间的墙纸地板分开换；卧室还是原来的字段', async () => {
+    await applyStyle(childId, 'wall-bath', 'bath')
+    await applyStyle(childId, 'floor-checker', 'bath')
+    await applyStyle(childId, 'wall-kitchen')
+    const c = (await db.children.get(childId))!
+    expect(c.roomStyles?.bath).toEqual({ wall: 'wall-bath', floor: 'floor-checker' })
+    expect(c.wallStyle).toBe('wall-kitchen')
+    expect(c.floorStyle).toBe('floor-wood')
+  })
+})

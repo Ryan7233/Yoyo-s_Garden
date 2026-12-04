@@ -1,5 +1,6 @@
 // 花园操作：购买、种植、浇水、收获、出售、扩建（SPEC 5.2–5.4）
 import { db, uid } from './schema'
+import { ownsRoom } from '../data/rooms'
 import { loadPlanOf } from './plans'
 import { addInventory, takeInventory } from './inventory'
 import type { LedgerEntry, PlantInstance } from '../data/types'
@@ -60,9 +61,13 @@ export async function buyItem(childId: string, catalogId: string, now = new Date
   if (!itemUnlocked(item, item.unlock ? await progressStats(childId) : null, unlocks)) return { ok: false, reason: 'locked' }
   return db.transaction('rw', [db.ledger, db.inventory, db.wishes], async () => {
     if (balanceOf(await ledger(childId)).coin < item.price) return { ok: false, reason: 'coins' } as const
-    // 墙纸地板买一次就够了
-    if ((item.kind === 'wallStyle' || item.kind === 'floorStyle') && (await db.inventory.where({ childId, catalogId }).count())) {
+    // 墙纸地板、房间买一次就够了
+    if ((item.kind === 'wallStyle' || item.kind === 'floorStyle' || item.kind === 'room') && (await db.inventory.where({ childId, catalogId }).count())) {
       return { ok: false, reason: 'owned' } as const
+    }
+    // 新房间的成套家具：房间解锁了才能买
+    if (item.kind !== 'room' && item.room && !ownsRoom(await db.inventory.where('childId').equals(childId).toArray(), item.room)) {
+      return { ok: false, reason: 'locked' } as const
     }
     await addLedger(childId, { currency: 'coin', amount: -item.price, reason: 'purchase', refId: catalogId }, now)
     await addInventory(childId, catalogId, 1)
