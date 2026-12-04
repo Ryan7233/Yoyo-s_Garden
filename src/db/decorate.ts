@@ -64,6 +64,26 @@ export async function moveTo(childId: string, id: string, x: number, y: number):
   })
 }
 
+/**
+ * 家具改了摆法（比如平底锅从墙上改到地上）以后，已经摆错层的收回背包，让她重新摆。
+ * 每次读数据前跑一遍，没有摆错的就什么都不做。返回收回了几件
+ */
+export async function storeMisplaced(childId: string): Promise<number> {
+  return db.transaction('rw', [db.placed, db.inventory], async () => {
+    const wrong = (await db.placed.where('childId').equals(childId).toArray()).filter((p) => {
+      const item = getCatalogItem(p.catalogId)
+      const slot = item && slotFor(item)
+      return !!slot && (slot.scene !== p.scene || slot.layer !== p.layer)
+    })
+    for (const p of wrong) {
+      await db.placed.delete(p.id)
+      await addInventory(childId, p.catalogId, 1)
+      if (p.content) await addInventory(childId, p.content, 1)
+    }
+    return wrong.length
+  })
+}
+
 export async function flip(id: string) {
   const p = await db.placed.get(id)
   if (p) await db.placed.update(id, { flipped: !p.flipped })

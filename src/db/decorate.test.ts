@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { GardenDB, db, useDatabase } from './schema'
 import { giveBonus, setupChild } from './actions'
 import { buyItem } from './garden'
-import { applyStyle, flip, moveTo, placeFromInventory, putInVase, sellItem, storeBack } from './decorate'
+import { applyStyle, flip, moveTo, placeFromInventory, putInVase, sellItem, storeBack, storeMisplaced } from './decorate'
 import { addInventory } from './inventory'
 import { balanceOf } from '../engine/ledger'
 
@@ -120,5 +120,23 @@ describe('小屋的新房间', () => {
     expect(c.roomStyles?.bath).toEqual({ wall: 'wall-bath', floor: 'floor-checker' })
     expect(c.wallStyle).toBe('wall-kitchen')
     expect(c.floorStyle).toBe('floor-wood')
+  })
+})
+
+describe('改了摆法的家具', () => {
+  it('平底锅放地上；以前挂在墙上的收回背包，其他的不动', async () => {
+    await giveBonus(childId, '攒钱', 400, NOW)
+    await buyItem(childId, 'room-kitchen', NOW)
+    await buyItem(childId, 'in-pan', NOW)
+    expect(await placeFromInventory(childId, 'in-pan', 2, 2, NOW, 'kitchen')).toBe(true)
+    expect((await db.placed.toArray()).find((p) => p.catalogId === 'in-pan')?.layer).toBe('ground')
+    // 旧版本挂在墙上的那一个
+    await db.placed.add({ id: 'old-pan', childId, scene: 'indoor', room: 'kitchen', layer: 'wall', catalogId: 'in-pan', x: 1, y: 0, flipped: false })
+    const before = await db.placed.count()
+    expect(await storeMisplaced(childId)).toBe(1)
+    expect(await db.placed.get('old-pan')).toBeUndefined()
+    expect(await db.placed.count()).toBe(before - 1)
+    expect(await count('in-pan')).toBe(1)
+    expect(await storeMisplaced(childId)).toBe(0)
   })
 })

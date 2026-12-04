@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { db } from '../db/schema'
 import type { ExerciseConfig } from '../db/schema'
 import { syncProgress } from '../db/progress'
+import { storeMisplaced } from '../db/decorate'
 import { ensureDayPlans } from '../db/plans'
 import { topUpSpellWords } from '../db/spelling'
 import type {
@@ -93,6 +94,7 @@ export const useStore = create<State>((set, get) => ({
     // 解锁、访客首次来访、徽章、图鉴：每次读数据前先同步（幂等）
     try {
       await ensureDayPlans(id)
+      await storeMisplaced(id)
       await syncProgress(id)
       // 上学日自动补够今天的 3 个拼写新词
       await topUpSpellWords(id, toTaskDay(new Date()))

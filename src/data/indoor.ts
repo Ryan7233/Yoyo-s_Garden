@@ -31,7 +31,8 @@ const ROWS: Row[] = [
 const KITCHEN: Row[] = [
   ['bread', '🍞', '面包', false, 1, 1, 15],
   ['teapot', '🫖', '茶壶', false, 1, 1, 20],
-  ['pan', '🍳', '平底锅', true, 1, 1, 20],
+  // 平底锅放在地上（灶台边），不挂墙：Yoyo 说挂墙上位置不对
+  ['pan', '🍳', '平底锅', false, 1, 1, 20],
   ['cake', '🎂', '生日蛋糕', false, 1, 1, 50],
   ['fridge', 'svg:fridge', '冰箱', false, 1, 1, 60],
   ['dining', 'svg:dining', '餐桌', false, 2, 1, 80],
