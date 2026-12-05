@@ -36,7 +36,7 @@ const PICNIC: ReadCard = {
     {
       label: '5 · Share with friends',
       lines: ['But what about the crumbs?', '“We don’t need the scarecrow now,” says Matt.', 'So Mia takes the scarecrow down.', '“Come on, birds,” calls Matt.', '“Come and eat the crumbs!”', 'It’s good to share your picnic with friends!'],
-      words: [{ word: 'crumbs', note: '面包屑' }, { word: 'share', note: '分享' }],
+      words: [{ word: 'crumb', note: '面包屑' }, { word: 'share', note: '分享' }],
     },
   ],
 }

@@ -372,7 +372,8 @@ const MANY_JOBS_TEXT: ReadCard = {
     {
       label: 'What Is a Job?',
       lines: ['A job is the work people do.', 'Most people have jobs to earn money.', 'There are many kinds of jobs.', 'Farmers grow fruits and vegetables.', 'Some workers work in factories.'],
-      words: [{ word: 'kinds', note: '种类' }, { word: 'factories', note: '工厂' }],
+      // 词卡写原形：课文里是 kinds、factories
+      words: [{ word: 'kind', note: '种类' }, { word: 'factory', note: '工厂（很多个：factories）' }],
     },
     {
       label: 'Service Jobs',
@@ -386,7 +387,8 @@ const MANY_JOBS_TEXT: ReadCard = {
     {
       label: 'Volunteers',
       lines: ['Some workers are volunteers.', 'Volunteers work for free to help others.', 'Some volunteers serve food to homeless people.', 'Some volunteers work at hospitals.', 'All kinds of work are important.', 'What kind of work would you like to do?'],
-      words: [{ word: 'volunteers', note: '志愿者' }, { word: 'homeless', note: '无家可归的' }, { word: 'hospitals', note: '医院' }, { word: 'important', note: '重要的' }],
+      // 词卡写原形：课文里是 volunteers、hospitals
+      words: [{ word: 'volunteer', note: '志愿者' }, { word: 'homeless', note: '无家可归的' }, { word: 'hospital', note: '医院' }, { word: 'important', note: '重要的' }],
     },
   ],
 }
@@ -998,7 +1000,7 @@ export const ETON_LESSONS: EtonLesson[] = [
           { lines: ['I am Tom.', 'You are Amy.', 'We are friends.'] },
           { lines: ['He is John.', 'She is Sue.', 'They are friends.'] },
           { lines: ['She is Ms. Brown.', 'She is my teacher.', 'She is a good teacher.'] },
-          { lines: ['We like school.', 'School is fun!'], words: [{ word: 'friends', note: '朋友' }, { word: 'teacher', note: '老师' }, { word: 'school', note: '学校' }] },
+          { lines: ['We like school.', 'School is fun!'], words: [{ word: 'friend', note: '朋友' }, { word: 'teacher', note: '老师' }, { word: 'school', note: '学校' }] },
         ],
       },
       {

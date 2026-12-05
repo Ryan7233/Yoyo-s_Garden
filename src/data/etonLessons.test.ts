@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { etonSpellWords, etonTodayWords, lessonFor } from './etonLessons'
+import { ETON_LESSONS, etonSpellWords, etonTodayWords, lessonFor } from './etonLessons'
 
 describe('伊顿英语课', () => {
   it('只在课程那一天显示，前一天和第二天都没有', () => {
@@ -148,5 +148,17 @@ describe('每日拼写跟伊顿当天的词走', () => {
     expect(w).not.toContain('his')
     expect(w).not.toContain('its')
     expect(w).toContain('they')
+  })
+})
+
+describe('课文下面的词卡写原形', () => {
+  it('不出现 volunteers、hospitals 这种复数', async () => {
+    const { PU_LESSONS } = await import('./puLessons')
+    const words = [...ETON_LESSONS, ...PU_LESSONS].flatMap((l) => l.cards.flatMap((c) => (c.kind === 'read' ? c.sections.flatMap((s) => s.words ?? []).map((w) => w.word) : [])))
+    expect(words).toContain('volunteer')
+    expect(words).toContain('hospital')
+    // woods（树林）本来就这么说，不算
+    const plural = words.filter((w) => w !== 'woods' && /(?<![su])s$/.test(w) && !['homeless', 'dangerous', 'lots of'].includes(w))
+    expect(plural).toEqual([])
   })
 })
