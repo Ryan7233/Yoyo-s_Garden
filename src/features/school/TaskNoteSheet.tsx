@@ -70,6 +70,7 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
         <ol className="school-items">
           {note.steps.map((it, i) => (
             <li key={it.text}>
+              {it.head && <p className="school-head">{it.head}</p>}
               <button className={`card school-item${done[i] ? ' done' : ''}`} aria-pressed={done[i]} onClick={() => setDone(done.map((d, k) => (k === i ? !d : d)))}>
                 <span className="school-check" aria-hidden>{done[i] ? '✓' : ''}</span>
                 <span className="school-icon" aria-hidden>{it.icon}</span>
@@ -78,6 +79,18 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
                   {it.tip && <span className="hint">{it.tip}</span>}
                 </span>
               </button>
+              {it.copy && (
+                <div className="copy-box" aria-label="照着抄">
+                  {it.copy.title && <p className="copy-title">{it.copy.title}</p>}
+                  {it.copy.paragraphs.map((p) => (
+                    <p key={p} className="copy-para">
+                      <span className="copy-indent" aria-hidden /><span className="copy-indent" aria-hidden />
+                      {p}
+                    </p>
+                  ))}
+                  <p className="hint copy-note">⬚⬚ 每段开头空两格</p>
+                </div>
+              )}
               {it.timer && <StepTimer minutes={it.timer} storeKey={timerKey(note, i)} onDone={() => setDone((d) => d.map((x, k) => (k === i ? true : x)))} />}
             </li>
           ))}

@@ -95,3 +95,14 @@ describe('12/7 作业（请假补课）', () => {
     expect(mathHomeworkFor('2026-12-07')?.prompts.map((p) => p.kind)).toEqual(['算一组', '凑十朋友', '错的再练'])
   })
 })
+
+describe('12/7 写字上两份作业', () => {
+  it('听写准备和《阿佛》读后感合成一张卡，各带小标题', () => {
+    const n = datedTaskNoteFor('writing', '2026-12-07')!
+    expect(n.title).toContain('《阿佛》读后感')
+    expect(n.title).toContain('明天听写')
+    expect(n.steps.filter((s) => s.head).map((s) => s.head)).toEqual(['补写《日月明》生字，《对韵歌》《日月明》字词明天听写', '《阿佛》读后感'])
+    expect(n.steps).toHaveLength(8)
+    expect(n.steps.find((s) => s.copy)?.copy).toEqual({ title: '《阿佛》读后感', paragraphs: ['阿佛和别的小老鼠不一样，他采集的东西也不一样。最后，他把采集的东西都分享给了伙伴们。'] })
+  })
+})

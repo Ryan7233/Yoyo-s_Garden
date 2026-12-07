@@ -29,3 +29,30 @@
 .step-timer .num { font-size: clamp(28px, 4.6vw, 40px); letter-spacing: 1px; }
 .step-timer-done { font-weight: 700; color: var(--mint-dark, #3a9b7a); }
 .recite-tabs { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; margin-bottom: var(--sp-3); }
+
+/* 同一天好几份作业合成一张卡时，每份前面的小标题 */
+.school-head { margin: 10px 0 4px; font-weight: 800; color: var(--text); }
+
+/* 照着抄的一段话：像作文本，标题居中，首行两个虚线空格 */
+.copy-box {
+  margin: 8px 0 4px;
+  padding: 14px 18px;
+  border-radius: var(--r-l);
+  background: #fffdf6;
+  border: 2px dashed var(--cream-edge);
+  font-size: 22px;
+  line-height: 1.9;
+  letter-spacing: 0.08em;
+}
+.copy-title { margin: 0 0 4px; text-align: center; font-weight: 700; }
+.copy-para { margin: 0; }
+.copy-indent {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.08em;
+  vertical-align: -0.12em;
+  border: 1.5px dashed var(--coin-dark, #c99a2e);
+  border-radius: 3px;
+}
+.copy-note { margin: 6px 0 0; font-size: var(--fs-xs); letter-spacing: 0; }

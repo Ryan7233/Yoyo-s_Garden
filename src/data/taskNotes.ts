@@ -11,7 +11,13 @@ export interface TaskNote {
   /** 老师的原话 */
   teacher: string
   /** timer：这一步带一个几分钟的计时器，时间到自动打勾 */
-  steps: { icon: string; text: string; tip?: string; timer?: number }[]
+  steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText }[]
+}
+
+/** 要照着抄的一段话：标题居中，每段首行空两格 */
+export interface CopyText {
+  title?: string
+  paragraphs: string[]
 }
 
 export const TASK_NOTES: TaskNote[] = [
@@ -28,6 +34,23 @@ export const TASK_NOTES: TaskNote[] = [
       { icon: '✏️', text: '力、男、土、木、心，每个字写两遍，再组一个词', tip: '力气、男生、泥土、木头、开心（老师给了词就用老师的）' },
       { icon: '📖', text: '第 73 页《对韵歌》的字写一遍：云、雨、虫、山、水', tip: '白云、下雨、小虫、高山、山水' },
       { icon: '👂', text: '请爸爸妈妈报，盖住课本写一遍', tip: '错的再写三遍，明天早上再看一眼' },
+    ],
+  },
+  {
+    // 12/7 和听写同一天，放在写字上。Yoyo 自己说的两句，只做了一点点润色，留她自己的话
+    date: '2026-12-07',
+    taskId: 'writing',
+    title: '《阿佛》读后感',
+    teacher: '写一写《阿佛》的读后感。',
+    steps: [
+      { icon: '🗣️', text: '先说给爸爸妈妈听：阿佛和别的小老鼠哪里不一样？', tip: '别的小老鼠采集玉米、坚果、小麦和稻草；阿佛采集的是阳光、颜色和词语' },
+      {
+        icon: '✏️',
+        text: '照着下面抄：题目写在第一行中间，正文开头空两格',
+        tip: '一笔一画写工整；不会写的字先写拼音',
+        copy: { title: '《阿佛》读后感', paragraphs: ['阿佛和别的小老鼠不一样，他采集的东西也不一样。最后，他把采集的东西都分享给了伙伴们。'] },
+      },
+      { icon: '💭', text: '再加一句你自己的想法：我觉得阿佛……', tip: '接在上面那段话后面写，不用另起一段。用你自己的话，一句就够' },
     ],
   },
   {
@@ -92,12 +115,21 @@ const DAILY_NOTES: Omit<TaskNote, 'date'>[] = [
 ]
 
 /** 只看老师当天单独留的（不算每天都有的阅读卡） */
+/** 老师当天在这个任务上留的作业；同一天有好几份时合成一张卡，每份前面带个小标题 */
 export function datedTaskNoteFor(taskId: string, today: string): TaskNote | undefined {
-  return TASK_NOTES.find((n) => n.taskId === taskId && n.date === today)
+  const notes = TASK_NOTES.filter((n) => n.taskId === taskId && n.date === today)
+  if (notes.length < 2) return notes[0]
+  return {
+    date: today,
+    taskId,
+    title: notes.map((n) => n.title).join('；'),
+    teacher: notes.map((n) => n.teacher).join(' '),
+    steps: notes.flatMap((n) => n.steps.map((s, i) => (i === 0 ? { ...s, head: n.title } : s))),
+  }
 }
 
 /** 老师当天留的优先，没有就用每天都有的卡 */
 export function taskNoteFor(taskId: string, today: string): TaskNote | undefined {
   const daily = DAILY_NOTES.find((n) => n.taskId === taskId)
-  return TASK_NOTES.find((n) => n.taskId === taskId && n.date === today) ?? (daily && { ...daily, date: today })
+  return datedTaskNoteFor(taskId, today) ?? (daily && { ...daily, date: today })
 }
