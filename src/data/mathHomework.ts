@@ -138,6 +138,19 @@ export const MATH_HOMEWORK: MathHomework[] = [
     ],
     button: { todo: '这一步做好了', done: '✓ 做好了', left: '步' },
   },
+  {
+    // 第三次练 10 以内口算：换成“凑十”，以后学 20 以内进位加法要用
+    date: '2026-12-07',
+    title: '10 以内口算 · 凑十朋友',
+    teacher: '数学：自主练习 10 以内口算。',
+    where: '拿口算本，或者请爸爸妈妈出 10 以内的加减法。今天多一个“凑十”的小游戏。',
+    prompts: [
+      { kind: '算一组', means: '10 道 10 以内加减法', ask: '先说出得数，再写下来，算对最重要。', shape: '7 + 2 = 9　9 − 4 = 5' },
+      { kind: '凑十朋友', means: '加起来是 10 的两个数', ask: '爸爸妈妈说一个数，你马上说出它的“十朋友”：说 3，你说 7；说 6，你说 4。从 1 说到 9。', shape: '3 + 7 = 10　6 + 4 = 10' },
+      { kind: '错的再练', means: '错的和慢的', ask: '把错的、想了很久的题再说两遍，越说越快。', shape: '又对又快' },
+    ],
+    button: { todo: '这一步做好了', done: '✓ 做好了', left: '步' },
+  },
 ]
 
 export function mathHomeworkFor(today: string): MathHomework | undefined {

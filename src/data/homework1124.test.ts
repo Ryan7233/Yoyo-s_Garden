@@ -10,7 +10,7 @@ describe('11/24 作业', () => {
     expect(recitesFor('2026-11-24').map((t) => [t.title, t.kind ?? 'recite'])).toEqual([['江南', 'recite']])
     expect(recitesFor('2026-11-30').map((t) => t.title)).toEqual(['江南', '雨点儿'])
     expect(recitesFor('2026-12-01').map((t) => t.title)).toEqual(['雨点儿'])
-    expect(recitesFor('2026-12-08')).toHaveLength(0)
+    expect(recitesFor('2026-12-09')).toHaveLength(0)
   })
   it('看图写拼音周二到周五每天一部分，正好 81 个词，下周一复默', () => {
     const n = ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].map((d) => pinyinCardFor(d)?.answers?.length)
@@ -78,5 +78,17 @@ describe('12/4 作业', () => {
     expect(t[0].words?.[0].items).toHaveLength(7)
     expect(pinyinCardFor('2026-12-04')?.answers).toHaveLength(81)
     expect(mathHomeworkFor('2026-12-04')?.prompts.map((p) => p.kind)).toEqual(['算一组', '一分钟挑战', '错的再练'])
+  })
+})
+
+describe('12/7 作业（请假补课）', () => {
+  it('《对韵歌》还在背，《日月明》读三遍带“加一加”；写字上补生字、明天听写；数学凑十', () => {
+    const t = recitesFor('2026-12-07')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['对韵歌', 'recite'], ['日月明', 'read']])
+    expect(t[1].paragraphs.flat().join('')).toBe('日月明，田力男。小大尖，小土尘。二人从，三人众。双木林，三木森。一人不成众，独木不成林。众人一条心，黄土变成金。')
+    expect(t[1].words?.[0].items).toHaveLength(8)
+    expect(recitesFor('2026-12-08').map((x) => x.title)).toEqual(['日月明'])
+    expect(datedTaskNoteFor('writing', '2026-12-07')?.title).toContain('明天听写')
+    expect(mathHomeworkFor('2026-12-07')?.prompts.map((p) => p.kind)).toEqual(['算一组', '凑十朋友', '错的再练'])
   })
 })
