@@ -393,6 +393,132 @@ const MANY_JOBS_TEXT: ReadCard = {
   ],
 }
 
+// ---- Units 1–4 总复习（12/8–12/13）：Sight Word Key 1 · Review Test + Fun Story The Three Little Pigs ----
+// 老师：班上常把 he / his、there / their 搞混；作业是复习 4 个单元 32 个词并会拼写、读熟故事、
+// 做 Review Test 的 A、C、D（B 听力不用做）、每个词快速造句。下节课还玩 Review Game 棋盘。
+const REVIEW = 'Sight Word Key · Units 1–4'
+const U1_REVIEW: { word: string; sentence: string }[] = [
+  { word: 'see', sentence: 'I see a bird.' },
+  { word: 'a', sentence: 'I have a kite.' },
+  { word: 'an', sentence: 'I see an apple.' },
+  { word: 'the', sentence: 'The sun is up.' },
+  { word: 'red', sentence: 'My hat is red.' },
+  { word: 'yellow', sentence: 'The duck is yellow.' },
+  { word: 'blue', sentence: 'The sky is blue.' },
+  { word: 'green', sentence: 'The leaf is green.' },
+]
+const U2_REVIEW: { word: string; sentence: string }[] = [
+  { word: 'look', sentence: 'Look at the moon.' },
+  { word: 'at', sentence: 'I am at school.' },
+  { word: 'me', sentence: 'Come with me.' },
+  { word: 'who', sentence: 'Who is there?' },
+  { word: 'this', sentence: 'This is my pen.' },
+  { word: 'that', sentence: 'That is a tree.' },
+  { word: 'is', sentence: 'She is happy.' },
+  { word: 'not', sentence: 'I am not cold.' },
+]
+const U3_REVIEW: { word: string; sentence: string }[] = [
+  { word: 'I', sentence: 'I like cats.' },
+  { word: 'am', sentence: 'I am six.' },
+  { word: 'you', sentence: 'You can jump.' },
+  { word: 'are', sentence: 'We are ready.' },
+  { word: 'we', sentence: 'We play together.' },
+  { word: 'they', sentence: 'They like dogs.' },
+  { word: 'he', sentence: 'He has a ball.' },
+  { word: 'she', sentence: 'She can run.' },
+]
+const U4_REVIEW: { word: string; sentence: string }[] = [
+  { word: 'it', sentence: 'It is a book.' },
+  { word: 'my', sentence: 'This is my bag.' },
+  { word: 'your', sentence: 'Is this your hat?' },
+  { word: 'his', sentence: 'That is his bike.' },
+  { word: 'her', sentence: 'This is her coat.' },
+  { word: 'our', sentence: 'This is our room.' },
+  { word: 'its', sentence: 'The dog wags its tail.' },
+  { word: 'their', sentence: 'Those are their shoes.' },
+]
+const spellUnit = (n: number, words: { word: string; sentence: string }[], tip: string): ReviewCard => ({
+  kind: 'review',
+  title: `Unit ${n} · 8 Words`,
+  tag: `Sight Word Key · Unit ${n} · Dictation`,
+  tip,
+  words,
+})
+
+/** Fun Story · The Three Little Pigs（Sight Word Key 1 p.28–31）：4 页，每页两段 */
+const PIGS: ReadCard['sections'] = [
+  { label: 'p.28 · The yellow house', lines: ['A hungry wolf looks for food.', 'There is a pig in a yellow house.'], words: [{ word: 'hungry', note: '饿的' }, { word: 'wolf', note: '狼' }, { word: 'look for', note: '找' }] },
+  { lines: ['“Little pig, let me in.”', '“No! This is my house.”', 'Whoosh! The wolf blows the house down.'], words: [{ word: 'let me in', note: '让我进去' }, { word: 'blow down', note: '吹倒' }] },
+  { label: 'p.29 · The green house', lines: ['The wolf is still hungry.', 'There are two pigs in a green house.'], words: [{ word: 'still', note: '还是' }] },
+  { lines: ['“Little pigs, let me in.”', '“No! This is our house.”', 'Whoosh! The wolf blows the house down.'] },
+  { label: 'p.30 · The red house', lines: ['The wolf is very, very hungry.', 'There are three pigs in a red house.'] },
+  { lines: ['“Little pigs, let me in.”', '“No! We do not like you.”', 'This time, the house does not blow down.'], words: [{ word: 'this time', note: '这一次' }] },
+  { label: 'p.31 · Up on the roof', lines: ['The wolf goes up to the roof.', '“Hurry!”', 'The pigs put a pot of water on the fire.'], words: [{ word: 'roof', note: '屋顶' }, { word: 'hurry', note: '快点' }, { word: 'pot', note: '锅' }, { word: 'fire', note: '火' }] },
+  { lines: ['Splash! The wolf falls in the water.', '“Ahh! My tail!”', 'The wolf runs away.'], words: [{ word: 'fall in', note: '掉进' }, { word: 'run away', note: '逃跑' }] },
+]
+const pigsPages = (from: number, to: number) => {
+  const a = 28 + Math.floor(from / 2)
+  const b = 28 + Math.floor((to - 1) / 2)
+  return b > a ? `p.${a}–${b}` : `p.${a}`
+}
+const pigsCard = (from: number, to: number, tip: string): ReadCard => ({
+  kind: 'read',
+  title: 'The Three Little Pigs',
+  tag: `Fun Story · Units 1–4 · ${pigsPages(from, to)}`,
+  tip,
+  sections: PIGS.slice(from, to),
+})
+
+const testPaper = (letter: 'A' | 'C' | 'D', page: number, title: string, tip: string, items: PaperCard['items'], bank?: string[]): PaperCard => ({
+  kind: 'paper',
+  title: `Review Test ${letter} · ${title}`,
+  tag: `${REVIEW} · Review Test p.${page}`,
+  tip,
+  bank,
+  items,
+})
+
+/** he / his、you / your：空格后面的半句一直看得见 */
+const HE_HIS: MatchCard = {
+  kind: 'match',
+  title: 'he or his? you or your?',
+  tag: 'Units 3–4 · Tricky words',
+  tip: 'he 他（在做事）· his 他的（东西）· you 你 · your 你的',
+  choices: ['he', 'his', 'you', 'your'],
+  items: [
+    { who: '', answer: 'he', sentences: ['He is riding a bike.', 'He is my brother.'] },
+    { who: 'This is', answer: 'his', sentences: ['This is his bike.', 'This is his hat.'] },
+    { who: 'Is', answer: 'he', sentences: ['Is he your friend?', 'Is he happy?'] },
+    { who: 'Tom likes', answer: 'his', sentences: ['Tom likes his dog.', 'Tom likes his new ball.'] },
+    { who: '', answer: 'you', sentences: ['You are wearing a hat.', 'You can jump.'] },
+    { who: 'This is', answer: 'your', sentences: ['This is your hat.', 'This is your seat.'] },
+  ],
+}
+
+/** there / their：读起来一样，写法不一样 */
+const THERE_THEIR: MatchCard = {
+  kind: 'match',
+  title: 'there or their?',
+  tag: 'Unit 4 · Tricky words',
+  tip: 'there 那里 / 有（地方）· their 他们的（东西）。读起来一样，写法不一样！',
+  choices: ['there', 'their'],
+  items: [
+    { who: '', answer: 'there', sentences: ['There is a pig in a yellow house.', 'There are two pigs in a green house.'] },
+    { who: 'Those are', answer: 'their', sentences: ['Those are their shoes.', 'Those are their toys.'] },
+    { who: 'The shoes are over', answer: 'there', sentences: ['The shoes are over there.', 'The shoes are over there, by the door.'] },
+    { who: 'The pigs love', answer: 'their', sentences: ['The pigs love their red house.', 'The pigs love their house.'] },
+    { who: 'Tom and Mia like', answer: 'their', sentences: ['Tom and Mia like their school.', 'Tom and Mia like their teacher.'] },
+    { who: 'Look! The wolf is', answer: 'there', sentences: ['Look! The wolf is there.', 'Look! The wolf is there, on the roof.'] },
+  ],
+}
+
+const WHICH_WORD = poster(
+  'Which Word Do I Use?',
+  'which-word',
+  ['He is riding a bike.', 'This is his bike.', 'You are wearing a hat.', 'This is your hat.', 'The shoes are over there.', 'Those are their shoes.'],
+  '老师说班上常搞混这几组。上下两句一起读：he 是“他”，his 是“他的”。',
+)
+
 export const ETON_LESSONS: EtonLesson[] = [
   {
     date: '2026-11-03',
@@ -1526,6 +1652,143 @@ export const ETON_LESSONS: EtonLesson[] = [
           { q: 'What do we call water that is surrounded by land?', a: 'A lake.' },
           { q: 'Which pencil is longer?', a: 'The blue pencil is longer than the red pencil.' },
         ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-08',
+    title: '12 月 8 日 · 周二',
+    cards: [
+      poster('Sight Word Review · 32 Words', 'sight-review-u1-4', ['I see a red kite.', 'Look at me!', 'We are friends.', 'It is my book.'], '4 个单元 32 个词，指着从头读到尾，卡住的词记下来。这周每天复习一部分，周末全都会拼。'),
+      spellUnit(1, U1_REVIEW, '点词听，再说句子。盖住拼一拼：yellow 有两个 l，green 有两个 e。'),
+      spellUnit(2, U2_REVIEW, 'who、this、that 拼写容易错：w-h-o，t-h-i-s，t-h-a-t。'),
+      pigsCard(0, 2, '第一次读！爸爸妈妈读一句，你跟一句。找一找：a、the、me、this、is、my、yellow 这些学过的词。'),
+      testPaper('A', 34, 'Look and write', '看图，从 4 个词里选一个写在框里。B 是听力，老师说不用做。', [], ['blue', 'me', 'who', 'green']),
+    ],
+  },
+  {
+    date: '2026-12-09',
+    title: '12 月 9 日 · 周三',
+    cards: [
+      spellUnit(3, U3_REVIEW, 'I 永远大写。they 是 t-h-e-y，别写成 thay。'),
+      AM_ARE_IS,
+      pigsCard(0, 4, '先把第 28 页再读一遍，再读第 29 页。一只小猪说 my house，两只小猪说 our house！'),
+      testPaper('C', 35, 'Read and match', '每句读出来，再连到对的图。第 4 句的 its 说的是谁的尾巴？', [
+        { n: '1', text: 'I see a bird.' },
+        { n: '2', text: 'We play at the park.' },
+        { n: '3', text: 'I am Tom.' },
+        { n: '4', text: 'Its tail is long.' },
+      ]),
+    ],
+  },
+  {
+    date: '2026-12-10',
+    title: '12 月 10 日 · 周四',
+    cards: [
+      spellUnit(4, U4_REVIEW, 'his、her、our、its、their 都是“谁的”。their 是 t-h-e-i-r。'),
+      WHICH_WORD,
+      HE_HIS,
+      pigsCard(4, 6, '今天读第 30 页：三只小猪在红房子里。No! We do not like you. 读得有底气一点！'),
+    ],
+  },
+  {
+    date: '2026-12-11',
+    title: '12 月 11 日 · 周五',
+    cards: [
+      THERE_THEIR,
+      pigsCard(6, 8, '读第 31 页，故事读完啦！找一找：There is / There are 出现了几次？'),
+      testPaper('D', 35, 'Read, choose, and write', '先看图，再从括号里选一个词写进框。写完整句读一遍。', [
+        { n: '1', text: 'She is ____ happy.', options: ['no', 'not'] },
+        { n: '2', text: 'The flower is ____.', options: ['red', 'blue'] },
+        { n: '3', text: '____ is my teacher.', options: ['He', 'She'] },
+        { n: '4', text: 'This is ____ book.', options: ['your', 'its'] },
+      ]),
+    ],
+  },
+  {
+    date: '2026-12-12',
+    title: '12 月 12 日 · 周六',
+    cards: [
+      pigsCard(0, 8, '整个故事自己读一遍，读不出来的点一下听。读完给自己打个分 ⭐⭐⭐'),
+      {
+        kind: 'talk',
+        title: 'Quick Sentences',
+        tag: `${REVIEW} · Review Game warm-up`,
+        tip: '下周课上还玩掷骰子棋盘：走到哪个词，马上造一句。爸爸妈妈说词，你马上说句子，越快越好！在学校说 at school，不加 the。',
+        talk: [
+          { q: 'see', a: 'I see a bird.' },
+          { q: 'an', a: 'I see an apple.' },
+          { q: 'at', a: 'I am at school.' },
+          { q: 'who', a: 'Who is he?' },
+          { q: 'not', a: 'I am not cold.' },
+          { q: 'they', a: 'They like dogs.' },
+          { q: 'he', a: 'He has a ball.' },
+          { q: 'his', a: 'That is his bike.' },
+          { q: 'our', a: 'This is our room.' },
+          { q: 'its', a: 'The dog wags its tail.' },
+          { q: 'there', a: 'There is a pig in a yellow house.' },
+          { q: 'their', a: 'Those are their shoes.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Spelling Check 1',
+        tag: `${REVIEW} · Notebook`,
+        tip: '老师说 32 个词都要会写。今天爸爸妈妈报 Unit 1–2 的 16 个，写在本子上，错的圈出来明天再写。',
+        bank: [...U1_REVIEW, ...U2_REVIEW].map((w) => w.word),
+        items: [],
+      },
+    ],
+  },
+  {
+    date: '2026-12-13',
+    title: '12 月 13 日 · 周日',
+    cards: [
+      pigsCard(0, 8, '读给家里人听！可以分角色：你读小猪，爸爸妈妈读大灰狼。'),
+      {
+        kind: 'match',
+        title: 'Tricky Words Mix',
+        tag: `${REVIEW} · This week`,
+        tip: '这周最容易混的四个词放在一起：he 他 · his 他的 · there 那里 / 有 · their 他们的',
+        choices: ['he', 'his', 'there', 'their'],
+        items: [
+          { who: '', answer: 'he', sentences: ['He has a ball.', 'He is my friend.'] },
+          { who: 'That is', answer: 'his', sentences: ['That is his bike.', 'That is his hat.'] },
+          { who: '', answer: 'there', sentences: ['There are three pigs in a red house.', 'There is a wolf on the roof.'] },
+          { who: 'Those are', answer: 'their', sentences: ['Those are their shoes.', 'Those are their books.'] },
+          { who: 'Look! The cat is over', answer: 'there', sentences: ['Look! The cat is over there.', 'Look! The cat is over there, on the bed.'] },
+          { who: 'The pigs like', answer: 'their', sentences: ['The pigs like their red house.', 'The pigs like their house.'] },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'Be the Teacher!',
+        tag: 'Say it all · This week',
+        tip: '“Yoyo，这周伊顿学了什么？你来当老师教教我。”桌上放《三只小猪》、两双鞋、一个玩具小狗、一个骰子，让她挑着讲：讲故事、讲 he 和 his、there 和 their 怎么分、掷骰子造句。下面的问题只在她卡住时用。',
+        talk: [
+          { q: 'What does the wolf look for?', a: 'He looks for food.' },
+          { q: 'How many pigs are in the green house?', a: 'There are two pigs.' },
+          { q: 'Does the red house blow down?', a: 'No, it does not.' },
+          { q: 'What happens to the wolf at the end?', a: 'He falls in the water and runs away.' },
+          { q: 'Who is riding the bike?', a: 'He is riding the bike.' },
+          { q: 'Whose bike is it?', a: 'It is his bike.' },
+          { q: 'Where are the shoes?', a: 'The shoes are over there.' },
+          { q: 'Whose shoes are they?', a: 'Those are their shoes.' },
+          { q: 'Tell me about the dog’s tail.', a: 'Its tail is long.' },
+          { q: 'Make a sentence with “see”.', a: 'I see a bird.' },
+          { q: 'Make a sentence with “who”.', a: 'Who is he?' },
+          { q: 'Make a sentence with “not”.', a: 'I am not cold.' },
+          { q: 'Make a sentence with “they”.', a: 'They are my friends.' },
+          { q: 'Make a sentence with “our”.', a: 'This is our room.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Spelling Check 2',
+        tag: `${REVIEW} · Notebook`,
+        tip: '今天报 Unit 3–4 的 16 个，再把昨天错的写一遍。32 个都会写，下周课上就不怕啦！',
+        bank: [...U3_REVIEW, ...U4_REVIEW].map((w) => w.word),
+        items: [],
       },
     ],
   },

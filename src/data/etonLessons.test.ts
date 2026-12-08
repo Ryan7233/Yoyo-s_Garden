@@ -162,3 +162,43 @@ describe('课文下面的词卡写原形', () => {
     expect(plural).toEqual([])
   })
 })
+
+describe('Units 1–4 总复习（12/8–12/13）', () => {
+  const kinds = (d: string) => lessonFor(d)!.cards.map((c) => c.kind)
+  it('周二到周日每天都有；故事分 4 天读完，周六周日整篇', () => {
+    expect(kinds('2026-12-08')).toEqual(['poster', 'review', 'review', 'read', 'paper'])
+    expect(kinds('2026-12-09')).toEqual(['review', 'match', 'read', 'paper'])
+    expect(kinds('2026-12-10')).toEqual(['review', 'poster', 'match', 'read'])
+    expect(kinds('2026-12-11')).toEqual(['match', 'read', 'paper'])
+    expect(kinds('2026-12-12')).toEqual(['read', 'talk', 'paper'])
+    expect(kinds('2026-12-13')).toEqual(['read', 'match', 'talk', 'paper'])
+    const story = (d: string) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'read' ? c.sections.flatMap((s) => s.lines) : []))
+    expect(story('2026-12-12')).toHaveLength(21)
+    expect(story('2026-12-12').at(-1)).toBe('The wolf runs away.')
+    expect(lessonFor('2026-12-08')!.cards.find((c) => c.kind === 'read')?.tag).toBe('Fun Story · Units 1–4 · p.28')
+    expect(lessonFor('2026-12-12')!.cards.find((c) => c.kind === 'read')?.tag).toBe('Fun Story · Units 1–4 · p.28–31')
+    // 周日是全周总复习：故事、易混词、造句、拼写都回顾一遍
+    const sun = lessonFor('2026-12-13')!.cards
+    const teach = sun.find((c) => c.kind === 'talk' && c.title === 'Be the Teacher!')
+    expect(teach && teach.kind === 'talk' && teach.talk.map((x) => x.a).join(' ')).toMatch(/his bike.*their shoes.*Its tail/)
+    expect(sun.some((c) => c.kind === 'match' && c.choices.join() === 'he,his,there,their')).toBe(true)
+  })
+  it('32 个词都复习到；Review Test 只有 A、C、D，没有 B 听力', () => {
+    const words = ['2026-12-08', '2026-12-09', '2026-12-10'].flatMap((d) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'review' ? c.words.map((w) => w.word) : [])))
+    expect(new Set(words).size).toBe(32)
+    const tests = ['2026-12-08', '2026-12-09', '2026-12-11'].flatMap((d) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'paper' && /Review Test/.test(c.title) ? [c.title[12]] : [])))
+    expect(tests).toEqual(['A', 'C', 'D'])
+  })
+  it('配对题的句子都以 who + 答案开头（空格前面可以没有词）', () => {
+    for (const l of ETON_LESSONS)
+      for (const c of l.cards)
+        if (c.kind === 'match')
+          for (const it of c.items) for (const s of it.sentences) expect(s.toLowerCase().startsWith(`${it.who ? `${it.who} ` : ''}${it.answer}`.toLowerCase()), s).toBe(true)
+  })
+  it('拼词：周二先出 Unit 1–2 的词（一个字母的 a 不算），Unit 3 的复习到周三才算学过', () => {
+    const w = etonSpellWords('2026-12-08').map((x) => x.word)
+    expect(w.slice(0, 15)).toEqual(['see', 'an', 'the', 'red', 'yellow', 'blue', 'green', 'look', 'at', 'me', 'who', 'this', 'that', 'is', 'not'])
+    expect(w).not.toContain('they')
+    expect(etonSpellWords('2026-12-09').map((x) => x.word).slice(0, 7)).toEqual(['am', 'you', 'are', 'we', 'they', 'he', 'she'])
+  })
+})

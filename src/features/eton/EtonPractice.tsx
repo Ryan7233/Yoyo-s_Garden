@@ -213,7 +213,7 @@ export function MatchView({ card }: { card: MatchCard }) {
     if (word !== q.answer) {
       setWrong(word)
       setMisses((n) => n + 1)
-      speakEn(`${q.who} ${word}?`)
+      speakEn(`${q.who} ${word}?`.trim())
       window.setTimeout(() => setWrong((x) => (x === word ? null : x)), 500)
       return
     }
@@ -230,8 +230,10 @@ export function MatchView({ card }: { card: MatchCard }) {
     setAt(0)
     setMisses(0)
   }
-  // 句子里代词后面的部分：选对以后整句显示出来
-  const rest = q.sentence.slice(q.who.length + 1 + q.answer.length)
+  // 空格后面的半句一直显示（he / his、there / their 要看后面才知道选哪个）；who 为空时空格在句首
+  const pre = q.who ? q.who.length + 1 : 0
+  const said = q.sentence.slice(pre, pre + q.answer.length)
+  const rest = q.sentence.slice(pre + q.answer.length)
 
   return (
     <div className="eton-card">
@@ -248,10 +250,10 @@ export function MatchView({ card }: { card: MatchCard }) {
         </div>
       ) : (
         <>
-          <button className={`eton-match-q${right ? ' right' : ''}`} onClick={() => speakEn(right ? q.sentence : q.who)} aria-live="polite">
-            <b>{q.who}</b>
-            <span className="eton-match-blank">{right ? q.answer : '___'}</span>
-            {right && <span className="eton-match-rest">{rest}</span>}
+          <button className={`eton-match-q${right ? ' right' : ''}`} onClick={() => speakEn(right ? q.sentence : q.who || rest)} aria-live="polite">
+            {q.who && <b>{q.who}</b>}
+            <span className="eton-match-blank">{right ? said : '___'}</span>
+            <span className="eton-match-rest">{rest}</span>
           </button>
           <div className="eton-match-choices">
             {card.choices.map((c) => (
