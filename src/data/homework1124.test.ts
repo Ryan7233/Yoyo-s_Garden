@@ -10,7 +10,7 @@ describe('11/24 作业', () => {
     expect(recitesFor('2026-11-24').map((t) => [t.title, t.kind ?? 'recite'])).toEqual([['江南', 'recite']])
     expect(recitesFor('2026-11-30').map((t) => t.title)).toEqual(['江南', '雨点儿'])
     expect(recitesFor('2026-12-01').map((t) => t.title)).toEqual(['雨点儿'])
-    expect(recitesFor('2026-12-09')).toHaveLength(0)
+    expect(recitesFor('2026-12-10')).toHaveLength(0)
   })
   it('看图写拼音周二到周五每天一部分，正好 81 个词，下周一复默', () => {
     const n = ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].map((d) => pinyinCardFor(d)?.answers?.length)
@@ -87,7 +87,6 @@ describe('12/7 作业（请假补课）', () => {
     expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['对韵歌', 'recite'], ['日月明', 'read']])
     expect(t[1].paragraphs.flat().join('')).toBe('日月明，田力男。小大尖，小土尘。二人从，三人众。双木林，三木森。一人不成众，独木不成林。众人一条心，黄土变成金。')
     expect(t[1].words?.[0].items).toHaveLength(8)
-    expect(recitesFor('2026-12-08').map((x) => x.title)).toEqual(['日月明'])
     expect(datedTaskNoteFor('writing', '2026-12-07')?.title).toContain('明天听写')
     expect(datedTaskNoteFor('writing', '2026-12-07')?.steps.map((x) => x.text).join('')).toContain('力、男、土、木、心')
     expect(t[0].words?.at(-1)?.items.map((w) => w[0]).join('')).toBe('云雨虫山水')
@@ -104,5 +103,22 @@ describe('12/7 写字上两份作业', () => {
     expect(n.steps.filter((s) => s.head).map((s) => s.head)).toEqual(['补写《日月明》生字，《对韵歌》《日月明》字词明天听写', '《阿佛》读后感'])
     expect(n.steps).toHaveLength(8)
     expect(n.steps.find((s) => s.copy)?.copy).toEqual({ title: '《阿佛》读后感', paragraphs: ['阿佛和别的小老鼠不一样，他采集的东西也不一样。最后，他把采集的东西都分享给了伙伴们。'] })
+  })
+})
+
+describe('12/8 作业', () => {
+  it('《升国旗》读三遍，《小书包》读一遍带文具词；《日月明》不再挂', () => {
+    const t = recitesFor('2026-12-08')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite', x.goal])).toEqual([['升国旗', 'read', 3], ['小书包', 'read', 1]])
+    expect(t[0].paragraphs.flat().join('')).toBe('五星红旗，我们的国旗。国歌声中，徐徐升起；迎风飘扬，多么美丽。向着国旗，我们立正；望着国旗，我们敬礼。')
+    expect(t[1].paragraphs.flat().join('')).toBe('我的小书包，宝贝真不少。课本作业本，铅笔转笔刀。上课静悄悄，下课不乱跑。天天起得早，陪我去学校。')
+    expect(recitesFor('2026-12-09').map((x) => x.title)).toEqual(['升国旗'])
+  })
+  it('写字：小书包听写；阅读：读阿佛带计时；书包：带书和学具，周四带胶棒；数学四种立体图形', () => {
+    expect(datedTaskNoteFor('writing', '2026-12-08')?.title).toContain('小书包')
+    expect(datedTaskNoteFor('chinese-reading', '2026-12-08')?.steps[0].timer).toBe(15)
+    expect(datedTaskNoteFor('pack-bag', '2026-12-08')?.title).toContain('田鼠阿佛')
+    expect(datedTaskNoteFor('pack-bag', '2026-12-10')?.title).toContain('胶棒')
+    expect(mathHomeworkFor('2026-12-08')?.prompts.map((p) => p.kind)).toEqual(['长方体', '正方体', '圆柱', '球'])
   })
 })
