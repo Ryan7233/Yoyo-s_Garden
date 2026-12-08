@@ -3,6 +3,7 @@ import type { MathHomework } from '../../data/mathHomework'
 import { Modal } from '../../ui/Modal'
 import './math.css'
 import { DayChips, type DayPick } from '../../ui/DayChips'
+import { WitnessPin } from '../parent/WitnessPin'
 
 /**
  * 当天的数学作业卡：老师的要求、去课本哪儿找，每一类问题给一句可以照着说的话。
@@ -11,13 +12,17 @@ import { DayChips, type DayPick } from '../../ui/DayChips'
 export function MathHomeworkSheet({ homework, days, onFinish, onClose }: { homework: MathHomework; days?: DayPick; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   const [said, setSaid] = useState<boolean[]>(() => homework.prompts.map(() => false))
   const left = said.filter((s) => !s).length
+  // 家长看答案：先输密码
+  const [answer, setAnswer] = useState<'hidden' | 'pin' | 'shown'>('hidden')
+  const thinking = homework.kind === 'thinking'
 
   return (
     <Modal wide onClose={onClose}>
       <div className="math-hw">
         <h2 className="modal-title">🔢 {!days || days.current === days.today ? '今天的数学' : '数学'} · {homework.title}</h2>
         {days && <DayChips {...days} />}
-        <p className="math-teacher">👩‍🏫 老师说：{homework.teacher}</p>
+        <p className="math-teacher">{thinking ? '🧠 ' : '👩‍🏫 老师说：'}{homework.teacher}</p>
+        {homework.puzzle && <p className="card math-puzzle">{homework.puzzle}</p>}
         <p className="math-where">📖 {homework.where}</p>
 
         <ol className="math-prompts">
@@ -39,6 +44,20 @@ export function MathHomeworkSheet({ homework, days, onFinish, onClose }: { homew
             </li>
           ))}
         </ol>
+
+        {homework.parent && answer === 'hidden' && (
+          <button className="btn btn-ghost math-parent-btn" onClick={() => setAnswer('pin')}>👨‍👩‍👧 家长看答案和讲法</button>
+        )}
+        {homework.parent && answer === 'pin' && (
+          <WitnessPin title="👨‍👩‍👧 家长看答案" ask="答案只给爸爸妈妈看，请输入密码" onPass={() => setAnswer('shown')} onCancel={() => setAnswer('hidden')} />
+        )}
+        {homework.parent && answer === 'shown' && (
+          <div className="card math-parent">
+            <p className="math-parent-answer"><b>答案：</b>{homework.parent.answer}</p>
+            <ol>{homework.parent.guide.map((g) => <li key={g}>{g}</li>)}</ol>
+            <button className="btn btn-ghost" onClick={() => setAnswer('hidden')}>收起来</button>
+          </div>
+        )}
 
         <div className="modal-actions">
           {onFinish ? (

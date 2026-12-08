@@ -6,8 +6,8 @@ import { afterFail, isLocked, verifyPin, type PinLock } from '../../engine/pin'
 import { readLock, writeLock } from './pinLock'
 import './parent.css'
 
-/** 家长当场见证：点“我看到了”并输入 PIN（与家长模式共用输错锁定） */
-export function WitnessPin({ onPass, onCancel }: { onPass: () => void; onCancel: () => void }) {
+/** 家长当场见证：点“我看到了”并输入 PIN（与家长模式共用输错锁定）。title / ask 换成别的用途（比如看答案） */
+export function WitnessPin({ onPass, onCancel, title = '👀 我看到了', ask = '请爸爸妈妈输入密码确认' }: { onPass: () => void; onCancel: () => void; title?: string; ask?: string }) {
   const settings = useStore((s) => s.settings)
   const [lock, setLock] = useState<PinLock>(readLock)
   const [shake, setShake] = useState(0)
@@ -32,11 +32,11 @@ export function WitnessPin({ onPass, onCancel }: { onPass: () => void; onCancel:
 
   return (
     <div className="parent-gate">
-      <h2 className="modal-title">👀 我看到了</h2>
+      <h2 className="modal-title">{title}</h2>
       {locked ? (
         <p>输错太多次啦，请 {Math.ceil((lock.lockedUntil - now) / 1000)} 秒后再试</p>
       ) : (
-        <p className="modal-text">{lock.fails > 0 ? `密码不对，还可以试 ${BALANCE.pinMaxTries - lock.fails} 次` : '请爸爸妈妈输入密码确认'}</p>
+        <p className="modal-text">{lock.fails > 0 ? `密码不对，还可以试 ${BALANCE.pinMaxTries - lock.fails} 次` : ask}</p>
       )}
       <PinPad onComplete={tryPin} disabled={locked} shakeKey={shake} />
       <button className="btn btn-ghost" onClick={onCancel}>返回</button>

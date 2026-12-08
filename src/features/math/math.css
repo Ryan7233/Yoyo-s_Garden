@@ -24,3 +24,10 @@
 .math-kind .title { font-size: var(--fs-l); }
 .math-ask { margin: 0; font-size: var(--fs-m); line-height: 1.7; flex: 1; }
 .math-shape { margin: 0; font-size: var(--fs-l); letter-spacing: 2px; text-align: center; }
+
+/* 周六数学思维：题目大字；家长答案区 */
+.math-puzzle { white-space: pre-line; margin: 0 0 var(--sp-3); padding: var(--sp-4); font-size: var(--fs-l); line-height: 1.7; text-align: center; background: #fff8e6; border-radius: var(--r-l); }
+.math-parent-btn { display: block; margin: 0 auto var(--sp-3); }
+.math-parent { margin: 0 0 var(--sp-3); padding: var(--sp-4); background: #f3efff; border-radius: var(--r-l); font-size: var(--fs-m); line-height: 1.7; }
+.math-parent-answer { margin: 0 0 var(--sp-2); }
+.math-parent ol { margin: 0 0 var(--sp-2); padding-left: 1.4em; }
