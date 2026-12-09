@@ -10,7 +10,7 @@ describe('11/24 作业', () => {
     expect(recitesFor('2026-11-24').map((t) => [t.title, t.kind ?? 'recite'])).toEqual([['江南', 'recite']])
     expect(recitesFor('2026-11-30').map((t) => t.title)).toEqual(['江南', '雨点儿'])
     expect(recitesFor('2026-12-01').map((t) => t.title)).toEqual(['雨点儿'])
-    expect(recitesFor('2026-12-10')).toHaveLength(0)
+    expect(recitesFor('2027-01-01')).toHaveLength(0)
   })
   it('看图写拼音周二到周五每天一部分，正好 81 个词，下周一复默', () => {
     const n = ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27'].map((d) => pinyinCardFor(d)?.answers?.length)
@@ -110,9 +110,9 @@ describe('12/8 作业', () => {
   it('《升国旗》读三遍，《小书包》读一遍带文具词；《日月明》不再挂', () => {
     const t = recitesFor('2026-12-08')
     expect(t.map((x) => [x.title, x.kind ?? 'recite', x.goal])).toEqual([['升国旗', 'read', 3], ['小书包', 'read', 1]])
+    expect(recitesFor('2026-12-09').map((x) => x.title)).toEqual(['非洲厅汇报（我的部分）', '小小的船'])
     expect(t[0].paragraphs.flat().join('')).toBe('五星红旗，我们的国旗。国歌声中，徐徐升起；迎风飘扬，多么美丽。向着国旗，我们立正；望着国旗，我们敬礼。')
     expect(t[1].paragraphs.flat().join('')).toBe('我的小书包，宝贝真不少。课本作业本，铅笔转笔刀。上课静悄悄，下课不乱跑。天天起得早，陪我去学校。')
-    expect(recitesFor('2026-12-09').map((x) => x.title)).toEqual(['升国旗'])
   })
   it('写字：小书包听写；阅读：读阿佛带计时；书包：带书和学具，周四带胶棒；数学四种立体图形', () => {
     expect(datedTaskNoteFor('writing', '2026-12-08')?.title).toContain('小书包')
@@ -120,5 +120,28 @@ describe('12/8 作业', () => {
     expect(datedTaskNoteFor('pack-bag', '2026-12-08')?.title).toContain('田鼠阿佛')
     expect(datedTaskNoteFor('pack-bag', '2026-12-10')?.title).toContain('胶棒')
     expect(mathHomeworkFor('2026-12-08')?.prompts.map((p) => p.kind)).toEqual(['长方体', '正方体', '圆柱', '球'])
+  })
+})
+
+describe('12/9 作业', () => {
+  it('《小小的船》读三遍；写字是升国旗听写（中五风立正）；阅读读通阿佛；书包带书；数学搭高搭稳', () => {
+    const t = recitesFor('2026-12-09').filter((x) => x.kind === 'read')
+    expect(t[0].goal).toBe(3)
+    expect(t[0].paragraphs.flat().join('')).toBe('弯弯的月儿小小的船。小小的船儿两头尖。我在小小的船里坐，只看见闪闪的星星蓝蓝的天。')
+    expect(datedTaskNoteFor('writing', '2026-12-09')?.steps[0].text).toContain('中、五、风、立、正')
+    expect(datedTaskNoteFor('chinese-reading', '2026-12-09')?.steps[0].timer).toBe(15)
+    expect(datedTaskNoteFor('pack-bag', '2026-12-09')?.title).toContain('田鼠阿佛')
+    expect(mathHomeworkFor('2026-12-09')?.prompts.map((p) => p.kind)).toEqual(['搭得高', '谁放下面', '圆柱怎么放', '说一说'])
+  })
+})
+
+describe('非洲厅汇报脱稿', () => {
+  it('从 12/9 起每天背（遮住背），讲第 9–10 页；不写真名', () => {
+    const r = recitesFor('2026-12-10').find((x) => x.title.startsWith('非洲厅'))!
+    expect(r.kind ?? 'recite').toBe('recite')
+    expect(r.paragraphs.flat().join('')).toContain('这就是大自然的智慧。')
+    expect(r.paragraphs.at(-1)?.join('')).toBe('我们的探究到这里就结束了，谢谢大家！')
+    // 公开仓库：自我介绍不写真名
+    expect(r.paragraphs[0][0]).toBe('我是（我的名字）。')
   })
 })
