@@ -145,3 +145,13 @@ describe('非洲厅汇报脱稿', () => {
     expect(r.paragraphs[0][0]).toBe('我是（我的名字）。')
   })
 })
+
+describe('12/10 作业', () => {
+  it('园地六听写；口头口算；阅读读阿佛；书包：校服、书、胶棒；《小小的船》不再挂', () => {
+    expect(recitesFor('2026-12-10').map((x) => x.title)).toEqual(['非洲厅汇报（我的部分）'])
+    expect(datedTaskNoteFor('writing', '2026-12-10')?.title).toContain('语文园地六')
+    expect(datedTaskNoteFor('chinese-reading', '2026-12-10')?.steps[0].timer).toBe(15)
+    expect(datedTaskNoteFor('pack-bag', '2026-12-10')?.steps.map((s) => s.icon)).toEqual(['👕', '📖', '🧴', '🎒'])
+    expect(mathHomeworkFor('2026-12-10')?.title).toBe('口头做口算')
+  })
+})

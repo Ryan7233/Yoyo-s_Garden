@@ -66,7 +66,7 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
     <Modal wide onClose={onClose}>
       <div className="school-hw">
         <h2 className="modal-title">{icon} {name} · {note.title}</h2>
-        <p className="school-teacher">👩‍🏫 老师说：{note.teacher}</p>
+        <p className="school-teacher">{note.by ?? '👩‍🏫 老师说'}：{note.teacher}</p>
         <ol className="school-items">
           {note.steps.map((it, i) => (
             <li key={it.text}>

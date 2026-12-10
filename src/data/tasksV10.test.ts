@@ -32,3 +32,21 @@ describe('版本 10：学校作业换成每日中文阅读', () => {
     expect(t.find((x) => x.id === 'chinese-reading')).toMatchObject({ name: '每日中文阅读', required: true })
   })
 })
+
+describe('版本 11：每日口算题册', () => {
+  it('老档案补上，必做、每天，排在最后；已经有的不重复加', async () => {
+    const { withMathDrill } = await import('./tasks')
+    const old = defaultTasks('c').filter((t) => t.id !== 'math-drill')
+    const next = withMathDrill(old)
+    const drill = next.find((t) => t.id === 'math-drill')!
+    expect(drill).toMatchObject({ childId: 'c', required: true, enabled: true, schedule: { kind: 'daily' }, confirmMode: 'parent' })
+    expect(drill.order).toBe(Math.max(...old.map((t) => t.order)) + 1)
+    expect(withMathDrill(next)).toHaveLength(next.length)
+  })
+  it('每天都有一张题册卡：做一页（带 10 分钟计时）→ 检查 → 改错', async () => {
+    const { taskNoteFor } = await import('./taskNotes')
+    const n = taskNoteFor('math-drill', '2026-12-13')!
+    expect(n.steps.map((s) => s.icon)).toEqual(['🧮', '🔍', '✏️'])
+    expect(n.steps[0].timer).toBe(10)
+  })
+})

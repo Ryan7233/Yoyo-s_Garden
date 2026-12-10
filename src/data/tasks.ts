@@ -28,6 +28,8 @@ export const ETON_HOMEWORK_TASK_ID = 'eton-homework'
 export const PINYIN_TASK_ID = 'pinyin-reading'
 /** 数学：老师留了当天作业的日子，点“我完成了”先弹出作业卡 */
 export const MATH_TASK_ID = 'math'
+/** 每日口算题册：数学有点退步，每天在自己的题册上做一页（版本 11 加的，必做） */
+export const MATH_DRILL_TASK_ID = 'math-drill'
 /** 课文朗读和背诵：老师要读熟或背的课文，弹出朗读/背诵卡（见 data/reciteTexts.ts） */
 export const RECITE_TASK_ID = 'recite'
 
@@ -64,6 +66,7 @@ const SEEDS: Seed[] = [
   { id: 'drink-water', name: '喝完一瓶水', icon: '💧', category: 'health', confirmMode: 'parent', schedule: DAILY, coins: 3, drops: 3, required: true, hint: '放学看水杯，一瓶喝完' },
   { id: EXERCISE_TASK_ID, name: '运动打卡', icon: '🏃', category: 'sport', confirmMode: 'value', schedule: DAILY, coins: 0, drops: 0, required: false, hint: '做了几项记几项' },
   { id: 'math', name: '数学', icon: '🔢', category: 'study', confirmMode: 'parent', schedule: DAILY, coins: 5, drops: 1, required: false, hint: '口算一组加思维题 1–2 道' },
+  { id: MATH_DRILL_TASK_ID, name: '每日口算题册', icon: '🧮', category: 'study', confirmMode: 'parent', schedule: DAILY, coins: 5, drops: 1, required: true, hint: '在口算题册上做一页，做完检查，错的改过来' },
   { id: 'writing', name: '写字', icon: '✏️', category: 'study', confirmMode: 'parent', schedule: DAILY, coins: 3, drops: 1, required: false, hint: '字帖一页' },
   { id: 'recite', name: V10_NAMES.recite.name, icon: '🎙️', category: 'study', confirmMode: 'parent', schedule: DAILY, coins: 3, drops: 1, required: false, hint: V10_NAMES.recite.hint },
   // 版本 10 起默认关掉（太宽泛），留着是为了老档案的记录还能对上
@@ -102,6 +105,16 @@ export function raiseHandTask(childId: string, order: number): TaskDef {
 export function pinyinTask(childId: string, order: number): TaskDef {
   const t = SEEDS.find((s) => s.id === PINYIN_TASK_ID)!
   return { ...t, childId, order, enabled: true }
+}
+
+/** 版本 11：每个孩子补上“每日口算题册”（已经有的不动），排在最后 */
+export function withMathDrill(tasks: TaskDef[]): TaskDef[] {
+  const seed = SEEDS.find((s) => s.id === MATH_DRILL_TASK_ID)!
+  const kids = [...new Set(tasks.map((t) => t.childId))]
+  const add = kids
+    .filter((c) => !tasks.some((t) => t.childId === c && t.id === MATH_DRILL_TASK_ID))
+    .map((c) => ({ ...seed, childId: c, order: Math.max(-1, ...tasks.filter((t) => t.childId === c).map((t) => t.order)) + 1, enabled: true }))
+  return [...tasks, ...add]
 }
 
 export function defaultTasks(childId: string): TaskDef[] {

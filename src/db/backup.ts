@@ -3,7 +3,7 @@ import { balanceOf } from '../engine/ledger'
 import type { LedgerEntry, PlantInstance, Settings, SpellWord, TaskDef } from '../data/types'
 import { dropUntouchedAuto } from '../engine/spelling'
 import { moveTreesToOrchard } from '../engine/plots'
-import { applyV10Tasks } from '../data/tasks'
+import { applyV10Tasks, withMathDrill } from '../data/tasks'
 
 export interface BackupFile {
   app: 'little-garden'
@@ -197,6 +197,8 @@ export function parseBackup(text: string): BackupFile {
     f.tables.tasks = applyV10Tasks(f.tables.tasks as TaskDef[])
     f.tables.spellWords = dropUntouchedAuto(f.tables.spellWords as SpellWord[])
   }
+  // 版本 11 之前没有“每日口算题册”：导入时补上
+  if (f.schemaVersion < 11) f.tables.tasks = withMathDrill(f.tables.tasks as TaskDef[])
   return f as BackupFile
 }
 

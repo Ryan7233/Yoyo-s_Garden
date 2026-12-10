@@ -8,8 +8,10 @@ export interface TaskNote {
   /** 挂在哪个任务上（data/tasks.ts 里的 id） */
   taskId: string
   title: string
-  /** 老师的原话 */
+  /** 老师的原话（by 写了时是别人说的） */
   teacher: string
+  /** 不是老师布置的：抬头写谁说的，比如“爸爸妈妈说” */
+  by?: string
   /** timer：这一步带一个几分钟的计时器，时间到自动打勾 */
   steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText }[]
 }
@@ -21,6 +23,31 @@ export interface CopyText {
 }
 
 export const TASK_NOTES: TaskNote[] = [
+  {
+    // 12/10：语文园地六字词明天听写。园地里要写哪几个字网上说法不一，照课本写，不列
+    date: '2026-12-10',
+    taskId: 'writing',
+    title: '《语文园地六》字词，明天听写',
+    teacher: '自主复习《语文园地六》字词，明日听写。',
+    steps: [
+      { icon: '👀', text: '翻到《语文园地六》，把“识字加油站”的字和词读两遍', tip: '不会读的看拼音' },
+      { icon: '✏️', text: '今天课上写的生字，照着田字格每个写两遍，再组一个词', tip: '看清每一笔从哪里起笔' },
+      { icon: '👂', text: '请爸爸妈妈报，盖住课本写一遍', tip: '错的再写三遍，明天早上再看一眼' },
+    ],
+  },
+  {
+    // 明天公开课前最后读一遍
+    date: '2026-12-10',
+    taskId: 'chinese-reading',
+    title: '明天公开课：再读一遍《田鼠阿佛》',
+    teacher: '明日进行整本书阅读《田鼠阿佛》的展示课。',
+    steps: [
+      { icon: '📚', text: '读《田鼠阿佛》15 分钟', tip: '点「开始计时」，时间到会响', timer: 15 },
+      { icon: '🎤', text: '挑一页读给爸爸妈妈听，声音响亮、读得通顺', tip: '明天课上可能要站起来读' },
+      { icon: '💬', text: '想一想：你最喜欢阿佛的哪一点？为什么？', tip: '读后感里写过，明天老师问就能答' },
+      { icon: '🏦', text: '在阅读银行里记下今天读的书' },
+    ],
+  },
   {
     // 12/9：升国旗字词明天听写。会写字按 2024 新版教案：中五风立正，新笔画横斜钩（风）
     date: '2026-12-09',
@@ -96,14 +123,15 @@ export const TASK_NOTES: TaskNote[] = [
     ],
   },
   {
-    // 周四晚上提醒：周五公开课要带胶棒
+    // 周四晚上：周五《田鼠阿佛》公开课，穿秋季校服，带书和胶棒
     date: '2026-12-10',
     taskId: 'pack-bag',
-    title: '明天公开课：带胶棒',
-    teacher: '准备胶棒一只，周五带来。',
+    title: '明天公开课：秋季校服、《田鼠阿佛》、胶棒',
+    teacher: '明日进行整本书阅读《田鼠阿佛》的展示课。着装：秋季校服。准备：《田鼠阿佛》、胶棒。',
     steps: [
-      { icon: '🧴', text: '胶棒放进书包', tip: '周五《田鼠阿佛》公开课要用' },
-      { icon: '📖', text: '看看《田鼠阿佛》还在不在书包里（如果没留在学校）' },
+      { icon: '👕', text: '把整套秋季校服找出来，放在床头', tip: '上衣、裤子都要' },
+      { icon: '📖', text: '《田鼠阿佛》放进书包', tip: '读完就放回去' },
+      { icon: '🧴', text: '胶棒放进书包' },
       { icon: '🎒', text: '书包按明天的课整理好' },
     ],
   },
@@ -189,6 +217,17 @@ export const TASK_NOTES: TaskNote[] = [
 
 /** 每天都有的卡：每日中文阅读，读满 15 分钟（可以用计时器），再记到阅读银行 */
 const DAILY_NOTES: Omit<TaskNote, 'date'>[] = [
+  {
+    taskId: 'math-drill',
+    title: '口算题册做一页',
+    teacher: '每天在口算题册上练一页，算得又对又快！',
+    by: '👨‍👩‍👧 爸爸妈妈说',
+    steps: [
+      { icon: '🧮', text: '翻开口算题册，做今天的一页', tip: '先看清是加号还是减号再算；做 10 分钟，时间到会响，一页做完也可以直接打勾', timer: 10 },
+      { icon: '🔍', text: '做完从头检查一遍', tip: '手指着一道一道看，减法特别看一眼' },
+      { icon: '✏️', text: '请爸爸妈妈批改，错的重新算一遍', tip: '说说错在哪儿：看错符号？数错了？' },
+    ],
+  },
   {
     taskId: 'chinese-reading',
     title: '读书 15 分钟',

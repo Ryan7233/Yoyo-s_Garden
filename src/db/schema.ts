@@ -5,14 +5,14 @@ import type {
 } from '../data/types'
 import {
   ENGLISH_CLASS_HINT, ENGLISH_CLASS_NAME, ENGLISH_CLASS_TASK_ID, ENGLISH_CLASS_V6, PINYIN_TASK_ID, RAISE_HAND_TASK_ID, SPELLING_HINT, SPELLING_HINT_V3,
-  SPELLING_TASK_ID, applyV10Tasks, pinyinTask, raiseHandTask, spellingTasks, week7Tasks,
+  SPELLING_TASK_ID, applyV10Tasks, pinyinTask, raiseHandTask, spellingTasks, week7Tasks, withMathDrill,
 } from '../data/tasks'
 import { daysToFreeze, freezePlan } from '../engine/plans'
 import { toTaskDay } from '../engine/taskDay'
 import { moveTreesToOrchard } from '../engine/plots'
 import { dropUntouchedAuto } from '../engine/spelling'
 
-export const SCHEMA_VERSION = 10
+export const SCHEMA_VERSION = 11
 
 export interface VideoBlob { id: string; blob: Blob; createdAt: string }
 export interface Snapshot { id: string; schemaVersion: number; at: string; data: string }
@@ -163,6 +163,18 @@ export class GardenDB extends Dexie {
         const words = await tx.table<SpellWord>('spellWords').where('childId').equals(child.id).toArray()
         const keep = new Set(dropUntouchedAuto(words).map((w) => w.id))
         await tx.table<SpellWord>('spellWords').bulkDelete(words.filter((w) => !keep.has(w.id)).map((w) => w.id))
+      }
+    })
+    // 版本 11：加“每日口算题册”（必做）。先按旧配置冻结过去的日子，过去的全勤不变；今天起算
+    this.version(11).stores({}).upgrade(async (tx) => {
+      await snapshotBeforeMigration(tx, 10, [...V1_TABLES, 'dayPlans', 'spellWords', 'spellSessions', 'handRaises'])
+      const today = toTaskDay(new Date())
+      for (const child of await tx.table<Child>('children').toArray()) {
+        const tasks = await tx.table<TaskDef>('tasks').where('childId').equals(child.id).toArray()
+        const frozen = await tx.table<DayPlan>('dayPlans').where('childId').equals(child.id).toArray()
+        const days = daysToFreeze(toTaskDay(new Date(child.createdAt)), today, new Set(frozen.map((p) => p.date)))
+        await tx.table<DayPlan>('dayPlans').bulkPut(days.map((d) => freezePlan(tasks, child.id, d)))
+        await tx.table<TaskDef>('tasks').bulkPut(withMathDrill(tasks).slice(tasks.length))
       }
     })
   }

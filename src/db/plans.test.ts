@@ -26,16 +26,16 @@ beforeEach(async () => {
 
 describe('改任务不改变过去', () => {
   it('第二天把别的任务改成必做，前一天的全勤和奖励保持', async () => {
-    for (const t of ['start-on-time', 'chinese-reading', 'english-speaking', 'english-reading', 'drink-water']) await parentMarkDone(childId, t, DAY, SAT)
-    expect(await balance()).toEqual({ coin: 28, drop: 12 })
+    for (const t of ['start-on-time', 'chinese-reading', 'english-speaking', 'english-reading', 'drink-water', 'math-drill']) await parentMarkDone(childId, t, DAY, SAT)
+    expect(await balance()).toEqual({ coin: 33, drop: 13 })
     expect((await progressStats(childId)).allDoneDays).toBe(1)
 
     await updateTask('math', { required: true }, SUN)
     await addTask(childId, { name: '跳绳', icon: '🪢', category: 'sport', confirmMode: 'parent', schedule: { kind: 'daily' }, coins: 2, drops: 1, required: true }, SUN)
     await reconcileFrom(childId, DAY, SUN)
-    expect(await balance()).toEqual({ coin: 28, drop: 12 })
+    expect(await balance()).toEqual({ coin: 33, drop: 13 })
     expect((await progressStats(childId)).allDoneDays).toBe(1)
-    expect(await db.dayPlans.get([childId, DAY])).toMatchObject({ required: ['start-on-time', 'chinese-reading', 'english-speaking', 'english-reading', 'drink-water'] })
+    expect(await db.dayPlans.get([childId, DAY])).toMatchObject({ required: ['start-on-time', 'chinese-reading', 'english-speaking', 'english-reading', 'drink-water', 'math-drill'] })
   })
 
   it('今天的配置不冻结，改了当天就生效', async () => {
@@ -59,7 +59,8 @@ describe('数据库升级', () => {
     })
     const createdAt = new Date(Date.now() - 3 * 86400_000)
     await v1.table('children').add({ id: 'c', name: '小花', gardenName: '园', houseColor: '#fff', theme: 'mint', mascotName: '苞', createdAt: createdAt.toISOString() })
-    await v1.table('tasks').bulkAdd(defaultTasks('c'))
+    // 老档案还没有“每日口算题册”（版本 11 才加）
+    await v1.table('tasks').bulkAdd(defaultTasks('c').filter((t) => t.id !== 'math-drill'))
     await v1.table('ledger').add({ id: 'l1', childId: 'c', at: createdAt.toISOString(), currency: 'coin', amount: 7, reason: 'gift' })
     const plant = { childId: 'c', scene: 'outdoor', plantedAt: createdAt.toISOString(), stage: 3, waterCount: 11, lastHarvestWater: 10 }
     await v1.table('plants').bulkAdd([
@@ -72,13 +73,16 @@ describe('数据库升级', () => {
     useDatabase(next)
     await next.open()
     const snaps = (await next.snapshots.toArray()).sort((a, b) => a.schemaVersion - b.schemaVersion)
-    expect(snaps.map((s) => s.schemaVersion)).toEqual([1, 2, 5, 6, 7, 8, 9])
+    expect(snaps.map((s) => s.schemaVersion)).toEqual([1, 2, 5, 6, 7, 8, 9, 10])
     expect(JSON.parse(snaps[0].data).ledger).toHaveLength(1)
     expect(await next.ledger.get('l1')).toMatchObject({ amount: 7 })
     expect(await next.dayPlans.count()).toBeGreaterThanOrEqual(3)
     // 版本 9：菜畦里的树搬进果园第一个树坑，长到哪儿还是哪儿；花不动
     expect(await next.plants.get('peach')).toMatchObject({ x: 12, y: 0, waterCount: 11, lastHarvestWater: 10 })
     expect(await next.plants.get('sun')).toMatchObject({ x: 4, y: 4 })
+    // 版本 11：补上每日口算题册；过去冻结的日子里没有它（过去的全勤不变）
+    expect(await next.tasks.get('math-drill')).toMatchObject({ childId: 'c', required: true })
+    for (const p of await next.dayPlans.toArray()) expect(p.required).not.toContain('math-drill')
   })
 })
 
