@@ -61,6 +61,8 @@ function ReciteBody({ text, today, times, onTimes }: { text: ReciteText; today: 
     ? read ? '读熟它' : '这几天把它背熟'
     : read
     ? days <= 0 ? `今天有${text.dueLabel}` : days === 1 ? `明天有${text.dueLabel}，今天读熟它` : `${text.dueLabel}还有 ${days} 天`
+    : /展示|汇报|表演/.test(text.dueLabel)
+    ? days <= 0 ? `今天${text.dueLabel}，加油！` : days === 1 ? `明天${text.dueLabel}，今天站起来完整讲两遍` : `${text.dueLabel}，还有 ${days} 天`
     : days <= 0 ? `今天${text.dueLabel}老师查` : days === 1 ? `明天${text.dueLabel}老师查` : `${text.dueLabel}老师查，还有 ${days} 天`
 
   const toggle = (key: string) => {

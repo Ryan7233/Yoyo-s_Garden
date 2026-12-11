@@ -155,3 +155,14 @@ describe('12/10 作业', () => {
     expect(mathHomeworkFor('2026-12-10')?.title).toBe('口头做口算')
   })
 })
+
+describe('12/11 作业', () => {
+  it('同一天背两篇（非洲厅、升国旗）再读《小小的船》三遍；非洲厅周三家长会展示；口头口算', () => {
+    const t = recitesFor('2026-12-11')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['非洲厅汇报（我的部分）', 'recite'], ['升国旗', 'recite'], ['小小的船', 'read']])
+    expect(t[0]).toMatchObject({ due: '2026-12-16', dueLabel: '周三家长会展示' })
+    expect(t[1].paragraphs.flat().join('')).toContain('望着国旗，我们敬礼。')
+    expect(recitesFor('2026-12-17').map((x) => x.title)).toEqual([])
+    expect(mathHomeworkFor('2026-12-11')?.prompts.map((p) => p.kind)).toEqual(['说一组', '得数一样', '错的再说'])
+  })
+})
