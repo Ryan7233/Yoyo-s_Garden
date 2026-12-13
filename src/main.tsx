@@ -7,10 +7,13 @@ import { App } from './app/App'
 import { initPwa } from './app/pwa'
 import { installAudioUnlock } from './ui/sfx'
 import { installKeyboardInset } from './ui/keyboard'
+import { pruneProgress } from './ui/sticky'
 
 initPwa()
 installAudioUnlock()
 installKeyboardInset()
+// 卡片上做到一半的进度只留 8 天
+pruneProgress()
 
 async function start() {
   if (woodDemo) {

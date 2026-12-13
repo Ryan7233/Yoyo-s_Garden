@@ -18,7 +18,8 @@ export const BASELINE_WORDS = ['cat', 'big', 'hot', 'sun', 'dog', 'bed', 'map', 
 
 /** 摸底结论：对 8 个及以上直接开始；5~7 个先只拼规律词；更少先补拼读 */
 export function baselineAdvice(correct: number, total: number = BASELINE_WORDS.length): string {
-  if (correct >= Math.ceil(total * 0.8)) return '拼读底子在，可以直接按每天 3 个词开始。'
+  // 2026-11-20 起每天只学 1 个新词（伊顿有新词的日子最多 2 个），这里跟着改
+  if (correct >= Math.ceil(total * 0.8)) return '拼读底子在，可以直接开始：每天 1 个新词，再复习 2–3 个。'
   if (correct >= Math.ceil(total * 0.5)) return '可以开始，但前两周只选符合拼读规律的短词（比如 hot、jump），高频词往后放。'
   return '建议先花两三周补一补拼读规则（字母发音、短元音），再开始每天拼词。'
 }

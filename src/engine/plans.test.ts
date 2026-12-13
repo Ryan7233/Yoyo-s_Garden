@@ -64,3 +64,16 @@ describe('建园之前的日子', () => {
     expect([reading.done, reading.scheduled]).toEqual([1, 1])
   })
 })
+
+describe('家长统计：必做、老师的作业、选做分开数', () => {
+  it('必做全做完就是 100%，不被选做拉低；老师的作业交了待确认也算交了', () => {
+    const of = livePlan(tasks)
+    const req = of(SAT).required.map((t) => t.id)
+    const records = [...req.map((t) => done(t, SAT)), { ...done('recite', SAT), status: 'pending' as const }]
+    const c = dayCompletion(of, records, SAT, () => ['recite', 'math', 'not-scheduled-task'])
+    expect(c).toMatchObject({ requiredDone: req.length, requiredTotal: req.length, requiredRate: 1, allDone: true, homeworkDone: 1, homeworkTotal: 2 })
+    expect(c.rate).toBeLessThan(1)
+    expect(c.optionalDone).toBe(0)
+    expect(c.optionalTotal).toBeGreaterThan(0)
+  })
+})

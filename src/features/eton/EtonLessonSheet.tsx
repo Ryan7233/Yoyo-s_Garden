@@ -4,6 +4,7 @@ import type { BookCard, CompareCard, EtonLesson, LessonCard, PaperCard, PosterCa
 import { Modal } from '../../ui/Modal'
 import { Answer, Say, speakEn } from './Say'
 import { DayChips, type DayPick } from '../../ui/DayChips'
+import { useSticky } from '../../ui/sticky'
 import { MatchView, PickView, SortView } from './EtonPractice'
 import './eton.css'
 
@@ -12,7 +13,8 @@ import './eton.css'
  * onFinish：这周作业还没打卡时，看完最后一张点“学完了”就交作业（等家长确认）
  */
 export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, onFinish, onClose }: { lesson: EtonLesson; heading?: string; days?: DayPick; onFinish?: () => Promise<unknown>; onClose: () => void }) {
-  const [at, setAt] = useState(0)
+  // 翻到第几张存一天：关掉再打开接着看
+  const [at, setAt] = useSticky<number>(`eton:${heading}:${lesson.date}`, () => 0, (n) => Math.min(Math.max(0, n), lesson.cards.length - 1))
   const top = useRef<HTMLDivElement>(null)
   // 翻到下一张时回到最上面
   useEffect(() => {

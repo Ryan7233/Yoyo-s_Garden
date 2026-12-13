@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { reciteVerb, type ReciteText } from '../../data/reciteTexts'
 import { Modal } from '../../ui/Modal'
+import { useSticky } from '../../ui/sticky'
 import './school.css'
 
 /**
@@ -9,7 +10,9 @@ import './school.css'
  */
 export function ReciteSheet({ texts, today, onFinish, onClose }: { texts: ReciteText[]; today: string; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   const [at, setAt] = useState(0)
-  const [counts, setCounts] = useState<number[]>(() => texts.map(() => 0))
+  // 每篇读/背了几遍，按课文名存一天：关掉再打开还在
+  const [byTitle, setByTitle] = useSticky<Record<string, number>>(`recite:${today}`, () => ({}))
+  const counts = texts.map((t) => byTitle[t.title] ?? 0)
   const goalOf = (t: ReciteText) => t.goal ?? 1
   const left = texts.filter((t, i) => counts[i] < goalOf(t))
   const text = texts[at]
@@ -25,7 +28,7 @@ export function ReciteSheet({ texts, today, onFinish, onClose }: { texts: Recite
             ))}
           </div>
         )}
-        <ReciteBody key={text.title} text={text} today={today} times={counts[at]} onTimes={(n) => setCounts(counts.map((c, i) => (i === at ? n : c)))} />
+        <ReciteBody key={text.title} text={text} today={today} times={counts[at]} onTimes={(n) => setByTitle((cur) => ({ ...cur, [text.title]: n }))} />
         <div className="modal-actions">
           {onFinish ? (
             <button className="btn btn-primary btn-big" disabled={left.length > 0} onClick={async () => { await onFinish(); onClose() }}>

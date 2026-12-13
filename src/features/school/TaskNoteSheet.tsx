@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { TaskNote } from '../../data/taskNotes'
 import { Modal } from '../../ui/Modal'
 import { cueEnd, cueStart, unlockAudio } from '../../ui/voice'
+import { useSticky } from '../../ui/sticky'
 import './school.css'
 
 // 计时开始的时间记在本机：关掉卡片再打开，计时接着走
@@ -60,7 +61,16 @@ function StepTimer({ minutes, storeKey, onDone }: { minutes: number; storeKey: s
 
 /** 任务上老师当天留的作业：老师的原话 + 几个步骤，每做完一步打个勾，全勾上再交（onFinish 为空时只是再看一遍） */
 export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: string; name: string; note: TaskNote; onFinish?: () => Promise<unknown>; onClose: () => void }) {
-  const [done, setDone] = useState<boolean[]>(() => note.steps.map(() => false))
+  // 打过勾的步骤按步骤文字存一天：关掉再打开还在；卡片内容改过也只认得上的
+  const [doneTexts, setDoneTexts] = useSticky<string[]>(`note:${note.taskId}:${note.date}`, () => [])
+  const done = note.steps.map((s) => doneTexts.includes(s.text))
+  const setDone = (next: boolean[] | ((d: boolean[]) => boolean[])) => {
+    setDoneTexts((cur) => {
+      const before = note.steps.map((s) => cur.includes(s.text))
+      const after = typeof next === 'function' ? next(before) : next
+      return note.steps.filter((_, i) => after[i]).map((s) => s.text)
+    })
+  }
   const left = done.filter((d) => !d).length
   return (
     <Modal wide onClose={onClose}>

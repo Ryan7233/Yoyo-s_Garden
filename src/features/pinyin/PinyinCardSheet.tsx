@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { formatReadTime, pinyinImageUrl, type PinyinCard } from '../../data/pinyinCards'
 import { Modal } from '../../ui/Modal'
 import { DayChips, type DayPick } from '../../ui/DayChips'
+import { useSticky } from '../../ui/sticky'
 import './pinyin.css'
 
 export interface ReadResult { readTimes: number; readBestSec: number }
@@ -12,11 +13,15 @@ export interface ReadResult { readTimes: number; readBestSec: number }
  * 带“对答案”的卡（看图写拼音）是纸上写的作业，不用计时也能交。
  */
 export function PinyinCardSheet({ card, days, onFinish, onClose }: { card: PinyinCard; days?: DayPick; onFinish?: (r?: ReadResult) => Promise<unknown>; onClose: () => void }) {
-  const [laps, setLaps] = useState<number[]>([])
+  // 读过的遍数和用时、翻开过的答案，存一天：关掉再打开还在
+  const [laps, setLaps] = useSticky<number[]>(`pinyin:${card.date}:laps`, () => [])
   const [startAt, setStartAt] = useState<number | null>(null)
   const [now, setNow] = useState(Date.now())
   const [zoom, setZoom] = useState(false)
-  const [shown, setShown] = useState<Set<string>>(new Set())
+  const [shownList, setShownList] = useSticky<string[]>(`pinyin:${card.date}:shown`, () => [])
+  const shown = new Set(shownList)
+  const setShown = (next: Set<string> | ((cur: Set<string>) => Set<string>)) =>
+    setShownList((cur) => [...(typeof next === 'function' ? next(new Set(cur)) : next)])
 
   useEffect(() => {
     if (startAt === null) return

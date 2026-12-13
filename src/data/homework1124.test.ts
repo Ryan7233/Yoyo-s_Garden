@@ -166,3 +166,11 @@ describe('12/11 作业', () => {
     expect(mathHomeworkFor('2026-12-11')?.prompts.map((p) => p.kind)).toEqual(['说一组', '得数一样', '错的再说'])
   })
 })
+
+describe('哪天有老师的作业', () => {
+  it('12/10：数学、写字、课文、伊顿都有；周六思维题不算老师的', async () => {
+    const { homeworkTaskIds } = await import('./homeworkDays')
+    expect(homeworkTaskIds('2026-12-10')).toEqual(['math', 'writing', 'recite', 'eton-homework'])
+    expect(homeworkTaskIds('2026-12-12')).not.toContain('math')
+  })
+})

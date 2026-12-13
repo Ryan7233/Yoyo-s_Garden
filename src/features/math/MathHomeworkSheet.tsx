@@ -4,13 +4,17 @@ import { Modal } from '../../ui/Modal'
 import './math.css'
 import { DayChips, type DayPick } from '../../ui/DayChips'
 import { WitnessPin } from '../parent/WitnessPin'
+import { useSticky } from '../../ui/sticky'
 
 /**
  * 当天的数学作业卡：老师的要求、去课本哪儿找，每一类问题给一句可以照着说的话。
  * 每说出一个问题点一下打勾，全都提过了才能交作业（onFinish 为空时只是再看一遍）。
  */
 export function MathHomeworkSheet({ homework, days, onFinish, onClose }: { homework: MathHomework; days?: DayPick; onFinish?: () => Promise<unknown>; onClose: () => void }) {
-  const [said, setSaid] = useState<boolean[]>(() => homework.prompts.map(() => false))
+  // 说过的几类按名字存一天：关掉再打开还在
+  const [saidKinds, setSaidKinds] = useSticky<string[]>(`math:${homework.date}:${homework.title}`, () => [])
+  const said = homework.prompts.map((p) => saidKinds.includes(p.kind))
+  const setSaid = (next: boolean[]) => setSaidKinds(homework.prompts.filter((_, i) => next[i]).map((p) => p.kind))
   const left = said.filter((s) => !s).length
   // 家长看答案：先输密码
   const [answer, setAnswer] = useState<'hidden' | 'pin' | 'shown'>('hidden')

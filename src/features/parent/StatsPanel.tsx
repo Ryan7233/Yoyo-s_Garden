@@ -8,6 +8,7 @@ import { coinSummary, dayCompletion, exerciseSeries, lastNDays, taskRates, type 
 import { formatDay } from '../../engine/taskDay'
 import { formatValue } from '../tasks/Exercise'
 import { RaiseHistory } from '../courage/RaiseHistory'
+import { homeworkTaskIds } from '../../data/homeworkDays'
 
 // 完成率用一种绿色由浅到深（顺序色阶），没有安排任务的日子用灰色
 const HEAT = ['#eef8f3', '#c4ead8', '#8fd5b6', '#52b98f', '#2a8a65']
@@ -30,15 +31,15 @@ export function StatsPanel() {
   const days = lastNDays(today, range)
   // 建园之前的日子是“无数据”，不计入完成率
   const planOf = planResolver(tasks, dayPlans, child ? firstDataDay(child, records) : undefined)
-  const completion = days.map((d) => dayCompletion(planOf, records, d))
+  const completion = days.map((d) => dayCompletion(planOf, records, d, homeworkTaskIds))
   const rates = taskRates(planOf, records, days)
   const coins = coinSummary(ledger, days)
-  const avg = (() => {
-    const list = completion.filter((c) => c.total > 0)
-    const done = list.reduce((s, c) => s + c.done, 0)
-    const total = list.reduce((s, c) => s + c.total, 0)
-    return total ? done / total : null
-  })()
+  // 必做和老师的作业分开算：选做（按时睡觉、整理书包……）不拉低完成率
+  const sum = (f: (c: DayCompletion) => number) => completion.reduce((s, c) => s + f(c), 0)
+  const reqTotal = sum((c) => c.requiredTotal)
+  const requiredAvg = reqTotal ? sum((c) => c.requiredDone) / reqTotal : null
+  const hwDone = sum((c) => c.homeworkDone)
+  const hwTotal = sum((c) => c.homeworkTotal)
   const stars = completion.filter((c) => c.allDone).length
 
   return (
@@ -50,22 +51,23 @@ export function StatsPanel() {
       </div>
 
       <div className="stat-tiles">
-        <Tile label="任务完成率" value={pct(avg)} />
+        <Tile label="必做完成率" value={pct(requiredAvg)} />
+        <Tile label="老师的作业交了" value={hwTotal ? `${hwDone}/${hwTotal}` : '—'} />
         <Tile label="全勤天数" value={`${stars} 天`} />
         <Tile label="金币收入" value={`+${coins.income}`} />
         <Tile label="金币支出" value={`−${coins.expense}`} />
       </div>
 
       <section className="stats-card">
-        <h3 className="panel-day">每天完成率</h3>
+        <h3 className="panel-day">每天必做完成情况</h3>
         <div className="heat" style={{ gridTemplateColumns: `repeat(${range === 7 ? 7 : 10}, minmax(0, 1fr))` }}>
           {completion.map((c) => (
             <button
               key={c.day}
               className={`heat-cell${c.noData ? ' no-data' : ''}${picked?.day === c.day ? ' picked' : ''}`}
-              style={{ background: heatColor(c.rate), color: c.rate !== null && heatStep(c.rate) === HEAT.length - 1 ? '#fff' : undefined }}
+              style={{ background: heatColor(c.requiredRate), color: c.requiredRate !== null && heatStep(c.requiredRate) === HEAT.length - 1 ? '#fff' : undefined }}
               onClick={() => setPicked(picked?.day === c.day ? null : c)}
-              aria-label={c.noData ? `${formatDay(c.day, today)} 无数据` : `${formatDay(c.day, today)} 完成 ${c.done}/${c.total}`}
+              aria-label={c.noData ? `${formatDay(c.day, today)} 无数据` : `${formatDay(c.day, today)} 必做 ${c.requiredDone}/${c.requiredTotal}`}
             >
               <span className="heat-day">{Number(c.day.slice(8))}</span>
               {c.noData && range === 7 && <span className="heat-nodata">无数据</span>}
@@ -75,7 +77,13 @@ export function StatsPanel() {
         </div>
         <div className="heat-foot">
           <span className="row-sub">
-            {picked?.noData ? `${formatDay(picked.day, today)}：无数据（那天还没有花园）` : picked ? `${formatDay(picked.day, today)}：完成 ${picked.done} / ${picked.total} 项（${pct(picked.rate)}）${picked.allDone ? '，全勤 ⭐' : ''}` : '点一个格子看当天详情'}
+            {picked?.noData
+              ? `${formatDay(picked.day, today)}：无数据（那天还没有花园）`
+              : picked
+                ? `${formatDay(picked.day, today)}：必做 ${picked.requiredDone}/${picked.requiredTotal}${picked.allDone ? ' ⭐' : ''}`
+                  + (picked.homeworkTotal ? ` · 老师的作业交了 ${picked.homeworkDone}/${picked.homeworkTotal}` : ' · 没有老师的作业')
+                  + ` · 选做做了 ${picked.optionalDone} 项`
+                : '点一个格子看当天详情'}
           </span>
           <span className="heat-legend" aria-hidden>
             0%{HEAT.map((h) => <i key={h} style={{ background: h }} />)}100%

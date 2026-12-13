@@ -28,6 +28,7 @@ describe('拼写分级', () => {
   })
   it('摸底建议', () => {
     expect(baselineAdvice(9)).toMatch(/直接/)
+    expect(baselineAdvice(9)).toMatch(/每天 1 个新词/)
     expect(baselineAdvice(6)).toMatch(/规律/)
     expect(baselineAdvice(3)).toMatch(/补/)
   })

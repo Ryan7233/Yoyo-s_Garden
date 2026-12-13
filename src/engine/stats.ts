@@ -21,6 +21,17 @@ export interface DayCompletion {
   allDone: boolean
   /** 建园之前，没有数据 */
   noData: boolean
+  /** 必做：完成几项 / 一共几项（和全勤同一个口径） */
+  requiredDone: number
+  requiredTotal: number
+  /** 必做完成比例，给每天的格子上色；没有必做或无数据时为 null */
+  requiredRate: number | null
+  /** 选做（更多任务里安排了的）：做了几项 / 安排了几项 */
+  optionalDone: number
+  optionalTotal: number
+  /** 老师当天布置了内容的任务：交了几项（待确认也算交了） / 布置了几项 */
+  homeworkDone: number
+  homeworkTotal: number
 }
 
 /** 不算每天完成率的任务：运动卡片单独统计；举手没记录的日子不算“没完成”；每周一次的任务不属于某一天 */
@@ -28,18 +39,31 @@ const NOT_RATED = [EXERCISE_TASK_ID, RAISE_HAND_TASK_ID]
 const notRated = (t: TaskDef) => NOT_RATED.includes(t.id) || isWeekly(t)
 
 /** 某天安排的任务（不含运动卡片和举手）完成了几项 */
-export function dayCompletion(planOf: PlanOf, records: TaskRecord[], day: string): DayCompletion {
+export function dayCompletion(planOf: PlanOf, records: TaskRecord[], day: string, homeworkOf: (day: string) => string[] = () => []): DayCompletion {
   const { required, more, noData = false } = planOf(day)
   const list = [...required, ...more].filter((t) => !notRated(t))
   const latest = latestRecordByTask(records, day)
-  const done = list.filter((t) => latest.get(t.id)?.status === 'done').length
+  const isDone = (id: string) => latest.get(id)?.status === 'done'
+  const done = list.filter((t) => isDone(t.id)).length
+  const prog = dayProgress(planOf, records, day)
+  const optional = more.filter((t) => !notRated(t))
+  // 老师的作业：只算当天确实安排了的任务（家长关掉的不算）
+  const scheduled = new Set([...required, ...more].map((t) => t.id))
+  const homework = noData ? [] : homeworkOf(day).filter((id) => scheduled.has(id))
   return {
     day,
     done,
     total: list.length,
     rate: list.length ? done / list.length : null,
-    allDone: dayProgress(planOf, records, day).allDone,
+    allDone: prog.allDone,
     noData,
+    requiredDone: prog.requiredDone,
+    requiredTotal: prog.requiredTotal,
+    requiredRate: !noData && prog.requiredTotal ? prog.requiredDone / prog.requiredTotal : null,
+    optionalDone: optional.filter((t) => isDone(t.id)).length,
+    optionalTotal: optional.length,
+    homeworkDone: homework.filter((id) => ['done', 'pending'].includes(latest.get(id)?.status ?? '')).length,
+    homeworkTotal: homework.length,
   }
 }
 
