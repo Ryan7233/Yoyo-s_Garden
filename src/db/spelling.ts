@@ -6,7 +6,7 @@ import { SIGHT_WORDS, classifySpellWord } from '../data/spelling'
 import { WORDS_KIDS } from '../data/wordsKids'
 import { etonSpellWords, etonTodayWords } from '../data/etonLessons'
 import {
-  SPELL_NEW_PER_DAY, applySpellResult, autoPick, markKnownWord, newSpellWord, regradeSpellResult, requeueWord, spellPath, toSchoolDay,
+  SPELL_NEW_PER_DAY, applySpellResult, autoPick, isUntouchedAuto, markKnownWord, newSpellWord, regradeSpellResult, requeueWord, spellPath, toSchoolDay,
 } from '../engine/spelling'
 import { isScheduledOn } from '../engine/schedule'
 import { childReportTask, confirmRecord } from './actions'
@@ -67,7 +67,8 @@ export async function topUpSpellWords(childId: string, today: string, now = new 
     const inBook = new Set(words.map((w) => w.word))
     if (lesson.some((w) => !inBook.has(w))) {
       const keep = new Set(lesson)
-      const stale = words.filter((w) => w.source === 'auto' && w.step === 0 && w.misses === 0 && !keep.has(w.word))
+      // 只删没碰过的自动新词；写过但没写对的留着，明天接着练
+      const stale = words.filter((w) => isUntouchedAuto(w) && !keep.has(w.word))
       if (stale.length) {
         await db.spellWords.bulkDelete(stale.map((w) => w.id))
         words = words.filter((w) => !stale.includes(w))

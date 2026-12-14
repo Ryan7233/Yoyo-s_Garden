@@ -487,11 +487,12 @@ const HE_HIS: MatchCard = {
   choices: ['he', 'his', 'you', 'your'],
   items: [
     { who: '', answer: 'he', sentences: ['He is riding a bike.', 'He is my brother.'] },
-    { who: 'This is', answer: 'his', sentences: ['This is his bike.', 'This is his hat.'] },
+    // 只有一个能填对：前面加一句语境（Tom 的东西用 his，递给你的用 your）
+    { who: 'Tom has a bike. This is', answer: 'his', sentences: ['Tom has a bike. This is his bike.', 'Tom has a bike. This is his blue bike.'] },
     { who: 'Is', answer: 'he', sentences: ['Is he your friend?', 'Is he happy?'] },
-    { who: 'Tom likes', answer: 'his', sentences: ['Tom likes his dog.', 'Tom likes his new ball.'] },
-    { who: '', answer: 'you', sentences: ['You are wearing a hat.', 'You can jump.'] },
-    { who: 'This is', answer: 'your', sentences: ['This is your hat.', 'This is your seat.'] },
+    { who: 'Tom has a dog. Tom loves', answer: 'his', sentences: ['Tom has a dog. Tom loves his dog.', 'Tom has a dog. Tom loves his dog very much.'] },
+    { who: '', answer: 'you', sentences: ['You are wearing a hat.', 'You are my friend.'] },
+    { who: 'Mia, is this', answer: 'your', sentences: ['Mia, is this your hat? Yes, it is my hat.', 'Mia, is this your pencil? Yes, it is my pencil.'] },
   ],
 }
 
@@ -1752,12 +1753,13 @@ export const ETON_LESSONS: EtonLesson[] = [
         tip: '这周最容易混的四个词放在一起：he 他 · his 他的 · there 那里 / 有 · their 他们的',
         choices: ['he', 'his', 'there', 'their'],
         items: [
-          { who: '', answer: 'he', sentences: ['He has a ball.', 'He is my friend.'] },
-          { who: 'That is', answer: 'his', sentences: ['That is his bike.', 'That is his hat.'] },
-          { who: '', answer: 'there', sentences: ['There are three pigs in a red house.', 'There is a wolf on the roof.'] },
-          { who: 'Those are', answer: 'their', sentences: ['Those are their shoes.', 'Those are their books.'] },
+          // 只有一个能填对：一个人的东西 his、两个人以上的 their，前面的语境说清楚是几个人
+          { who: '', answer: 'he', sentences: ['He has a ball.', 'He has a red ball.'] },
+          { who: 'Tom has a bike. That is', answer: 'his', sentences: ['Tom has a bike. That is his bike.', 'Tom has a bike. That is his blue bike.'] },
+          { who: '', answer: 'there', sentences: ['There are three pigs in a red house.', 'There are two pigs in a green house.'] },
+          { who: 'Tom and Mia have new shoes. Those are', answer: 'their', sentences: ['Tom and Mia have new shoes. Those are their shoes.', 'Tom and Mia have new shoes. Those are their new shoes.'] },
           { who: 'Look! The cat is over', answer: 'there', sentences: ['Look! The cat is over there.', 'Look! The cat is over there, on the bed.'] },
-          { who: 'The pigs like', answer: 'their', sentences: ['The pigs like their red house.', 'The pigs like their house.'] },
+          { who: 'The three pigs have a red house. They love', answer: 'their', sentences: ['The three pigs have a red house. They love their house.', 'The three pigs have a red house. They love their red house.'] },
         ],
       },
       {

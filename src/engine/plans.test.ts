@@ -77,3 +77,18 @@ describe('家长统计：必做、老师的作业、选做分开数', () => {
     expect(c.optionalTotal).toBeGreaterThan(0)
   })
 })
+
+describe('伊顿作业的完成率', () => {
+  it('有课的日子按天算：12/8–12/13 六课只交一次是 1/6，不是 100%', () => {
+    const of = livePlan(tasks)
+    const days = ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13']
+    const r = taskRates(of, [done('eton-homework', '2026-12-08')], days).find((x) => x.task.id === 'eton-homework')!
+    expect([r.done, r.scheduled]).toEqual([1, 6])
+  })
+  it('没课的周还是按周算：交一次就算这周做了', () => {
+    const of = livePlan(tasks)
+    const days = ['2026-10-19', '2026-10-20', '2026-10-21']
+    const r = taskRates(of, [done('eton-homework', '2026-10-20')], days).find((x) => x.task.id === 'eton-homework')!
+    expect([r.done, r.scheduled]).toEqual([1, 1])
+  })
+})

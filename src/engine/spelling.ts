@@ -146,6 +146,14 @@ export function markKnownWord(word: SpellWord, today: string): SpellWord {
 }
 
 /** 版本 10 减量时：自动给了、还一次没练的新词拿掉，让伊顿的词先上（学过的、家长加的都不动） */
+/**
+ * 自动给的、还没碰过的新词：没默写过、没写错过。
+ * 写过但没写对的新词 step 还是 0，可到期日已经挪到第二天（due ≠ startDay），不算“没碰过”，不能删
+ */
+export function isUntouchedAuto(w: SpellWord): boolean {
+  return w.source === 'auto' && w.step === 0 && w.misses === 0 && w.due === w.startDay
+}
+
 export function dropUntouchedAuto(words: SpellWord[]): SpellWord[] {
-  return words.filter((w) => !(w.source === 'auto' && w.step === 0 && w.misses === 0))
+  return words.filter((w) => !isUntouchedAuto(w))
 }

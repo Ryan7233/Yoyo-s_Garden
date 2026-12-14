@@ -10,10 +10,13 @@ const KEEP_MS = 8 * 86400_000
 const memory = new Map<string, string>()
 
 function readRaw(key: string): string | null {
+  // 这次打开里写过的以内存为准：iPad 空间满时 localStorage 写不进去，里面还是旧值
+  const mem = memory.get(key)
+  if (mem !== undefined) return mem
   try {
     return localStorage.getItem(PREFIX + key)
   } catch {
-    return memory.get(key) ?? null
+    return null
   }
 }
 

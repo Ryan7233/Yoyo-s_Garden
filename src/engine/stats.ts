@@ -4,7 +4,7 @@ import type { PlanOf } from './plans'
 import { EXERCISE_TASK_ID, RAISE_HAND_TASK_ID } from '../data/tasks'
 import { dayProgress, latestRecordByTask } from './rewards'
 import { addDays, parseTaskDay, toTaskDay, weekStart, weekdayOf } from './taskDay'
-import { isWeekly } from './schedule'
+import { countsByWeek, isWeekly } from './schedule'
 import { countsAsDone } from './exercise'
 
 /** 截至 today（含）的最近 n 天，从早到晚 */
@@ -74,15 +74,24 @@ export interface TaskRate {
   rate: number | null
 }
 
-/** 每个任务在这些天里的完成率（只算安排了它的日子）；每周一次的任务按周算：这几天跨了几周、做了几周 */
+/**
+ * 每个任务在这些天里的完成率（只算安排了它的日子）；每周一次的任务按周算：这几天跨了几周、做了几周。
+ * 伊顿作业有课的日子按天交，就按天算（一周六课只交一次不能算满），那一周不再另外按周算
+ */
 export function taskRates(planOf: PlanOf, records: TaskRecord[], days: string[]): TaskRate[] {
   const out = new Map<string, TaskRate>()
   const weeksSeen = new Map<string, Set<string>>()
+  const daily = new Set<string>()
+  for (const day of days) {
+    const { required, more } = planOf(day)
+    for (const t of [...required, ...more]) if (isWeekly(t) && !countsByWeek(t, day)) daily.add(`${t.id}:${weekStart(day)}`)
+  }
   for (const day of days) {
     const { required, more } = planOf(day)
     const latest = latestRecordByTask(records, day)
     for (const t of [...required, ...more]) {
-      if (isWeekly(t) && !NOT_RATED.includes(t.id)) {
+      if (isWeekly(t) && !NOT_RATED.includes(t.id) && countsByWeek(t, day) && daily.has(`${t.id}:${weekStart(day)}`)) continue
+      if (isWeekly(t) && !NOT_RATED.includes(t.id) && countsByWeek(t, day)) {
         const week = weekStart(day)
         const seen = weeksSeen.get(t.id) ?? new Set<string>()
         if (seen.has(week)) continue
@@ -95,7 +104,8 @@ export function taskRates(planOf: PlanOf, records: TaskRecord[], days: string[])
         out.set(t.id, r)
         continue
       }
-      if (notRated(t)) continue
+      // 有课的伊顿作业日子按天算；其他“不算每天完成率”的任务跳过
+      if (notRated(t) && !(isWeekly(t) && !NOT_RATED.includes(t.id))) continue
       const r = out.get(t.id) ?? { task: t, done: 0, scheduled: 0, rate: null }
       r.scheduled++
       if (latest.get(t.id)?.status === 'done') r.done++

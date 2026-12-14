@@ -184,6 +184,15 @@ describe('伊顿当天的词当新词', () => {
     expect((await book()).map((w) => w.word)).toEqual(['she', 'my', 'your'])
     expect(await topUpSpellWords(childId, '2026-12-01', new Date('2026-12-01T09:00:00Z'))).toEqual([])
   })
+  it('昨天写过但没写对的新词不会被顶掉，今天接着练', async () => {
+    // 12/1 自动给的 they，默写了没写对：step 还是 0，到期日挪到 12/2
+    await db.spellWords.add(newSpellWord({ id: 'y1', childId, word: 'they', kind: 'sight', source: 'auto', addedAt: '2026-12-01T00:00:00.000Z' }, '2026-12-01'))
+    await submitSpellSession(childId, 'daily', [{ word: 'they', kind: 'new', firstTry: false, done: false, attempts: 2 }], '2026-12-01', new Date('2026-12-01T09:00:00Z'))
+    expect((await db.spellWords.get('y1'))).toMatchObject({ step: 0, due: '2026-12-02' })
+    // 12/2 伊顿课上有 his、her：补上它们，they 还在
+    expect(await topUpSpellWords(childId, '2026-12-02', new Date('2026-12-02T08:00:00Z'))).toEqual(['his', 'her'])
+    expect((await book()).map((w) => w.word)).toContain('they')
+  })
   it('以前没练完的新词不占今天课上的词', async () => {
     await db.spellWords.add(newSpellWord({ id: 'p1', childId, word: 'sunny', kind: 'phonics', source: 'parent', addedAt: '2026-11-20T00:00:00.000Z' }, '2026-11-20'))
     expect(await topUpSpellWords(childId, '2026-12-02', new Date('2026-12-02T08:00:00Z'))).toEqual(['his', 'her'])

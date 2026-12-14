@@ -202,3 +202,14 @@ describe('Units 1–4 总复习（12/8–12/13）', () => {
     expect(etonSpellWords('2026-12-09').map((x) => x.word).slice(0, 7)).toEqual(['am', 'you', 'are', 'we', 'they', 'he', 'she'])
   })
 })
+
+describe('选词游戏每题只有一个对的', () => {
+  it('同时给了 his 和 their / your 时，填“谁的”的题前面必须有一句语境（说清是谁、几个人）', () => {
+    const POSS = ['his', 'her', 'your', 'their', 'my', 'our', 'its']
+    for (const l of ETON_LESSONS)
+      for (const c of l.cards)
+        if (c.kind === 'match' && c.choices.filter((x) => POSS.includes(x)).length >= 2)
+          for (const it of c.items)
+            if (POSS.includes(it.answer)) expect(/[.,!?]/.test(it.who), `${l.date} ${c.title}: “${it.who} ___”`).toBe(true)
+  })
+})
