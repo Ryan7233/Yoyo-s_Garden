@@ -1,7 +1,7 @@
-// 周五自己做的两个自查小游戏：看视频后的勾选题、Land / Water 拖拽分类。
+// 周五自己做的两个自查小游戏：看视频后的勾选题、Land / Air / Water 拖拽分类。
 // 每次打开课都是新的，做错了可以马上再来，不影响交作业。
 import { useRef, useState, type PointerEvent } from 'react'
-import type { LandWord, MatchCard, PickCard, SortCard } from '../../data/etonLessons'
+import { groupsOf, type LandWord, type MatchCard, type PickCard, type SortCard } from '../../data/etonLessons'
 import { play } from '../../ui/sfx'
 import { speakEn } from './Say'
 
@@ -79,7 +79,7 @@ function shuffled<T>(list: T[]): T[] {
 interface Drag { word: string; x0: number; y0: number; dx: number; dy: number }
 
 /**
- * 拖拽分类：把卡片拖到 Land 或 Water 框里。放对了留在框里、有音效；放错了弹回、晃一下。
+ * 拖拽分类：把卡片拖到 Land / Air / Water 框里。放对了留在框里、有音效；放错了弹回、晃一下。
  * 拖不动时也可以先点卡片、再点框。
  */
 export function SortView({ card }: { card: SortCard }) {
@@ -90,6 +90,7 @@ export function SortView({ card }: { card: SortCard }) {
   const [drag, setDrag] = useState<Drag | null>(null)
   const boxes = useRef<Partial<Record<LandWord['group'], HTMLDivElement | null>>>({})
 
+  const groups = groupsOf(card.words)
   const left = order.filter((w) => !placed[w.word])
   const done = left.length === 0
 
@@ -107,9 +108,9 @@ export function SortView({ card }: { card: SortCard }) {
   }
 
   const boxAt = (x: number, y: number): LandWord['group'] | null => {
-    for (const g of ['land', 'water'] as const) {
-      const r = boxes.current[g]?.getBoundingClientRect()
-      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return g
+    for (const { id } of groups) {
+      const r = boxes.current[id]?.getBoundingClientRect()
+      if (r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return id
     }
     return null
   }
@@ -145,7 +146,7 @@ export function SortView({ card }: { card: SortCard }) {
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
-      <p className="eton-tip">Drag each card into Land or Water. 拖不动就先点卡片，再点框。</p>
+      <p className="eton-tip">Drag each card into {groups.slice(0, -1).map((g) => g.en).join(', ')} or {groups.at(-1)?.en}. 拖不动就先点卡片，再点框。</p>
 
       <div className="eton-sort-left" aria-label="还没分的卡片">
         {left.map((w) => {
@@ -168,20 +169,20 @@ export function SortView({ card }: { card: SortCard }) {
         {done && <div className="eton-result ok" role="status">🎉 All right! 全部放对啦！</div>}
       </div>
 
-      <div className="eton-sort-boxes">
-        {(['land', 'water'] as const).map((g) => (
+      <div className="eton-sort-boxes" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
+        {groups.map(({ id, en, icon, zh }) => (
           <div
-            key={g}
-            ref={(el) => { boxes.current[g] = el }}
-            className={`eton-sort-box ${g}${picked ? ' ready' : ''}`}
+            key={id}
+            ref={(el) => { boxes.current[id] = el }}
+            className={`eton-sort-box ${id}${picked ? ' ready' : ''}`}
             role="button"
             tabIndex={0}
-            aria-label={g === 'land' ? 'Land 陆地' : 'Water 水'}
-            onClick={() => tapBox(g)}
+            aria-label={`${en} ${zh}`}
+            onClick={() => tapBox(id)}
           >
-            <h4>{g === 'land' ? '⛰️ Land' : '💧 Water'}</h4>
+            <h4>{icon} {en}</h4>
             <div className="eton-sort-in">
-              {card.words.filter((w) => placed[w.word] === g).map((w) => (
+              {card.words.filter((w) => placed[w.word] === id).map((w) => (
                 <span key={w.word} className="eton-sort-done"><span aria-hidden>{w.icon}</span> {w.word}</span>
               ))}
             </div>

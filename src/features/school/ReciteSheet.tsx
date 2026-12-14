@@ -79,6 +79,7 @@ function ReciteBody({ text, today, times, onTimes }: { text: ReciteText; today: 
     <>
         <h2 className="modal-title">{read ? `📖 读熟《${text.title}》` : tell ? `🗣️ 讲故事《${text.title}》` : `🎙️ 背课文《${text.title}》`}</h2>
         <p className="recite-due">⏰ {when}</p>
+        {text.notes?.filter((n) => n.date === today).map((n) => <p key={n.date} className="recite-note">📣 {n.text}</p>)}
 
         {read && <p className="hint recite-hint">大声读，读得慢一点、清楚一点，至少读 {goal} 遍。</p>}
         {tell && <p className="hint recite-hint">下面是故事的样子，不用一字不差，用自己的话讲。先看着讲一遍，再遮住讲。</p>}

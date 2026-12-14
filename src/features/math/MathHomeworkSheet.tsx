@@ -5,6 +5,7 @@ import './math.css'
 import { DayChips, type DayPick } from '../../ui/DayChips'
 import { WitnessPin } from '../parent/WitnessPin'
 import { useSticky } from '../../ui/sticky'
+import { ClockFace, ClockQuiz } from './ClockFace'
 
 /**
  * 当天的数学作业卡：老师的要求、去课本哪儿找，每一类问题给一句可以照着说的话。
@@ -36,6 +37,7 @@ export function MathHomeworkSheet({ homework, days, onFinish, onClose }: { homew
                 <span className="title">{p.kind}</span>
                 <span className="hint">{p.means}</span>
               </div>
+              {p.clock && (p.clock === 'quiz' ? <ClockQuiz /> : <div className="math-clock"><ClockFace time={p.clock} /></div>)}
               <p className="math-ask">{p.ask}</p>
               <p className="num math-shape" aria-label="算式">{p.shape}</p>
               <button

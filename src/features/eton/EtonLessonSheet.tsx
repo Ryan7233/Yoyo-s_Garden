@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { posterUrl } from '../../data/etonLessons'
+import { groupsOf, posterUrl } from '../../data/etonLessons'
 import type { BookCard, CompareCard, EtonLesson, LessonCard, PaperCard, PosterCard, ReadCard, ReviewCard, TalkCard, TopicCard, VerbsCard, VocabCard, WordCard } from '../../data/etonLessons'
 import { Modal } from '../../ui/Modal'
 import { Answer, Say, speakEn } from './Say'
@@ -204,7 +204,7 @@ function VerbsView({ card }: { card: VerbsCard }) {
       </section>
 
       <section className="eton-block">
-        <h3 className="eton-sub">Which season?</h3>
+        <h3 className="eton-sub">{card.talkTitle ?? 'Which season?'}</h3>
         <Talk talk={card.talk} />
       </section>
 
@@ -301,19 +301,19 @@ function TalkView({ card }: { card: TalkCard }) {
   )
 }
 
-/** 带图的新词：分 Land / Water 两组，点一下听“词 + 句子” */
+/** 带图的新词：分 Land / Air / Water 几组，点一下听“词 + 句子” */
 function VocabView({ card }: { card: VocabCard }) {
   return (
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
       {card.tip && <p className="eton-tip">{card.tip}</p>}
-      {(['land', 'water'] as const).map((g) => (
-        <section key={g} className="eton-block">
-          <h3 className="eton-sub">{g === 'land' ? '⛰️ Land' : '💧 Water'}</h3>
+      {groupsOf(card.words).map((g) => (
+        <section key={g.id} className="eton-block">
+          <h3 className="eton-sub">{g.icon} {g.en}</h3>
           <div className="eton-grid three">
-            {card.words.filter((w) => w.group === g).map((w) => (
-              <button key={w.word} className={`eton-picture ${g}`} onClick={() => speakEn(`${w.word}. ${w.sentence}`)}>
+            {card.words.filter((w) => w.group === g.id).map((w) => (
+              <button key={w.word} className={`eton-picture ${g.id}`} onClick={() => speakEn(`${w.word}. ${w.sentence}`)}>
                 <span className="eton-picture-icon" aria-hidden>{w.icon}</span>
                 <b>{w.word}</b>
                 <span>{w.sentence}</span>

@@ -30,6 +30,8 @@ export interface VerbsCard {
   title: string
   tag: string
   verbs: { word: string; icon: string; meaning: string; sentence: string }[]
+  /** 问答那一栏的标题，默认 Which season? */
+  talkTitle?: string
   talk: { q: string; a: string }[]
   remember?: { say: string; not: string }
 }
@@ -71,12 +73,23 @@ export interface ReviewCard {
   words: { word: string; sentence: string; zh?: string }[]
 }
 
-/** 一组新词带图：点一下听“词 + 句子”，按陆地 / 水分两组 */
+/** 一组新词带图：点一下听“词 + 句子”，按陆地 / 天空 / 水分组 */
 export interface LandWord {
   word: string
   icon: string
   sentence: string
-  group: 'land' | 'water'
+  group: 'land' | 'air' | 'water'
+}
+
+const PLACE_GROUPS = [
+  { id: 'land', en: 'Land', icon: '⛰️', zh: '陆地' },
+  { id: 'air', en: 'Air', icon: '☁️', zh: '天空' },
+  { id: 'water', en: 'Water', icon: '💧', zh: '水' },
+] as const
+
+/** 这组词用到的分组，按 Land → Air → Water 的顺序 */
+export function groupsOf(words: LandWord[]) {
+  return PLACE_GROUPS.filter((g) => words.some((w) => w.group === g.id))
 }
 
 export interface VocabCard {
@@ -392,6 +405,25 @@ const MANY_JOBS_TEXT: ReadCard = {
     },
   ],
 }
+
+// 主教材 Unit 4 Transportation（12/7 的课：先复习 Unit 3 Many Jobs，再开始 Unit 4；老师说词很简单，下节课接着讲）。
+// 上周漏了，12/14 补：职业配动作、交通工具按陆地 / 天空 / 水分、四个动作词 ride、take、carry、transport。
+// 课文里 Jenny 骑车上学，有时坐校车；火车一次能运很多东西，渡轮载人
+const AT4 = 'American Textbook · Unit 4'
+const TRANSPORT: LandWord[] = [
+  { word: 'bicycle', icon: '🚲', sentence: 'Jenny rides her bicycle to school.', group: 'land' },
+  { word: 'car', icon: '🚗', sentence: 'We go to the park by car.', group: 'land' },
+  { word: 'bus', icon: '🚌', sentence: 'Sometimes Jenny takes the school bus.', group: 'land' },
+  { word: 'train', icon: '🚆', sentence: 'A train can carry many things.', group: 'land' },
+  { word: 'subway', icon: '🚇', sentence: 'The subway goes under the ground.', group: 'land' },
+  { word: 'truck', icon: '🚚', sentence: 'Trucks carry boxes.', group: 'land' },
+  { word: 'airplane', icon: '✈️', sentence: 'The airplane flies in the sky.', group: 'air' },
+  { word: 'helicopter', icon: '🚁', sentence: 'A helicopter can fly up and down.', group: 'air' },
+  { word: 'jet', icon: '🛩️', sentence: 'A jet flies very fast.', group: 'air' },
+  { word: 'ship', icon: '🛳️', sentence: 'The big ship sails on the sea.', group: 'water' },
+  { word: 'ferry', icon: '⛴️', sentence: 'Ferries transport people.', group: 'water' },
+  { word: 'cargo ship', icon: '🚢', sentence: 'A cargo ship carries big boxes.', group: 'water' },
+]
 
 // ---- Units 1–4 总复习（12/8–12/13）：Sight Word Key 1 · Review Test + Fun Story The Three Little Pigs ----
 // 老师：班上常把 he / his、there / their 搞混；作业是复习 4 个单元 32 个词并会拼写、读熟故事、
@@ -1791,6 +1823,53 @@ export const ETON_LESSONS: EtonLesson[] = [
         tip: '今天报 Unit 3–4 的 16 个，再把昨天错的写一遍。32 个都会写，下周课上就不怕啦！',
         bank: [...U3_REVIEW, ...U4_REVIEW].map((w) => w.word),
         items: [],
+      },
+    ],
+  },
+  {
+    date: '2026-12-14',
+    title: '12 月 14 日 · 周一',
+    cards: [
+      {
+        kind: 'match',
+        title: 'Who Does What?',
+        tag: `${AT3} · Review`,
+        tip: '课上复习了 Many Jobs：每种职业做什么事。选对的词，再把整句读出来。',
+        choices: ['grow', 'help', 'serve', 'put out'],
+        items: [
+          { who: 'Farmers', answer: 'grow', sentences: ['Farmers grow fruits and vegetables.', 'Farmers grow apples and carrots.'] },
+          { who: 'Doctors', answer: 'help', sentences: ['Doctors help sick people.', 'Doctors help people who are sick.'] },
+          { who: 'Waiters', answer: 'serve', sentences: ['Waiters serve food.', 'Waiters serve food at restaurants.'] },
+          { who: 'Firefighters', answer: 'put out', sentences: ['Firefighters put out fires.', 'Firefighters put out dangerous fires.'] },
+        ],
+      },
+      {
+        kind: 'vocab',
+        title: 'Transportation',
+        tag: `${AT4} · New words`,
+        tip: 'Transportation moves people and things from place to place. 交通工具把人和东西从一个地方运到另一个地方。点一下听词和句子；bicycle 也可以叫 bike。',
+        words: TRANSPORT,
+      },
+      { kind: 'sort', title: 'Land, Air or Water?', tag: `${AT4} · Game`, words: TRANSPORT },
+      {
+        kind: 'verbs',
+        title: 'Power Verbs',
+        tag: `${AT4} · Verbs`,
+        verbs: [
+          { word: 'ride', icon: '🚲', meaning: '骑', sentence: 'I ride my bike.' },
+          { word: 'take', icon: '🚌', meaning: '乘坐', sentence: 'We take the bus.' },
+          { word: 'carry', icon: '📦', meaning: '运，搬', sentence: 'Trucks carry boxes.' },
+          { word: 'transport', icon: '⛴️', meaning: '运送', sentence: 'Ferries transport people.' },
+        ],
+        talkTitle: 'Ask and answer',
+        talk: [
+          { q: 'How does Jenny go to school?', a: 'She rides her bike to school.' },
+          { q: 'Does Jenny ever take the bus?', a: 'Yes. Sometimes she takes the school bus.' },
+          { q: 'What do trucks carry?', a: 'Trucks carry boxes.' },
+          { q: 'What can fly in the air?', a: 'Airplanes, helicopters and jets can fly.' },
+          { q: 'What goes on the water?', a: 'Ships and ferries go on the water.' },
+        ],
+        remember: { say: 'take the bus', not: 'sit the bus' },
       },
     ],
   },

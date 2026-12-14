@@ -31,3 +31,18 @@
 .math-parent { margin: 0 0 var(--sp-3); padding: var(--sp-4); background: #f3efff; border-radius: var(--r-l); font-size: var(--fs-m); line-height: 1.7; }
 .math-parent-answer { margin: 0 0 var(--sp-2); }
 .math-parent ol { margin: 0 0 var(--sp-2); padding-left: 1.4em; }
+
+/* 认钟表：粉色短粗的时针，蓝色细长的分针 */
+.math-clock,
+.clock-quiz { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.clock-face { display: block; }
+.clock-rim { fill: var(--paper); stroke: var(--lavender-dark); stroke-width: 6; }
+.clock-tick { stroke: var(--text-muted); stroke-width: 1.5; }
+.clock-tick.big { stroke: var(--text); stroke-width: 3; }
+.clock-num { font-family: var(--font-num); font-size: 22px; font-weight: 700; fill: var(--text); }
+.clock-minute { stroke: var(--sky-dark); stroke-width: 5; stroke-linecap: round; }
+.clock-hour { stroke: var(--primary-dark); stroke-width: 9; stroke-linecap: round; }
+.clock-pin { fill: var(--text); }
+.clock-answer { margin: 0; min-height: 3.2em; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-s); line-height: 1.5; }
+.clock-answer b { font-size: var(--fs-l); }
+.clock-quiz-btns { display: flex; gap: var(--sp-2); }

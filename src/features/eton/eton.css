@@ -61,6 +61,7 @@
 .eton-picture b { font-size: var(--fs-xl); font-weight: 800; }
 .eton-picture.land { background: var(--cream-2); }
 .eton-picture.water { background: var(--sky-light); }
+.eton-picture.air { background: var(--lavender-light); }
 .eton-picture-icon { font-size: 48px; line-height: 1.1; }
 
 /* 课文跟读：Words to Know */
@@ -105,6 +106,7 @@
 .eton-sort-box h4 { margin: 0; font-family: var(--font-en); font-size: var(--fs-xl); font-weight: 800; }
 .eton-sort-box.land { background: var(--cream-2); }
 .eton-sort-box.water { background: var(--sky-light); }
+.eton-sort-box.air { background: var(--lavender-light); }
 .eton-sort-box.ready { border-color: var(--primary-dark); }
 .eton-sort-in { display: flex; flex-wrap: wrap; gap: 6px; }
 .eton-sort-done { font-family: var(--font-en); padding: 4px 12px; border-radius: var(--r-pill); background: var(--paper); font-size: var(--fs-m); font-weight: 700; }
