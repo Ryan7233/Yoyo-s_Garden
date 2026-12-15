@@ -17,23 +17,52 @@ export function carvedMaterial() {
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
   /** Seconds of wind so far; the world advances it every frame. */
   const wind = { value: 0 }
+  /**
+   * The land round the garden: flat over the garden itself, then curving away like the edge of a
+   * small round world, so the far meadow and woods sink below a horizon with sky above them.
+   * Far things also fade into the colour of the air, as distant hills do.
+   */
+  const land = {
+    flatMin: { value: new T.Vector2(-1, -1) },
+    flatMax: { value: new T.Vector2(1, 1) },
+    bend: { value: 0.12 },
+    haze: { value: new T.Color('#cfe6f2') },
+    /** Haze starts this far from the camera (it sits 25 from the spot it looks at) and is thickest at hazeFar. */
+    hazeNear: { value: 28 },
+    hazeFar: { value: 39 },
+    hazeMost: { value: 0.75 },
+  }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.carvingNoise = { value: noise }
     shader.uniforms.windTime = wind
+    Object.assign(shader.uniforms, land)
     shader.vertexShader =
-      'attribute float sway;\nuniform float windTime;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\n' + shader.vertexShader
+      'attribute float sway;\nattribute vec2 anchor;\nuniform float windTime;\nuniform vec2 flatMin;\nuniform vec2 flatMax;\nuniform float bend;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\n' +
+      shader.vertexShader
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
       toyPos=position; toyNormal=normal;
       // Wind: things that sway bend more the higher up they are, each with its own timing.
-      float bend = sway * pow(clamp(position.y, 0.0, 2.4), 1.5);
+      float lean = sway * pow(clamp(position.y, 0.0, 2.4), 1.5);
       float gust = modelMatrix[3].x * 1.3 + modelMatrix[3].z * 0.9;
-      transformed.x += bend * (sin(windTime * 1.7 + gust) * 0.034 + sin(windTime * 3.3 + gust * 2.0 + position.y * 2.5) * 0.011);
-      transformed.z += bend * cos(windTime * 1.3 + gust) * 0.018;`,
+      transformed.x += lean * (sin(windTime * 1.7 + gust) * 0.034 + sin(windTime * 3.3 + gust * 2.0 + position.y * 2.5) * 0.011);
+      transformed.z += lean * cos(windTime * 1.3 + gust) * 0.018;`,
+    )
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <project_vertex>',
+      `vec4 landPos = modelMatrix * vec4(transformed, 1.0);
+      vec2 foot = (modelMatrix * vec4(anchor.x, 0.0, anchor.y, 1.0)).xz;
+      vec2 outside = max(max(flatMin - foot, foot - flatMax), 0.0);
+      toyFar = length(outside);
+      landPos.y -= bend * toyFar * toyFar;
+      vec4 mvPosition = viewMatrix * landPos;
+      toyDepth = -mvPosition.z;
+      gl_Position = projectionMatrix * mvPosition;`,
     )
     shader.fragmentShader =
-      'uniform sampler2D carvingNoise;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\n' + shader.fragmentShader
+      'uniform sampler2D carvingNoise;\nuniform vec3 haze;\nuniform float hazeNear;\nuniform float hazeFar;\nuniform float hazeMost;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\n' +
+      shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -45,6 +74,11 @@ export function carvedMaterial() {
       diffuseColor.rgb *= 1.0 + .23*fleck + .15*mottle + .14*fibre;
     `,
     )
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, hazeMost * max(smoothstep(hazeNear, hazeFar, toyDepth), 0.6 * smoothstep(4.0, 11.0, toyFar)) * step(0.001, toyFar));`,
+    )
   }
-  return { material, noise, wind }
+  return { material, noise, wind, land }
 }

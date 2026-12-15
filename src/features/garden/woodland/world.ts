@@ -3,6 +3,7 @@ import { BALANCE } from '../../../data/balance'
 import { ORCHARD_RECT } from '../../../engine/plots'
 import { carvedMaterial } from './surface'
 import { Carving, honey, leaf, lime, oak } from './carving'
+import { FLAT_MAX, FLAT_MIN, SLICES, meadow, outskirts, sliceDir, wildflowers } from './countryside'
 
 export type Toy = {
   key: string
@@ -43,21 +44,12 @@ export type Toy = {
 }
 export type Phase = 'morning' | 'afternoon' | 'evening' | 'night'
 /** Light for each part of the day: sky and ground bounce, the sun (or moon), and how dark shadows are. */
-const LIGHT: Record<Phase, { sky: string; ground: string; hemi: number; sun: string; power: number; shade: number }> = {
-  morning: { sky: '#fff0d6', ground: '#d6c6ac', hemi: 2.05, sun: '#ffe3b4', power: 2.3, shade: 0.17 },
-  afternoon: { sky: '#fff1d8', ground: '#cfbca7', hemi: 2.15, sun: '#fff3d9', power: 2.25, shade: 0.18 },
-  evening: { sky: '#ffd6bd', ground: '#b9a0aa', hemi: 1.75, sun: '#ffab72', power: 2.1, shade: 0.16 },
+const LIGHT: Record<Phase, { sky: string; ground: string; hemi: number; sun: string; power: number; shade: number; haze: string }> = {
+  morning: { sky: '#fff0d6', ground: '#d6c6ac', hemi: 2.05, sun: '#ffe3b4', power: 2.3, shade: 0.17, haze: '#d4ebf5' },
+  afternoon: { sky: '#fff1d8', ground: '#cfbca7', hemi: 2.15, sun: '#fff3d9', power: 2.25, shade: 0.18, haze: '#c6e4f4' },
+  evening: { sky: '#ffd6bd', ground: '#b9a0aa', hemi: 1.75, sun: '#ffab72', power: 2.1, shade: 0.16, haze: '#eebcae' },
   // Moonlight is kept bright enough to read every face; the blue tint is what says night.
-  night: { sky: '#a9b8ee', ground: '#59618c', hemi: 1.75, sun: '#c9d4ff', power: 1.35, shade: 0.1 },
-}
-function cloud(m: Carving) {
-  // Flat underneath, puffed on top: a long low base with a few rounded heaps of different heights.
-  m.ball('#ffffff', [0, 0, 0], [1.7, 0.26, 0.8])
-  m.ball('#ffffff', [-0.75, 0.24, 0.02], [0.6, 0.42, 0.5])
-  m.ball('#ffffff', [0.02, 0.4, 0], [0.78, 0.58, 0.6])
-  m.ball('#ffffff', [0.8, 0.22, 0.04], [0.56, 0.38, 0.48])
-  m.ball('#ffffff', [1.3, 0.07, 0], [0.42, 0.24, 0.4])
-  m.ball('#ffffff', [-1.3, 0.06, 0], [0.4, 0.22, 0.36])
+  night: { sky: '#a9b8ee', ground: '#59618c', hemi: 1.75, sun: '#c9d4ff', power: 1.35, shade: 0.1, haze: '#4b4d8c' },
 }
 export type Stop = { x: number; y: number; z: number; stay: number }
 const hash = (key: string) => [...key].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) / 9973
@@ -138,18 +130,8 @@ const W = BALANCE.gridWidth,
 const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0)
 
 function landscape(m: Carving) {
-  m.box('#b67f52', [W / 2, -0.45, H / 2], [W + 0.65, 0.59, H + 0.65])
-  m.box('#d7aa73', [W / 2, -0.22, H / 2], [W + 0.64, 0.22, H + 0.64])
-  m.box('#a7bb78', [W / 2, -0.103, H / 2], [W + 0.61, 0.21, H + 0.61])
-  // A thin veneer line around the curved base, and little etched grain on the timber.
-  for (let i = 0; i < 32; i++) {
-    const x = 0.24 + i * 0.37
-    m.ball(
-      i % 2 ? '#c69360' : '#cf9d6a',
-      [x, -0.43 + (i % 4) * 0.027, H + 0.317],
-      [0.12 + (i % 3) * 0.053, 0.012, 0.009],
-    )
-  }
+  // The mown lawn of the garden, just proud of the meadow that runs on all round it.
+  m.box('#adc17b', [W / 2, -0.016, H / 2], [W + 0.61, 0.04, H + 0.61])
   let state = 92
   const rand = () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -279,11 +261,11 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   sun.shadow.normalBias = 0.025
   sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
-  const { material: mat, noise, wind } = carvedMaterial()
+  const { material: mat, noise, wind, land } = carvedMaterial()
+  land.flatMin.value.copy(FLAT_MIN)
+  land.flatMax.value.copy(FLAT_MAX)
   /** For things that shine with their own light. */
   const glowMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false })
-  /** Clouds are soft and plain, not carved wood. */
-  const cloudMat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#9fb4d8', emissiveIntensity: 0.35 })
   let night = false,
     sunTurn = 0.5,
     lit = 0
@@ -294,11 +276,24 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   const cache = new Map<string, T.BufferGeometry>()
   const objects = new Map<string, T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>>()
   const ray = new T.Raycaster()
-  const shadow = new T.Mesh(new T.PlaneGeometry(240, 240), new T.ShadowMaterial({ opacity: 0.18 }))
-  shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = -0.75
-  shadow.receiveShadow = true
-  scene.add(shadow)
+  // The meadow and the woods round the garden. They are scenery: never tapped, never posed.
+  const meadowGeo = meadow()
+  const ground = new T.Mesh(meadowGeo, mat)
+  ground.receiveShadow = true
+  scene.add(ground)
+  const scenery = (carve: (m: Carving) => void) => {
+    const m = new Carving()
+    carve(m)
+    const geo = m.finish()
+    geo.setAttribute('sway', new T.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1))
+    const mesh = new T.Mesh(geo, mat)
+    mesh.position.set(W / 2, 0, H / 2)
+    mesh.receiveShadow = true
+    scene.add(mesh)
+    return mesh
+  }
+  const flowers = scenery(wildflowers)
+  const woods = Array.from({ length: SLICES }, (_, i) => ({ mesh: scenery(outskirts(i)), dir: sliceDir(i), sink: 0 }))
   const fixed: Toy = { key: 'land', model: 'land', carve: landscape, x: 0, z: 0, hit: false }
   let yaw = 0.54,
     destYaw = 0.54,
@@ -431,14 +426,6 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
     into.add(mesh)
     return mesh
   }
-  // The garden floats in the sky: wooden clouds drift slowly round it, some above, some below.
-  const clouds = reduced
-    ? []
-    : Array.from({ length: 9 }, (_, i) => {
-        const c = prop('cloud', cloud, scene, cloudMat)
-        c.scale.setScalar(0.9 + (i % 4) * 0.35)
-        return c
-      })
   const fireflies = reduced
     ? []
     : Array.from({ length: 16 }, () => prop('firefly', (m) => m.ball('#fff3a0', [0, 0, 0], [0.055, 0.055, 0.055]), scene, glowMat))
@@ -669,12 +656,19 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
         }
       }
     wind.value = reduced ? 0 : at / 1000
-    clouds.forEach((c, i) => {
-      const a = i * 0.7 + (at / 90000) * (i % 2 ? 1 : -0.7),
-        far = 11.5 + (i % 3) * 2.2
-      c.position.set(W / 2 + Math.cos(a) * far * 1.25, [-2.2, 3.4, -1.2, 4.6, -3][i % 5] + Math.sin(at / 4000 + i) * 0.15, H / 2 + Math.sin(a) * far)
-      c.rotation.y = a
-    })
+    // The land curves away a little more as the view tilts down, so the horizon stays in view;
+    // looking almost straight down there is no horizon to keep, and the land lies flatter again.
+    land.bend.value =
+      T.MathUtils.clamp(Math.tan(elev) * 0.22, 0.06, 0.24) * (1 - 0.75 * T.MathUtils.smoothstep(elev, 0.95, 1.3))
+    // Woods between the camera and the garden duck down out of the way, and come back as it turns.
+    const cx = Math.sin(yaw),
+      cz = Math.cos(yaw)
+    for (const w of woods) {
+      const facing = T.MathUtils.smoothstep(w.dir.x * cx + w.dir.z * cz, -0.05, 0.45)
+      w.sink += (facing - w.sink) * weight
+      w.mesh.position.y = -6 * w.sink
+      w.mesh.visible = w.sink < 0.98
+    }
     fireflies.forEach((f, i) => {
       f.visible = night
       if (!night) return
@@ -739,9 +733,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       hemi.intensity = l.hemi
       sun.color.set(l.sun)
       sun.intensity = l.power
-      // In the sky there is no table for the island to cast a shadow on.
-      shadow.visible = false
-      cloudMat.emissiveIntensity = night ? 0.12 : 0.35
+      land.haze.value.set(l.haze)
       // East in the morning, high at noon, west by evening; at night the moon stands in for it.
       const a = night ? 2.2 : (T.MathUtils.clamp(hour, 6, 19) - 6) / 13 * Math.PI
       sun.position.set(8 + Math.cos(a) * 11, 5 + Math.sin(a) * 9, 4 + 8)
@@ -872,14 +864,14 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       noise.dispose()
       mat.dispose()
       glowMat.dispose()
-      cloudMat.dispose()
+      meadowGeo.dispose()
+      flowers.geometry.dispose()
+      for (const w of woods) w.mesh.geometry.dispose()
       for (const { mesh } of labels.values()) {
         mesh.material.map?.dispose()
         mesh.material.dispose()
         mesh.geometry.dispose()
       }
-      shadow.geometry.dispose()
-      shadow.material.dispose()
       sun.shadow.dispose()
       renderer.dispose()
     },

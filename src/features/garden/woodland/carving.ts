@@ -12,6 +12,12 @@ const ring = new T.TorusGeometry(1, 0.14, 6, 20).toNonIndexed()
 /** Bake each toy into one vertex-coloured mesh. All copies share its geometry. */
 export class Carving {
   private parts: T.BufferGeometry[] = []
+  /**
+   * Where on the ground the parts carved from now on stand. Far from the garden the land curves
+   * away, and a whole tree must sink by the amount at its foot, or it would lean and stretch.
+   * Unset, each part stands at its own centre.
+   */
+  anchor: [number, number] | null = null
   part(shape: T.BufferGeometry, color: string, pos: Point, size: Point, rotation: Point = [0, 0, 0]) {
     const geo = shape.clone()
     const q = new T.Quaternion().setFromEuler(new T.Euler(...rotation))
@@ -21,6 +27,10 @@ export class Carving {
     const colors = new Float32Array(count * 3)
     for (let i = 0; i < count; i++) rgb.toArray(colors, i * 3)
     geo.setAttribute('color', new T.BufferAttribute(colors, 3))
+    const [ax, az] = this.anchor ?? [pos[0], pos[2]]
+    const feet = new Float32Array(count * 2)
+    for (let i = 0; i < count; i++) feet.set([ax, az], i * 2)
+    geo.setAttribute('anchor', new T.BufferAttribute(feet, 2))
     this.parts.push(geo)
   }
   box(c: string, p: Point, s: Point, r?: Point) {

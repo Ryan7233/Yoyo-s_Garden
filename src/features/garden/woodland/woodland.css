@@ -5,7 +5,7 @@
   background: linear-gradient(#aedcf7, #dff2fb 55%, #f6f3df);
   transition: background 1.2s;
 }
-/* 花园飘在天上：天空跟着真实时间换颜色，太阳或月亮挂在一角，四周稍微压暗 */
+/* 花园坐落在草地上，远处的地往下弯成地平线：天空在地平线上方露出来，跟着真实时间换颜色，太阳或月亮挂在一角，四周稍微压暗 */
 .woodland.sky-morning { background: linear-gradient(#a9dcfa, #d9f0fc 50%, #fdf3d8); }
 .woodland.sky-afternoon { background: linear-gradient(#8fcdf6, #cdeafb 55%, #f3f6e2); }
 .woodland.sky-evening { background: linear-gradient(#7d86c9, #f3a6a0 45%, #ffd9a8 80%, #ffe9c4); }
