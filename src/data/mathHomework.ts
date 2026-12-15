@@ -1,3 +1,4 @@
+import { PUZZLE_START } from './mathPuzzles'
 /**
  * 数学老师留的当天作业：按日期放，只在那一天显示。
  * 有作业的日子，在“数学”任务上点“我完成了”会先弹出这张作业卡，做完再交给爸爸妈妈。
@@ -355,7 +356,8 @@ export const THINKING: MathHomework[] = [
 ]
 
 /** 老师的作业在前；周六思维题那天老师也留了数学的话，用老师的 */
-export const MATH_HOMEWORK: MathHomework[] = [...TEACHER_MATH, ...THINKING.filter((t) => !TEACHER_MATH.some((h) => h.date === t.date))]
+// 12/15 起周六的思维题并进“每日思维题”（data/mathPuzzles.ts：提示要点了才给），这里只留之前做过的那张
+export const MATH_HOMEWORK: MathHomework[] = [...TEACHER_MATH, ...THINKING.filter((t) => t.date < PUZZLE_START && !TEACHER_MATH.some((h) => h.date === t.date))]
 
 export function mathHomeworkFor(today: string): MathHomework | undefined {
   return MATH_HOMEWORK.find((h) => h.date === today)

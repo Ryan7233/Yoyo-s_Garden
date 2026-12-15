@@ -46,3 +46,47 @@
 .clock-answer { margin: 0; min-height: 3.2em; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-s); line-height: 1.5; }
 .clock-answer b { font-size: var(--fs-l); }
 .clock-quiz-btns { display: flex; gap: var(--sp-2); }
+
+/* 每日思维题：一次一道，大字读题，数字键答题 */
+.puzzle { text-align: left; }
+.puzzle .modal-title { text-align: center; }
+.puzzle-week { margin: 0 0 var(--sp-3); text-align: center; font-size: var(--fs-s); }
+.puzzle-dots { display: flex; justify-content: center; gap: var(--sp-2); margin: 0 0 var(--sp-3); }
+.puzzle-dot { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--cream-edge); background: var(--paper); font-family: var(--font-num); font-size: var(--fs-m); font-weight: 800; color: var(--text-soft); cursor: pointer; }
+.puzzle-dot.on { border-color: var(--primary-dark); color: var(--primary-dark); }
+.puzzle-dot.done { background: var(--mint-light); border-color: var(--mint-dark); color: var(--mint-dark); }
+.puzzle-card { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5, 24px); border-radius: var(--r-l); }
+.puzzle-tag { align-self: flex-start; padding: 2px 12px; border-radius: var(--r-pill); background: var(--lavender-light); color: var(--lavender-dark); font-size: var(--fs-s); font-weight: 700; }
+.puzzle-tag.review { background: var(--sky-light); color: var(--sky-dark); }
+.puzzle-tag.warmup { background: var(--mint-light); color: var(--mint-dark); }
+.puzzle-teach { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--primary-light); font-size: var(--fs-m); font-weight: 700; }
+.puzzle-text { margin: 0; white-space: pre-line; font-size: var(--fs-xl); line-height: 1.8; letter-spacing: 1px; }
+.puzzle-listen { align-self: flex-start; }
+.puzzle-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); }
+.puzzle-box { font-size: var(--fs-xl); }
+.puzzle-input { display: inline-block; min-width: 2.2em; margin: 0 6px; padding: 2px 8px; border-bottom: 4px solid var(--primary); text-align: center; font-size: 40px; font-weight: 800; color: var(--primary-dark); }
+.puzzle-keys { display: grid; grid-template-columns: repeat(3, 64px); gap: var(--sp-2); }
+.puzzle-key { min-height: 56px; padding: 0; font-size: var(--fs-l); font-weight: 800; }
+.puzzle-options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.puzzle-right { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--mint-light); font-size: var(--fs-m); line-height: 1.7; }
+.puzzle-right b { font-size: var(--fs-xl); color: var(--mint-dark); }
+.puzzle-hint { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: #fff8e6; font-size: var(--fs-m); line-height: 1.7; }
+.puzzle-why-btn { align-self: center; }
+.puzzle-why { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--sky-light); font-size: var(--fs-m); line-height: 1.7; }
+.puzzle-why p { margin: 0 0 var(--sp-2); }
+.puzzle-why p:last-child { margin-bottom: 0; }
+.puzzle-picture { white-space: pre-line; font-size: 30px; line-height: 1.5; letter-spacing: 2px; word-break: break-all; }
+.shake { animation: puzzle-shake 0.45s; }
+@keyframes puzzle-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+/* 三关：第一关自己做、第二关换一个数、第三关考考爸爸；复习二选一 */
+.puzzle-stage { align-self: flex-start; font-size: var(--fs-s); font-weight: 800; color: var(--primary-dark); }
+.puzzle-level { display: flex; flex-direction: column; gap: var(--sp-2); margin-top: var(--sp-2); padding: var(--sp-3) var(--sp-4); border: 3px dashed var(--primary); border-radius: var(--r-l); }
+.puzzle-level.teach { border-color: var(--coin-dark); background: var(--coin-light); font-size: var(--fs-m); line-height: 1.7; }
+.puzzle-level p { margin: 0; }
+.puzzle-text.small { font-size: var(--fs-l); }
+.puzzle-changed { padding: 0 4px; border-radius: 6px; background: var(--coin); color: var(--text); font-weight: 800; }
+.puzzle-pick { min-width: 200px; font-size: var(--fs-l); }
+.puzzle-pick small { display: block; font-size: var(--fs-s); color: var(--coin-dark); }
+.puzzle-parent-btn { align-self: center; font-size: var(--fs-s); }
+.puzzle-summary { margin: var(--sp-3) 0 0; text-align: center; }

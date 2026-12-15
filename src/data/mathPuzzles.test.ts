@@ -1,0 +1,203 @@
+import { describe, expect, it } from 'vitest'
+import { addDays } from '../engine/taskDay'
+import { PUZZLE_START, THEMES, puzzlesFor, themeFor, type Puzzle } from './mathPuzzles'
+
+// 一整年：三轮多
+const DAYS = Array.from({ length: 365 }, (_, i) => addDays(PUZZLE_START, i))
+const MAIN = DAYS.flatMap(puzzlesFor)
+/** 主题题、复习的另一个选择、第二关，全都算出过的题 */
+const ALL: Puzzle[] = MAIN.flatMap((p) => [p, ...(p.alt ? [p.alt] : []), ...(p.twist ? [{ ...p, ...p.twist, id: `${p.id}·第二关`, picture: undefined }] : [])])
+const nums = (p: Puzzle) => (p.text.match(/\d+/g) ?? []).map(Number)
+
+/** 比一比：“甲比乙高”串起来，谁没在“比”后面出现过就是最高（最快、最重）的 */
+function chainAnswer(p: Puzzle) {
+  const facts = [...p.text.matchAll(/(小.)(?:跑得)?比(小.)/g)].map((m) => [m[1], m[2]])
+  const top = p.options!.find((x) => !facts.some((f) => f[1] === x))!
+  const bottom = p.options!.find((x) => !facts.some((f) => f[0] === x))!
+  return /最(高|重|快)/.test(p.text) ? top : bottom
+}
+/** 照这样排下去：从显示的 7 个里找出几个一组，再数到第 n 个 */
+function cycleAnswer(p: Puzzle) {
+  const shown = [...p.text.split('\n')[1].replace('……', '')]
+  const period = [2, 3].find((k) => shown.every((c, i) => i + k >= shown.length || shown[i + k] === c))!
+  return shown[(nums(p)[0] - 1) % period]
+}
+
+/** 只看题目里的数字，自己再算一遍答案（不用出题时的算法） */
+function solve(p: Puzzle): string {
+  const n = nums(p)
+  const ans: Record<string, () => number | string> = {
+    'queue-front-back': () => n[0] + n[1] + 1,
+    'queue-rank': () => n[0] + n[1] - 1,
+    'queue-behind': () => n[0] - n[1],
+    'queue-ahead-behind': () => n[0] - n[1] - 1,
+    'queue-between': () => n[1] - n[0] - 1,
+    'queue-two-ends': () => n[0] - n[1] - n[2],
+    'queue-mixed': () => n[0] + n[1],
+    'time-add': () => n[0] + n[1],
+    'time-half': () => n[0] + 1,
+    'time-half-before': () => n[0],
+    'time-whole-half': () => `${n[0]} 时半`,
+    'time-span': () => n[1] - n[0],
+    'time-half-add': () => `${n[0] + 1} 时半`,
+    'time-before': () => n[0] - n[1],
+    'pattern-up': () => n[3] + (n[3] - n[2]),
+    'pattern-step': () => n[3] + (n[3] - n[2]),
+    'pattern-grow': () => n[4] + (n[4] - n[3]) + 1,
+    'pattern-zigzag': () => n[4] + (n[1] - n[0]),
+    'pattern-cycle': () => cycleAnswer(p),
+    'cmp-diff': () => n[0] - n[1],
+    'cmp-more': () => n[0] + n[1],
+    'cmp-less': () => n[0] - n[1],
+    'even-up': () => (n[0] - n[1]) / 2,
+    'even-up-total': () => n[0] / 2 + n[1],
+    'gap-trees': () => n[0] - 1,
+    'gap-rope': () => n[0] + 1,
+    'gap-saw': () => n[0] - 1,
+    'gap-saw-count': () => n[0] + 1,
+    'gap-stairs': () => n[0] - 1,
+    'gap-stairs-ab': () => n[1] - n[0],
+    'gap-flags': () => n[1] * (n[0] - 1),
+    'gap-circle': () => n[0],
+    'gap-saw-time': () => n[0] * (n[1] - 1),
+    'logic-rank3': () => chainAnswer(p),
+    'logic-rank4': () => chainAnswer(p),
+    'logic-same': () => n[0] / 2,
+    'logic-add': () => n[1] - n[0],
+    'logic-symbols': () => n[1] - n[0] / 2,
+    'story-bus': () => n[0] - n[1] + n[2],
+    'story-more-sum': () => 2 * n[0] + n[1],
+    'story-less-sum': () => 2 * n[0] - n[1],
+    'story-back': () => n[2] - n[1] + n[0],
+    'story-pages': () => n[1] - n[0] + 1,
+    'story-left': () => n[0] - n[1] - n[2],
+    'group-share': () => n[0] / n[1],
+    'group-legs': () => 2 * n[0] + 4 * n[1],
+    'group-exchange': () => n[1] * n[3],
+    'group-chicken-rabbit': () => (n[1] - 2 * n[0]) / 2,
+    'order-outfits': () => n[0] * n[1],
+    'order-handshake': () => (n[0] * (n[0] - 1)) / 2,
+    'order-cards': () => n[0] * (n[0] - 1),
+    'order-games': () => (n[0] * (n[0] - 1)) / 2,
+    'order-routes': () => n[0] * n[1],
+    'order-split': () => Math.floor(n[0] / 2),
+    'age-gap': () => n[0] - n[1],
+    'age-future': () => n[0] + n[1] + n[2],
+    'age-when': () => n[1] - n[0],
+    'age-sum': () => n[0] + 2 * n[1],
+    'age-sum-back': () => n[0] - 2 * n[1],
+  }
+  if (!ans[p.form]) throw new Error(`没有核对方法：${p.form}`)
+  return String(ans[p.form]())
+}
+
+describe('每日数学思维题', () => {
+  it('上学日 2 道、周末 3 道；开始之前没有', () => {
+    expect(puzzlesFor('2026-12-14')).toEqual([])
+    expect(puzzlesFor('2026-12-15')).toHaveLength(2) // 周二
+    expect(puzzlesFor('2026-12-19')).toHaveLength(3) // 周六
+    expect(puzzlesFor('2026-12-20')).toHaveLength(3) // 周日
+  })
+
+  it('按题目里的数字重算一遍，答案都对（一整年）', () => {
+    for (const p of ALL) expect(p.answer, `${p.id} ${p.text}`).toBe(solve(p))
+  })
+
+  it('一年里做过的题不再出：同样的说法和数字只出一次（排队前后几人，两个数换过来也算同一道）', () => {
+    const mirror = ['queue-front-back', 'queue-rank']
+    const sig = (p: Puzzle) => `${p.form}:${p.text.replace(/\d+/g, '#').replace(/笑笑|淘气|你/g, '某')}:${(mirror.includes(p.form) ? nums(p).sort((a, b) => a - b) : nums(p)).join(',')}`
+    const seen = new Map<string, string>()
+    for (const p of ALL) {
+      expect(seen.get(sig(p)), `${p.id} 和 ${seen.get(sig(p))} 重了：${p.text}`).toBeUndefined()
+      seen.set(sig(p), p.id)
+    }
+  })
+
+  it('她以前做过的“前面 7 人、后面 6 人”不会再出', () => {
+    const same = ALL.filter((p) => p.form === 'queue-front-back' && nums(p).sort((a, b) => a - b).join() === '6,7')
+    expect(same).toEqual([])
+  })
+
+  it('同一天里，同一个主题只出一次', () => {
+    for (const d of DAYS) {
+      const themes = puzzlesFor(d).flatMap((p) => [p.theme, ...(p.alt ? [p.alt.theme] : [])])
+      expect(new Set(themes).size, d).toBe(themes.length)
+    }
+  })
+
+  it('一周一个主题，难度一天天往上：周一 ★ → 周六 ★★★★，周日当小老师', () => {
+    expect(themeFor('2026-12-15').name).toBe('排队')
+    expect(themeFor('2026-12-21').name).toBe('钟表与时间') // 第二周接学校这周的认钟表
+    const week = (mon: string) => Array.from({ length: 7 }, (_, i) => puzzlesFor(addDays(mon, i))[0])
+    const w2 = week('2026-12-21')
+    expect(w2.map((p) => p.theme)).toEqual(Array(7).fill('time'))
+    expect(w2.map((p) => p.level)).toEqual([1, 2, 2, 3, 3, 4, 3])
+    expect(w2.map((p) => !!p.teach)).toEqual([false, false, false, false, false, false, true])
+    // 第一周从周二开始（★ 的排队她做过），周二就是 ★★
+    expect(puzzlesFor('2026-12-15')[0]).toMatchObject({ theme: 'queue', level: 2, role: 'focus' })
+    // 一轮 10 周学完，第二轮起步 ★★
+    const r2 = addDays('2026-12-14', 7 * THEMES.length)
+    expect(puzzlesFor(r2)[0]).toMatchObject({ theme: 'queue', level: 2 })
+  })
+
+  it('复习：学过的主题里挑最久没练的；第一周是热身题', () => {
+    expect(puzzlesFor('2026-12-15')[1].role).toBe('warmup')
+    // 第 4 周（比多少）的复习只能是前 3 周学过的（周末复习不够时用热身题）
+    for (let i = 0; i < 7; i++)
+      for (const p of puzzlesFor(addDays('2027-01-04', i)).slice(1)) if (p.role === 'review') expect(['queue', 'time', 'pattern'], p.id).toContain(p.theme)
+    // 第 7、8 周里，前 5 个主题都至少复习到一次
+    const reviewed = new Set(DAYS.slice(41, 55).flatMap(puzzlesFor).filter((p) => p.role === 'review').map((p) => p.theme))
+    for (const t of THEMES.slice(0, 5)) expect(reviewed, t.id).toContain(t.id)
+  })
+
+  it('每个主题四个难度都出过；数字都在 20 以内，答案是正整数或在选项里', () => {
+    // 排队 ★（前面几人后面几人）她已经会了，故意不出
+    for (const t of THEMES) for (const l of [1, 2, 3, 4]) if (!(t.id === 'queue' && l === 1)) expect(ALL.some((p) => p.theme === t.id && p.level === l), `${t.id} ★${l}`).toBe(true)
+    for (const p of ALL) {
+      for (const x of nums(p)) expect(x, p.text).toBeLessThanOrEqual(20)
+      if (p.options) expect(p.options, p.text).toContain(p.answer)
+      else {
+        expect(Number.isInteger(Number(p.answer)), p.text).toBe(true)
+        expect(Number(p.answer), p.text).toBeGreaterThanOrEqual(1)
+        expect(Number(p.answer), p.text).toBeLessThanOrEqual(20)
+      }
+    }
+  })
+
+  it('第二关：本周主题题大多有；和原题是同一种题，只改了一个数，答案也变了', () => {
+    const focus = MAIN.filter((p) => p.role === 'focus')
+    expect(focus.filter((p) => p.twist).length / focus.length).toBeGreaterThan(0.8)
+    for (const p of focus) {
+      if (!p.twist) continue
+      expect(p.twist.form).toBe(p.form)
+      expect(p.twist.answer, p.twist.text).not.toBe(p.answer)
+      const a = nums(p), b = (p.twist.text.match(/\d+/g) ?? []).map(Number)
+      expect(b.length).toBe(a.length)
+      expect(b.filter((x, i) => x !== a[i]).length, `${p.text} → ${p.twist.text}`).toBe(1)
+    }
+  })
+
+  it('复习题有两个主题让她挑；提示分两级：先给方向，再给做法', () => {
+    const reviews = MAIN.filter((p) => p.role === 'review')
+    expect(reviews.filter((p) => p.alt).length / reviews.length).toBeGreaterThan(0.8)
+    for (const p of reviews) if (p.alt) expect(p.alt.theme).not.toBe(p.theme)
+    for (const p of ALL) {
+      expect(p.idea.length, p.id).toBeGreaterThan(4)
+      expect(p.hint.length, p.id).toBeGreaterThan(4)
+      expect(p.idea).not.toBe(p.hint)
+    }
+  })
+
+  it('画出来的小图和答案对得上', () => {
+    for (const p of ALL) {
+      if (!p.picture) continue
+      const pic = [...p.picture]
+      const dots = pic.filter((c) => c === '○' || c === '●').length
+      if (['queue-front-back', 'queue-rank', 'queue-mixed'].includes(p.form)) expect(dots, p.text).toBe(Number(p.answer))
+      if (['queue-between', 'queue-behind', 'queue-ahead-behind', 'queue-two-ends'].includes(p.form)) expect(p.picture!.split('●')[1].length, p.text).toBe(Number(p.answer))
+      if (p.form === 'gap-trees') expect(pic.filter((c) => c === '🌸' || c === '🪑').length).toBe(Number(p.answer))
+      if (p.form === 'group-share') expect(p.picture!.split(' ').length).toBe(Number(p.answer))
+      if (p.form === 'group-chicken-rabbit') expect(pic.filter((c) => c === '🐰' || c === '🐶').length).toBe(Number(p.answer))
+    }
+  })
+})

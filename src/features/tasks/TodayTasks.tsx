@@ -23,6 +23,8 @@ import { RaiseHandSheet } from '../courage/RaiseHandSheet'
 import { EtonLessonSheet } from '../eton/EtonLessonSheet'
 import { PinyinCardSheet } from '../pinyin/PinyinCardSheet'
 import { MathHomeworkSheet } from '../math/MathHomeworkSheet'
+import { PuzzleSheet } from '../math/PuzzleSheet'
+import { puzzlesFor, themeFor } from '../../data/mathPuzzles'
 import { Celebrate } from '../../ui/Celebrate'
 import { ExerciseSheet } from './Exercise'
 import { bestTodayByExercise, exercisesForDay } from '../../engine/exercise'
@@ -49,11 +51,14 @@ export function TodayTasks() {
   const [sheet, setSheet] = useState<{ kind: SheetKind; date: string } | null>(null)
   const [noteOf, setNoteOf] = useState<TaskDef | null>(null)
   const [reciteOpen, setReciteOpen] = useState(false)
+  const [puzzleOpen, setPuzzleOpen] = useState(false)
   if (!child) return null
   const lesson = lessonFor(today)
   const pu = puLessonFor(today)
   const pinyin = pinyinCardFor(today)
   const math = mathHomeworkFor(today)
+  // 每日思维题（上学日 2 道、周末 3 道）：挂在“数学”上。没有老师数学作业的日子，做完就交数学
+  const puzzles = puzzlesFor(today)
   const recites = recitesFor(today)
   // 周六可以提前做周日的伊顿课
   const etonAhead = aheadDate(ETON_LESSONS, today)
@@ -64,6 +69,7 @@ export function TodayTasks() {
     if (task.id === ENGLISH_CLASS_TASK_ID && pu) return () => setSheet({ kind: 'pu', date: today })
     if (task.id === PINYIN_TASK_ID && pinyin) return () => setSheet({ kind: 'pinyin', date: today })
     if (task.id === MATH_TASK_ID && math) return () => setSheet({ kind: 'math', date: today })
+    if (task.id === MATH_TASK_ID && puzzles.length) return () => setPuzzleOpen(true)
     if (task.id === RECITE_TASK_ID && recites.length) return () => setReciteOpen(true)
     if (taskNoteFor(task.id, today)) return () => setNoteOf(task)
     return undefined
@@ -103,6 +109,10 @@ export function TodayTasks() {
     if (task.id === RECITE_TASK_ID && recites.length) return recites.map((t) => `《${t.title}》`).join('、')
     return datedTaskNoteFor(task.id, today)?.title
   }
+  // 没有老师数学作业的日子，“数学”就是做思维题：单独一栏，不算老师的作业
+  const brainOf = (task: TaskDef) => (task.id === MATH_TASK_ID && !math && puzzles.length ? `${puzzles.length} 道思维题 · 这周练「${themeFor(today).name}」` : undefined)
+  // 有老师数学作业的日子，思维题是额外的：牌子上一个小按钮，做不做都不影响交作业
+  const extraOf = (task: TaskDef) => (task.id === MATH_TASK_ID && math && puzzles.length ? { label: `🧠 还有 ${puzzles.length} 道思维题`, onClick: () => setPuzzleOpen(true) } : undefined)
 
   // 今天始终按当前配置
   const planOf = livePlan(tasks)
@@ -171,8 +181,9 @@ export function TodayTasks() {
   const handedIn = progress.requiredDone + waiting
   const pctIn = progress.requiredTotal ? handedIn / progress.requiredTotal : 0
   const homeworkMore = more.filter((t) => homeworkOf(t))
-  const restMore = more.filter((t) => !homeworkOf(t))
-  const card = (t: TaskDef) => <TaskCard key={t.id} task={t} record={latest.get(t.id)} sport={sport} spelling={spellingOf(t)} homework={homeworkOf(t)} onLesson={lessonOf(t)} onPast={pastOf(t)} onReport={() => report(t)} />
+  const brainMore = more.filter((t) => brainOf(t))
+  const restMore = more.filter((t) => !homeworkOf(t) && !brainOf(t))
+  const card = (t: TaskDef) => <TaskCard key={t.id} task={t} record={latest.get(t.id)} sport={sport} spelling={spellingOf(t)} homework={homeworkOf(t) ?? brainOf(t)} brain={!!brainOf(t)} extra={extraOf(t)} onLesson={lessonOf(t)} onPast={pastOf(t)} onReport={() => report(t)} />
 
   return (
     <div className="today">
@@ -211,6 +222,13 @@ export function TodayTasks() {
         <>
           <h3 className="section-title">📌 今天老师的作业</h3>
           <div className="task-grid">{homeworkMore.map(card)}</div>
+        </>
+      )}
+
+      {brainMore.length > 0 && (
+        <>
+          <h3 className="section-title">🧠 每日思维题</h3>
+          <div className="task-grid">{brainMore.map(card)}</div>
         </>
       )}
 
@@ -265,6 +283,15 @@ export function TodayTasks() {
           onClose={close}
         />
       )}
+      {puzzleOpen && puzzles.length > 0 && (
+        <PuzzleSheet
+          date={today}
+          puzzles={puzzles}
+          // 有老师数学作业的日子只是加练，不交；交过以后再打开只是再做一遍
+          onFinish={math ? undefined : finishIf(MATH_TASK_ID, today, () => act(() => childReportTask(child.id, MATH_TASK_ID, today)))}
+          onClose={() => setPuzzleOpen(false)}
+        />
+      )}
       {noteOf && taskNoteFor(noteOf.id, today) && (
         <TaskNoteSheet
           icon={noteOf.icon}
@@ -300,7 +327,7 @@ interface SportProgress { done: number; total: number }
 const STATUS_TEXT = { done: '✓ 已完成', pending: '⏳ 等爸爸妈妈确认', rejected: '↺ 可以再试一次' } as const
 
 /** 任务牌：图标、名字、奖励、状态、按钮。状态都有图标和文字，不只靠颜色 */
-function TaskCard({ task, record, sport, spelling, homework, onLesson, onPast, onReport }: {
+function TaskCard({ task, record, sport, spelling, homework, brain, extra, onLesson, onPast, onReport }: {
   task: TaskDef
   record?: TaskRecord
   sport: SportProgress
@@ -311,6 +338,10 @@ function TaskCard({ task, record, sport, spelling, homework, onLesson, onPast, o
   homework?: string
   /** 今天没有课 / 卡，但最近几天有：回看 */
   onPast?: () => void
+  /** “数学”今天是做思维题（没有老师的数学作业） */
+  brain?: boolean
+  /** 牌子中间的另一个小按钮（有老师数学作业的日子：还有几道思维题） */
+  extra?: { label: string; onClick: () => void }
   onReport: () => void
 }) {
   if (task.id === EXERCISE_TASK_ID) return <SportCard task={task} sport={sport} onOpen={onReport} />
@@ -334,11 +365,13 @@ function TaskCard({ task, record, sport, spelling, homework, onLesson, onPast, o
         {status === 'rejected' && record?.note && <div className="task-note">💬 {record.note}</div>}
         {/* 放在牌子中间的小按钮：右边已经有一个大按钮，两个并排在横屏双列时会挤 */}
         {onPast && <button className="task-past" onClick={onPast}>↺ 回看前几天</button>}
+        {extra && <button className="task-past" onClick={extra.onClick}>{extra.label}</button>}
       </div>
       {(!status || status === 'rejected') && (
         <button className="btn btn-primary btn-big task-btn" disabled={spelling && !spelling.items.length} onClick={onLesson ?? onReport}>
           {spelling ? (status === 'rejected' ? '再写一次' : '去默写 ✍️')
             : status === 'rejected' ? '再试一次'
+            : onLesson && brain ? '去做题 🧠'
             : onLesson && homework ? '去看作业 📖'
             : onLesson && task.id === CHINESE_READING_TASK_ID ? '开始阅读 ⏱️'
             : '我完成了'}
@@ -346,7 +379,7 @@ function TaskCard({ task, record, sport, spelling, homework, onLesson, onPast, o
       )}
       {/* 当天的课 / 拼读卡交过以后，同一个位置换成“再做一遍”：小游戏重新开始，不会再交一次、不会重复发奖励 */}
       {onLesson && (status === 'done' || status === 'pending') && (
-        <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? '↺ 再看一遍' : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
+        <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? (brain ? '↺ 再做一遍' : '↺ 再看一遍') : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
       )}
     </div>
   )

@@ -24,6 +24,17 @@ export interface CopyText {
 
 export const TASK_NOTES: TaskNote[] = [
   {
+    // 明天（12/16）家长会上展示博物馆课程解说词
+    date: '2026-12-15',
+    taskId: 'pack-bag',
+    title: '明天展示：带上解说词',
+    teacher: '明天要展示啦，没有背下来的，不要忘记带解说词～',
+    steps: [
+      { icon: '📄', text: '把非洲厅解说词放进书包', tip: '背下来了也带上，心里更踏实' },
+      { icon: '🎒', text: '书包按明天的课整理好' },
+    ],
+  },
+  {
     // 12/14：《小小的船》练习听写。会写字按 2024 新版教案：月儿头里（和日月明、升国旗一样，让她和课本田字格对一下）
     date: '2026-12-14',
     taskId: 'writing',

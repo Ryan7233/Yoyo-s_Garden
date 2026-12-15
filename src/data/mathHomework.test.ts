@@ -25,6 +25,8 @@ describe('周六数学思维', () => {
       expect(t.parent?.guide.length).toBeGreaterThanOrEqual(2)
     }
     expect(mathHomeworkFor('2026-12-12')?.title).toBe('凑十：一对都不漏')
+    // 12/15 起周六并进每日思维题，旧卡不再挂在数学上
+    expect(mathHomeworkFor('2026-12-19')).toBeUndefined()
     expect(mathHomeworkFor('2026-12-12')?.parent?.answer).toContain('5 对')
   })
   it('答案本身算得对', async () => {
