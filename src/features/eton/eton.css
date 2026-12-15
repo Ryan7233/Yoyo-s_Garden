@@ -62,6 +62,9 @@
 .eton-picture.land { background: var(--cream-2); }
 .eton-picture.water { background: var(--sky-light); }
 .eton-picture.air { background: var(--lavender-light); }
+.eton-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.eton-picture.hidden-part { justify-content: center; min-height: 110px; outline: 3px dashed var(--cream-edge); outline-offset: -3px; }
+.eton-hidden-word { color: var(--text-muted); }
 .eton-picture-icon { font-size: 48px; line-height: 1.1; }
 
 /* 课文跟读：Words to Know */
@@ -79,6 +82,10 @@
 .eton-paper-n { flex: none; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--sky-light); color: var(--sky-dark); font-weight: 800; font-size: var(--fs-l); }
 .eton-paper-options { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding-left: 48px; }
 .eton-paper-options .eton-chip { padding: 0 var(--sp-4); }
+.eton-key-btn { align-self: center; }
+.eton-key { display: flex; flex-direction: column; gap: 4px; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--lavender-light); font-size: var(--fs-m); }
+.eton-key p { margin: 0; }
+.eton-key .btn { align-self: flex-start; margin-top: var(--sp-2); }
 
 /* 勾选题 */
 .eton-picks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }

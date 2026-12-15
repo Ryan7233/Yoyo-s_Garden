@@ -137,6 +137,8 @@ export interface PaperCard {
   bank?: string[]
   /** abc：选项前标 a. b. c.（和课本一样） */
   items: { n: string; icon?: string; text: string; options?: string[]; abc?: boolean; tip?: string }[]
+  /** 参考答案：只给家长看（输家长密码才显示），孩子先自己做 */
+  answers?: string[]
 }
 
 /** 老师发的海报：整张图，点开能看清 */
@@ -423,6 +425,62 @@ const TRANSPORT: LandWord[] = [
   { word: 'ship', icon: '🛳️', sentence: 'The big ship sails on the sea.', group: 'water' },
   { word: 'ferry', icon: '⛴️', sentence: 'Ferries transport people.', group: 'water' },
   { word: 'cargo ship', icon: '🚢', sentence: 'A cargo ship carries big boxes.', group: 'water' },
+]
+
+// ---- Unit 4 学完 + 四个单元总复习（12/15–12/20，下周一上课交）----
+// 老师的作业：① 复习动词，自己造句（发了 Transportation Verbs 海报）② 自己独立做 Review Test 1（p.27–28，by yourself）
+// ③ 回答 5 个关于课文的问题（给了说话的开头）。另外复习单元单词、再读课文。
+// 课上老师反复做的：读一段 → 合上书看着老师 → 用整句回答追问。所以每次读完都接一张“合上书说”的问答卡。
+// 课文按老师视频里的书页逐句核对过（书页上没有小标题，下面的小标题是为了分段加的）
+const U4_STORY = 'American Textbook · Unit 4 · Story'
+const TRANSPORT_STORY: ReadCard['sections'] = [
+  {
+    label: 'Jenny',
+    lines: ['Jenny is a student.', 'She rides her bike to school.', 'Sometimes she takes the school bus, too.', 'The bike and the school bus are her transportation.', 'Transportation moves people or things from one place to another.', 'What kinds of transportation do you use?'],
+    words: [{ word: 'sometimes', note: '有时候' }, { word: 'from one place to another', note: '从一个地方到另一个地方' }],
+  },
+  { label: 'Going to Work', lines: ['Some people drive their cars to work.', 'Some people take the subway to work.', 'Some people take buses to work.'], words: [{ word: 'subway', note: '地铁' }] },
+  {
+    label: 'A Lot of Things',
+    lines: ['Some kinds of transportation move a lot of things at one time.', 'A delivery truck delivers things to people.', 'A tanker truck carries oil and gas.', 'A train can also carry a lot of things at one time.'],
+    words: [{ word: 'at one time', note: '一次' }, { word: 'deliver', note: '送（货）' }, { word: 'tanker truck', note: '油罐车' }, { word: 'oil and gas', note: '油和气' }],
+  },
+  { label: 'In the Air', lines: ['Airplanes and helicopters move in the air.', 'Airplanes can fly around the world to transport people and goods.'], words: [{ word: 'around the world', note: '全世界' }, { word: 'goods', note: '货物' }] },
+  { label: 'On the Water', lines: ['People also travel on the water.', 'Many ships and ferries transport people and goods.'], words: [{ word: 'travel', note: '出行' }] },
+]
+const transportCard = (from: number, to: number, tip: string): ReadCard => ({ kind: 'read', title: 'Transportation', tag: U4_STORY, tip, sections: TRANSPORT_STORY.slice(from, to) })
+
+/** 老师发的动词海报：TAKE、RIDE、DRIVE、CARRY、TRANSPORT 各四句 */
+const VERB_LINES = {
+  take: ['On rainy days, I take the bus home.', 'Ella takes the subway to her piano lesson.', 'Let’s take a taxi to the station.', 'We take the ferry to visit our cousins.'],
+  ride: ['Ben rides his bike along the river.', 'My sister and I ride the school bus together.', 'Can I ride in the front seat?', 'The children ride their scooters around the playground.'],
+  drive: ['Ava’s dad drives her to swimming lessons.', 'Who drives the school bus?', 'The farmer drives a tractor across the field.', 'My grandmother drives to the market on Saturdays.'],
+  carry: ['The little boat carries six people.', 'I carry my backpack onto the train.', 'That truck carries bags of rice.', 'Can you help me carry this box to the car?'],
+  transport: ['The ferry transports passengers from the island to the city.', 'Trucks transport milk from farms to stores.', 'A cargo ship transports furniture across the ocean.', 'This train transports workers from nearby towns to the city.'],
+}
+const VERBS_POSTER = (lines: string[], tip: string): PosterCard => ({ kind: 'poster', title: 'Transportation Verbs', tag: `${AT4} · Teacher’s poster`, image: 'eton/u4-transport-verbs.jpg', lines, tip })
+
+/** Review Test 1（p.27–28）：在书上自己做，App 里只有题目和词库，答案要家长密码 */
+const RT1 = 'American Textbook · Review Test 1'
+const BY_YOURSELF = '老师说要自己做（by yourself）。三步：① 把句子自己读出来 ② 词库里的词一个一个放进去试，读通的就是它 ③ 写完把整句再读一遍。实在读不出的词再点一下听。'
+const rt1 = (part: string, page: number, title: string, tip: string, items: PaperCard['items'], answers: string[], bank?: string[]): PaperCard => ({
+  kind: 'paper',
+  title: `Review Test 1 · ${part} · ${title}`,
+  tag: `${RT1} · p.${page}`,
+  tip,
+  bank,
+  items,
+  answers,
+})
+
+/** 老师留的 5 个课文问题（Look back at the story），答句是示范：先让她自己说 */
+const STORY_Q = [
+  { q: 'Jenny rides her bike to school. What does she sometimes take instead?', a: 'In the story, Jenny sometimes takes the school bus.' },
+  { q: 'What three ways of getting to work does the story tell us about?', a: 'Some people drive their cars, some people take the subway, and some people take buses.' },
+  { q: 'How is a school bus different from a delivery truck? What does each one carry?', a: 'A school bus carries students, and a delivery truck carries things to people.' },
+  { q: 'The story says airplanes can transport people and goods. Can you give an example of each?', a: 'Airplanes carry people on trips. Airplanes also carry goods, like boxes and letters.' },
+  // 课文里“一次运很多东西”举了送货车、油罐车、火车；送货车运的是各种东西，最贴“many things”。说油罐车也算对
+  { q: 'Which vehicles in the story can carry many things at once? Can you name two?', a: 'A train and a delivery truck can carry many things at once.' },
 ]
 
 // ---- Units 1–4 总复习（12/8–12/13）：Sight Word Key 1 · Review Test + Fun Story The Three Little Pigs ----
@@ -1871,6 +1929,170 @@ export const ETON_LESSONS: EtonLesson[] = [
         ],
         remember: { say: 'take the bus', not: 'sit the bus' },
       },
+    ],
+  },
+  {
+    date: '2026-12-15',
+    title: '12 月 15 日 · 周二',
+    cards: [
+      transportCard(0, 5, '整篇课文。先每句点一下听，再自己从头读一遍，用手指着读。读完翻到下一张，合上书回答。'),
+      {
+        kind: 'talk',
+        title: 'Don’t Look! 合上书说',
+        tag: `${U4_STORY} · Say it`,
+        tip: '老师上课就是这样问的：读完合上书，看着爸爸妈妈，用整句回答（Make a whole sentence）。先自己说，再点开听。',
+        talk: [
+          { q: 'Who is Jenny?', a: 'Jenny is a student.' },
+          { q: 'How does Jenny go to school?', a: 'She rides her bike to school.' },
+          { q: 'Does she always ride her bike?', a: 'No. Sometimes she takes the school bus, too.' },
+          { q: 'What does transportation do?', a: 'Transportation moves people or things from one place to another.' },
+        ],
+      },
+      VERBS_POSTER([...VERB_LINES.take, ...VERB_LINES.ride], '老师的动词海报。今天读 TAKE 和 RIDE 这 8 句。take 是坐（公交、地铁、出租车、渡轮），ride 是骑（自行车、滑板车），也可以说 ride the bus。'),
+      {
+        kind: 'talk',
+        title: 'My Own Sentences · ride & take',
+        tag: `${AT4} · Make your own`,
+        tip: '老师说：用这些动词自己造句。先说自己的事：你骑什么？你坐什么去哪儿？说完再点开听例句。说 Jenny、妈妈时动词加 s（rides、takes）。',
+        talk: [
+          { q: 'Make a sentence with “ride”.', a: 'I ride my scooter in the park.' },
+          { q: 'Make a sentence with “rides”. Talk about Jenny.', a: 'Jenny rides her bike to school.' },
+          { q: 'Make a sentence with “take”.', a: 'We take a taxi to the station.' },
+          { q: 'Make a sentence with “takes”. Talk about Mom.', a: 'Mom takes the subway to work.' },
+        ],
+      },
+    ],
+  },
+  {
+    // 周三家长会，作业轻一点：复习单词 + Review Test A、B
+    date: '2026-12-16',
+    title: '12 月 16 日 · 周三',
+    cards: [
+      {
+        kind: 'vocab',
+        title: 'Transportation Words',
+        tag: `${AT4} · Review the words`,
+        tip: '老师说：复习这一单元所有的词。先“学一学”点着听一遍；再换“看图说”，只看图说英文；最后“自己读”，只看英文读出来。',
+        words: TRANSPORT,
+      },
+      rt1('A', 27, 'Look and write', `${BY_YOURSELF} A 题先看图。`, [
+        { n: '1', icon: '🍁', text: 'Leaves ____ in fall.' },
+        { n: '2', icon: '🏝️', text: 'An island is ____ by water.' },
+        { n: '3', icon: '🌾', text: '____ are good for farming.' },
+        { n: '4', icon: '🚛', text: 'A tanker truck ____ oil and gas.' },
+      ], ['1 change colors', '2 surrounded', '3 Plains（放在句首，P 大写）', '4 carries'], ['change colors', 'plains', 'carries', 'surrounded']),
+      rt1('B', 27, 'Circle and write', 'B 题先圈出对的词，再写在横线上。还是自己做，做完请爸爸妈妈对答案，错的用铅笔圈起来，周六再做。', [
+        { n: '1', icon: '🌳', text: 'Spring comes ____ winter.', options: ['before', 'after'] },
+        { n: '2', icon: '🩺', text: 'A doctor ____ people who are sick.', options: ['help', 'helps'] },
+        { n: '3', icon: '🍲', text: 'Volunteers ____ to help others.', options: ['work for free', 'earn money'] },
+        { n: '4', icon: '⛴️', text: 'A ____ moves on the water.', options: ['ferry', 'helicopter'] },
+      ], ['1 after（冬天过完才是春天）', '2 helps（一个医生，动词加 s，就像 Jenny rides）', '3 work for free（志愿者不拿钱）', '4 ferry']),
+    ],
+  },
+  {
+    date: '2026-12-17',
+    title: '12 月 17 日 · 周四',
+    cards: [
+      VERBS_POSTER([...VERB_LINES.drive, ...VERB_LINES.carry, ...VERB_LINES.transport], '今天读 DRIVE、CARRY、TRANSPORT 这 12 句。drive 是开（汽车、校车、拖拉机）；carry 是运、搬，自己拿着也是 carry；transport 是把人或东西从一个地方运到另一个地方。'),
+      {
+        kind: 'talk',
+        title: 'My Own Sentences · drive, carry & transport',
+        tag: `${AT4} · Make your own`,
+        tip: '先自己说，再点开听例句。记住：ride a bike（骑车），drive a car（开车），不说 drive a bike。',
+        talk: [
+          { q: 'Make a sentence with “drive”.', a: 'The bus driver drives the school bus.' },
+          { q: 'Make a sentence with “carry”.', a: 'I carry my backpack to school.' },
+          { q: 'Make a sentence with “carries”. Talk about a truck.', a: 'The truck carries boxes.' },
+          { q: 'Make a sentence with “transport”.', a: 'Airplanes transport people around the world.' },
+        ],
+      },
+      rt1('C', 28, 'Complete the sentences', `${BY_YOURSELF} C 题复习季节和陆地、水。`, [
+        { n: '1', icon: '🌸', text: 'Flowers ____ in spring.' },
+        { n: '2', icon: '☀️', text: '____ comes after spring.' },
+        { n: '3', icon: '🌦️', text: 'Weather changes from ____ to season.' },
+        { n: '4', icon: '🍂', text: 'Fall is ____ than summer.' },
+        { n: '5', icon: '🌍', text: 'Earth is ____ land and water.' },
+        { n: '6', icon: '⛰️', text: 'Earth has different ____ land.' },
+        { n: '7', icon: '🌾', text: '____ is called a plain.' },
+        { n: '8', icon: '🏞️', text: 'Rivers ____ oceans.' },
+      ], ['1 bloom', '2 Summer（句首大写）', '3 season', '4 cooler（秋天比夏天凉快）', '5 made up of', '6 kinds of', '7 Flat land（句首大写）', '8 flow into'], ['cooler', 'bloom', 'summer', 'season', 'flow into', 'flat land', 'made up of', 'kinds of']),
+    ],
+  },
+  {
+    date: '2026-12-18',
+    title: '12 月 18 日 · 周五',
+    cards: [
+      rt1('D', 28, 'Complete the sentences', `${BY_YOURSELF} D 题是职业和交通，最后一题了！`, [
+        { n: '1', icon: '👷', text: 'A ____ is the work people do.' },
+        { n: '2', icon: '💰', text: 'Most people have jobs to ____ money.' },
+        { n: '3', icon: '🚒', text: 'Some people ____ the community.' },
+        { n: '4', icon: '🍲', text: 'Some volunteers ____ food to homeless people.' },
+        { n: '5', icon: '🚲', text: 'Jenny ____ her bike to school.' },
+        { n: '6', icon: '🚚', text: '____ moves people or things from one place to another.' },
+        { n: '7', icon: '🚗', text: 'Some people ____ their cars to work.' },
+        { n: '8', icon: '🚁', text: 'Airplanes and helicopters move ____.' },
+      ], ['1 job', '2 earn', '3 work for', '4 serve', '5 rides（Jenny 一个人，加 s）', '6 Transportation（句首大写）', '7 drive', '8 in the air'], ['serve', 'in the air', 'job', 'transportation', 'drive', 'work for', 'earn', 'rides']),
+      transportCard(0, 2, '读前两段：Jenny 怎么上学、大人怎么上班。自己读，读完合上书。'),
+      {
+        kind: 'talk',
+        title: 'Look Back at the Story · 1–2',
+        tag: `${U4_STORY} · Teacher’s questions`,
+        tip: '老师留的问题，今天答前两个。合上书回答，开头可以用：“In the story, Jenny ___.” 第 2 题要说出三种。',
+        talk: STORY_Q.slice(0, 2),
+      },
+    ],
+  },
+  {
+    date: '2026-12-19',
+    title: '12 月 19 日 · 周六',
+    cards: [
+      transportCard(2, 5, '读后三段：运很多东西的车、天上飞的、水上走的。读完合上书。'),
+      {
+        kind: 'talk',
+        title: 'Look Back at the Story · 3–5',
+        tag: `${U4_STORY} · Teacher’s questions`,
+        tip: '老师留的问题，今天答后三个。第 3 题用：“A school bus carries ___, and a delivery truck carries ___.” goods 是货物：箱子、信、水果都算。第 5 题说 tanker truck（油罐车）也对。',
+        talk: [
+          ...STORY_Q.slice(2),
+          { q: 'Which transportation would you choose to go to school? Why?', a: 'I would choose a bike because it is fun.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Fix It! 错题再做',
+        tag: `${RT1} · p.27–28`,
+        tip: '这周 Review Test 错的题（铅笔圈起来的），把答案擦掉再做一遍。还错的请爸爸妈妈讲一讲，再把整句读三遍。全对的话，挑三句读给爸爸妈妈听！',
+        items: [],
+      },
+    ],
+  },
+  {
+    date: '2026-12-20',
+    title: '12 月 20 日 · 周日',
+    cards: [
+      transportCard(0, 5, '整篇自己读，这次先不点听，卡住了再点。读得慢没关系，读对最重要。'),
+      {
+        kind: 'talk',
+        title: 'All 5 Questions · 不看书',
+        tag: `${U4_STORY} · Teacher’s questions`,
+        tip: '老师的 5 个问题一口气答完，书合上。每题说整句。明天上课老师可能会问！',
+        talk: STORY_Q,
+      },
+      {
+        kind: 'talk',
+        title: 'Be the Teacher! 爸爸说错了',
+        tag: `${AT4} · Review`,
+        tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。',
+        talk: [
+          { q: 'Daddy says: “I drive my bike to school.”', a: 'No. You ride your bike to school.' },
+          { q: 'Daddy says: “Jenny always rides her bike to school.”', a: 'No. Sometimes she takes the school bus.' },
+          { q: 'Daddy says: “Airplanes fly on the air.”', a: 'No. Airplanes fly in the air.' },
+          { q: 'Daddy says: “A ferry moves in the air.”', a: 'No. A ferry moves on the water.' },
+          { q: 'Daddy says: “A tanker truck carries people.”', a: 'No. A tanker truck carries oil and gas.' },
+          { q: 'Daddy says: “Spring comes before winter.”', a: 'No. Spring comes after winter.' },
+        ],
+      },
+      { kind: 'sort', title: 'Land, Air or Water?', tag: `${AT4} · Game`, words: TRANSPORT },
     ],
   },
 ]

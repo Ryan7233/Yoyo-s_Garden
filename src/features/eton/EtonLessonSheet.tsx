@@ -6,6 +6,7 @@ import { Answer, Say, speakEn } from './Say'
 import { DayChips, type DayPick } from '../../ui/DayChips'
 import { useSticky } from '../../ui/sticky'
 import { MatchView, PickView, SortView } from './EtonPractice'
+import { WitnessPin } from '../parent/WitnessPin'
 import './eton.css'
 
 /**
@@ -32,7 +33,8 @@ export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, o
         </div>
         {days && <DayChips {...days} />}
 
-        <CardView card={card} />
+        {/* 按“哪天第几张”换 key：两张同类卡挨着（Review Test A、B）时不会把上一张的状态（已解锁的答案、遮词）带过去 */}
+        <CardView key={`${lesson.date}:${at}`} card={card} />
 
         <p className="eton-hint hint">点一下单词或句子，可以听发音 🔊</p>
         <div className="modal-actions">
@@ -301,24 +303,55 @@ function TalkView({ card }: { card: TalkCard }) {
   )
 }
 
-/** 带图的新词：分 Land / Air / Water 几组，点一下听“词 + 句子” */
+const VOCAB_MODES = [
+  { id: 'learn', label: '👀 学一学', hint: '' },
+  { id: 'say', label: '🖼️ 看图说', hint: '只看图：先说出英文，再点一下对答案。' },
+  { id: 'read', label: '📖 自己读', hint: '只看英文：自己读出来，再点一下听对不对、看是什么。' },
+] as const
+
+/**
+ * 带图的新词：分 Land / Air / Water 几组，点一下听“词 + 句子”。
+ * 三种看法：学一学（全显示）、看图说（只有图，练想起词）、自己读（只有英文，练独立认读）；后两种点开一个看一个
+ */
 function VocabView({ card }: { card: VocabCard }) {
+  const [mode, setMode] = useState<(typeof VOCAB_MODES)[number]['id']>('learn')
+  const [open, setOpen] = useState<Set<string>>(new Set())
+  const hint = VOCAB_MODES.find((m) => m.id === mode)?.hint
   return (
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
       {card.tip && <p className="eton-tip">{card.tip}</p>}
+      <div className="eton-modes" role="group" aria-label="怎么看">
+        {VOCAB_MODES.map((m) => (
+          <button key={m.id} className={`btn ${mode === m.id ? 'btn-primary' : 'btn-ghost'}`} aria-pressed={mode === m.id} onClick={() => { setMode(m.id); setOpen(new Set()) }}>
+            {m.label}
+          </button>
+        ))}
+      </div>
+      {hint && <p className="eton-tip">{hint}{open.size > 0 && ` 已经点开 ${open.size} / ${card.words.length} 个`}</p>}
       {groupsOf(card.words).map((g) => (
         <section key={g.id} className="eton-block">
           <h3 className="eton-sub">{g.icon} {g.en}</h3>
           <div className="eton-grid three">
-            {card.words.filter((w) => w.group === g.id).map((w) => (
-              <button key={w.word} className={`eton-picture ${g.id}`} onClick={() => speakEn(`${w.word}. ${w.sentence}`)}>
-                <span className="eton-picture-icon" aria-hidden>{w.icon}</span>
-                <b>{w.word}</b>
-                <span>{w.sentence}</span>
-              </button>
-            ))}
+            {card.words.filter((w) => w.group === g.id).map((w) => {
+              const shown = mode === 'learn' || open.has(w.word)
+              return (
+                <button
+                  key={w.word}
+                  className={`eton-picture ${g.id}${shown ? '' : ' hidden-part'}`}
+                  aria-label={shown ? `听：${w.word}` : mode === 'say' ? '看图说出英文，再点开' : `自己读：${w.word}，再点开`}
+                  onClick={() => {
+                    if (!shown) setOpen(new Set(open).add(w.word))
+                    speakEn(`${w.word}. ${w.sentence}`)
+                  }}
+                >
+                  {(mode !== 'read' || shown) && <span className="eton-picture-icon" aria-hidden>{w.icon}</span>}
+                  {mode !== 'say' || shown ? <b>{w.word}</b> : <b className="eton-hidden-word" aria-hidden>？</b>}
+                  {shown && <span>{w.sentence}</span>}
+                </button>
+              )
+            })}
           </div>
         </section>
       ))}
@@ -355,8 +388,9 @@ function ReadView({ card }: { card: ReadCard }) {
   )
 }
 
-/** 纸面作业：在课本上做，这里只有题目、图、可点读的选项和词库，不给答案 */
+/** 纸面作业：在课本上做，这里只有题目、图、可点读的选项和词库；答案只给家长（输密码） */
 function PaperView({ card }: { card: PaperCard }) {
+  const [answer, setAnswer] = useState<'hidden' | 'pin' | 'shown'>('hidden')
   return (
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
@@ -388,6 +422,18 @@ function PaperView({ card }: { card: PaperCard }) {
           </div>
         ))}
       </div>
+      {card.answers && answer === 'hidden' && (
+        <button className="btn btn-ghost eton-key-btn" onClick={() => setAnswer('pin')}>👨‍👩‍👧 家长对答案</button>
+      )}
+      {card.answers && answer === 'pin' && (
+        <WitnessPin title="👨‍👩‍👧 家长对答案" ask="她自己做完了再看。请输入家长密码" onPass={() => setAnswer('shown')} onCancel={() => setAnswer('hidden')} />
+      )}
+      {card.answers && answer === 'shown' && (
+        <div className="eton-key">
+          {card.answers.map((a) => <p key={a}>{a}</p>)}
+          <button className="btn btn-ghost" onClick={() => setAnswer('hidden')}>收起来</button>
+        </div>
+      )}
     </div>
   )
 }

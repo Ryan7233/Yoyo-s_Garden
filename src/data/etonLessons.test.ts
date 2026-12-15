@@ -157,9 +157,39 @@ describe('课文下面的词卡写原形', () => {
     const words = [...ETON_LESSONS, ...PU_LESSONS].flatMap((l) => l.cards.flatMap((c) => (c.kind === 'read' ? c.sections.flatMap((s) => s.words ?? []).map((w) => w.word) : [])))
     expect(words).toContain('volunteer')
     expect(words).toContain('hospital')
-    // woods（树林）本来就这么说，不算
-    const plural = words.filter((w) => w !== 'woods' && /(?<![su])s$/.test(w) && !['homeless', 'dangerous', 'lots of'].includes(w))
+    // woods（树林）、goods（货物）本来就这么说；sometimes、gas 不是复数
+    const plural = words.filter((w) => !['woods', 'goods', 'sometimes', 'oil and gas', 'homeless', 'dangerous', 'lots of'].includes(w) && /(?<![su])s$/.test(w))
     expect(plural).toEqual([])
+  })
+})
+
+describe('Unit 4 学完、Review Test 1（12/15–12/20）', () => {
+  const kinds = (d: string) => lessonFor(d)!.cards.map((c) => c.kind)
+  it('周二到周日每天都有；四部分测试分三天做，答案都只给家长', () => {
+    expect(kinds('2026-12-15')).toEqual(['read', 'talk', 'poster', 'talk'])
+    expect(kinds('2026-12-16')).toEqual(['vocab', 'paper', 'paper'])
+    expect(kinds('2026-12-17')).toEqual(['poster', 'talk', 'paper'])
+    expect(kinds('2026-12-18')).toEqual(['paper', 'read', 'talk'])
+    expect(kinds('2026-12-19')).toEqual(['read', 'talk', 'paper'])
+    expect(kinds('2026-12-20')).toEqual(['read', 'talk', 'talk', 'sort'])
+    const tests = ['2026-12-16', '2026-12-17', '2026-12-18'].flatMap((d) => lessonFor(d)!.cards).filter((c) => c.kind === 'paper')
+    expect(tests.map((c) => c.title.split(' · ')[1])).toEqual(['A', 'B', 'C', 'D'])
+    for (const c of tests) if (c.kind === 'paper') expect(c.answers?.length, c.title).toBe(c.items.length)
+  })
+  it('词库题：每个词正好用一次；选择题的答案在选项里', () => {
+    const tests = ['2026-12-16', '2026-12-17', '2026-12-18'].flatMap((d) => lessonFor(d)!.cards)
+    for (const c of tests) {
+      if (c.kind !== 'paper' || !c.answers) continue
+      const said = c.answers.map((a) => a.replace(/^\d+ /, '').replace(/（.*$/, '').toLowerCase())
+      if (c.bank) expect([...said].sort(), c.title).toEqual([...c.bank].sort())
+      else c.items.forEach((q, i) => expect(q.options, c.title).toContain(said[i]))
+    }
+  })
+  it('老师的 5 个问题：周五答 1–2，周六 3–5，周日一起答', () => {
+    const qs = (d: string, title: string) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'talk' && c.title.startsWith(title) ? c.talk.map((t) => t.q) : []))
+    expect(qs('2026-12-18', 'Look Back')).toHaveLength(2)
+    expect(qs('2026-12-19', 'Look Back').slice(0, 3).join()).toMatch(/school bus different.*people and goods.*carry many things/)
+    expect(qs('2026-12-20', 'All 5')).toHaveLength(5)
   })
 })
 
