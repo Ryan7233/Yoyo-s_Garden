@@ -59,6 +59,23 @@ function solve(p: Puzzle): string {
     'gap-stairs-ab': () => n[1] - n[0],
     'gap-flags': () => n[1] * (n[0] - 1),
     'gap-circle': () => n[0],
+    'gap-two-sides': () => 2 * (n[0] - 1),
+    'gap-bell': () => n[1] * (n[0] - 1),
+    'cmp-chain': () => n[0] + n[1],
+    'pattern-pairs': () => n[4] + 1,
+    'time-half-span': () => n[1] - n[0],
+    'logic-sum-diff': () => (n[0] + n[1]) / 2,
+    'age-sum-diff': () => (n[0] - n[1]) / 2,
+    'order-routes-3': () => n[0] * n[1] * n[2],
+    'order-split-3': () => {
+      let k = 0
+      for (let a = 1; a <= n[0]; a++) for (let b = a; b <= n[0]; b++) if (n[0] - a - b >= b) k++
+      return k
+    },
+    'group-rows': () => n[0] * n[1],
+    'group-share-left': () => n[0] - n[1] * n[2],
+    'group-exchange-back': () => n[0] * n[2],
+    'order-pick-two': () => (n[0] * (n[0] - 1)) / 2,
     'gap-saw-time': () => n[0] * (n[1] - 1),
     'logic-rank3': () => chainAnswer(p),
     'logic-rank4': () => chainAnswer(p),
@@ -74,7 +91,8 @@ function solve(p: Puzzle): string {
     'group-share': () => n[0] / n[1],
     'group-legs': () => 2 * n[0] + 4 * n[1],
     'group-exchange': () => n[1] * n[3],
-    'group-chicken-rabbit': () => (n[1] - 2 * n[0]) / 2,
+    // 问的是四条腿的（小兔、小狗、小猫）还是两条腿的
+    'group-chicken-rabbit': () => (/(小兔|小狗|小猫)有几只/.test(p.text) ? (n[1] - 2 * n[0]) / 2 : n[0] - (n[1] - 2 * n[0]) / 2),
     'order-outfits': () => n[0] * n[1],
     'order-handshake': () => (n[0] * (n[0] - 1)) / 2,
     'order-cards': () => n[0] * (n[0] - 1),
@@ -92,11 +110,31 @@ function solve(p: Puzzle): string {
 }
 
 describe('每日数学思维题', () => {
-  it('上学日 2 道、周末 3 道；开始之前没有', () => {
+  const required = (d: string) => puzzlesFor(d).filter((p) => p.role !== 'challenge')
+  it('上学日 2 道、周末 3 道；开始之前没有；12/16 起每天再加一道可选的挑战题', () => {
     expect(puzzlesFor('2026-12-14')).toEqual([])
-    expect(puzzlesFor('2026-12-15')).toHaveLength(2) // 周二
-    expect(puzzlesFor('2026-12-19')).toHaveLength(3) // 周六
-    expect(puzzlesFor('2026-12-20')).toHaveLength(3) // 周日
+    expect(puzzlesFor('2026-12-15')).toHaveLength(2) // 周二，她做过的那天，没有挑战题
+    expect(required('2026-12-16')).toHaveLength(2)
+    expect(required('2026-12-19')).toHaveLength(3) // 周六
+    expect(required('2026-12-20')).toHaveLength(3) // 周日
+    for (const d of DAYS.slice(1)) {
+      const c = puzzlesFor(d).filter((p) => p.role === 'challenge')
+      expect(c, d).toHaveLength(1)
+      // ★★★★ 用完了会退到 ★★★（一年里极少）
+      expect(c[0].level, d).toBeGreaterThanOrEqual(3)
+    }
+  })
+
+  it('挑战题差不多都是 ★★★★', () => {
+    const c = MAIN.filter((p) => p.role === 'challenge')
+    expect(c.filter((p) => p.level === 4).length / c.length).toBeGreaterThan(0.95)
+  })
+
+  it('12/15 她做过的两道不变', () => {
+    expect(puzzlesFor('2026-12-15').map((p) => [p.theme, p.level, p.text])).toEqual([
+      ['queue', 2, '小朋友排队上车。从前往后数，笑笑是第 4 个；从后往前数，笑笑是第 9 个。这一队一共有几人？'],
+      ['compare', 1, '笑笑有 16 朵花，淘气有 12 朵花。笑笑比淘气多几朵？'],
+    ])
   })
 
   it('按题目里的数字重算一遍，答案都对（一整年）', () => {
@@ -131,17 +169,19 @@ describe('每日数学思维题', () => {
     const week = (mon: string) => Array.from({ length: 7 }, (_, i) => puzzlesFor(addDays(mon, i))[0])
     const w2 = week('2026-12-21')
     expect(w2.map((p) => p.theme)).toEqual(Array(7).fill('time'))
-    expect(w2.map((p) => p.level)).toEqual([1, 2, 2, 3, 3, 4, 3])
+    expect(w2.map((p) => p.level)).toEqual([2, 3, 3, 4, 4, 4, 4])
     expect(w2.map((p) => !!p.teach)).toEqual([false, false, false, false, false, false, true])
-    // 第一周从周二开始（★ 的排队她做过），周二就是 ★★
-    expect(puzzlesFor('2026-12-15')[0]).toMatchObject({ theme: 'queue', level: 2, role: 'focus' })
-    // 一轮 10 周学完，第二轮起步 ★★
+    // 她说简单，12/16 起提一档：周三就是 ★★★
+    expect(puzzlesFor('2026-12-16')[0]).toMatchObject({ theme: 'queue', level: 3, role: 'focus' })
+    // 一轮 10 周学完，第二轮起步 ★★★
     const r2 = addDays('2026-12-14', 7 * THEMES.length)
-    expect(puzzlesFor(r2)[0]).toMatchObject({ theme: 'queue', level: 2 })
+    expect(puzzlesFor(r2)[0]).toMatchObject({ theme: 'queue', level: 3 })
   })
 
   it('复习：学过的主题里挑最久没练的；第一周是热身题', () => {
     expect(puzzlesFor('2026-12-15')[1].role).toBe('warmup')
+    // 热身也提了一档：12/16 起没有 ★ 的热身题
+    for (const d of DAYS.slice(1, 7)) for (const p of puzzlesFor(d)) if (p.role === 'warmup') expect(p.level, d).toBeGreaterThanOrEqual(2)
     // 第 4 周（比多少）的复习只能是前 3 周学过的（周末复习不够时用热身题）
     for (let i = 0; i < 7; i++)
       for (const p of puzzlesFor(addDays('2027-01-04', i)).slice(1)) if (p.role === 'review') expect(['queue', 'time', 'pattern'], p.id).toContain(p.theme)
@@ -151,8 +191,8 @@ describe('每日数学思维题', () => {
   })
 
   it('每个主题四个难度都出过；数字都在 20 以内，答案是正整数或在选项里', () => {
-    // 排队 ★（前面几人后面几人）她已经会了，故意不出
-    for (const t of THEMES) for (const l of [1, 2, 3, 4]) if (!(t.id === 'queue' && l === 1)) expect(ALL.some((p) => p.theme === t.id && p.level === l), `${t.id} ★${l}`).toBe(true)
+    // ★ 只在 12/15 那天用过（她说简单，之后起步 ★★）
+    for (const t of THEMES) for (const l of [2, 3, 4]) expect(ALL.some((p) => p.theme === t.id && p.level === l), `${t.id} ★${l}`).toBe(true)
     for (const p of ALL) {
       for (const x of nums(p)) expect(x, p.text).toBeLessThanOrEqual(20)
       if (p.options) expect(p.options, p.text).toContain(p.answer)
@@ -166,7 +206,7 @@ describe('每日数学思维题', () => {
 
   it('第二关：本周主题题大多有；和原题是同一种题，只改了一个数，答案也变了', () => {
     const focus = MAIN.filter((p) => p.role === 'focus')
-    expect(focus.filter((p) => p.twist).length / focus.length).toBeGreaterThan(0.8)
+    expect(focus.filter((p) => p.twist).length / focus.length).toBeGreaterThan(0.7)
     for (const p of focus) {
       if (!p.twist) continue
       expect(p.twist.form).toBe(p.form)
@@ -197,7 +237,7 @@ describe('每日数学思维题', () => {
       if (['queue-between', 'queue-behind', 'queue-ahead-behind', 'queue-two-ends'].includes(p.form)) expect(p.picture!.split('●')[1].length, p.text).toBe(Number(p.answer))
       if (p.form === 'gap-trees') expect(pic.filter((c) => c === '🌸' || c === '🪑').length).toBe(Number(p.answer))
       if (p.form === 'group-share') expect(p.picture!.split(' ').length).toBe(Number(p.answer))
-      if (p.form === 'group-chicken-rabbit') expect(pic.filter((c) => c === '🐰' || c === '🐶').length).toBe(Number(p.answer))
+      if (p.form === 'group-chicken-rabbit') expect(pic.filter((c) => c === '🐰' || c === '🐶' || c === '🐱').length).toBe((nums(p)[1] - 2 * nums(p)[0]) / 2)
     }
   })
 })

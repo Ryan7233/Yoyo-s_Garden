@@ -27,7 +27,9 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
   const get = (p: Puzzle) => ({ ...fresh, ...done[p.id] })
   const [at, setAt] = useState(() => Math.max(0, puzzles.findIndex((p) => !finished(done[p.id]))))
   const p = puzzles[at]
-  const all = puzzles.every((q) => finished(done[q.id]))
+  // 🔥 挑战题做不做都行：交作业只看前面几道
+  const required = puzzles.filter((q) => q.role !== 'challenge')
+  const all = required.every((q) => finished(done[q.id]))
   const update = (next: Done) => setDone((cur) => ({ ...cur, [p.id]: next }))
   const theme = themeFor(date)
   const self = puzzles.filter((q) => done[q.id]?.ok && !done[q.id]?.hints).length
@@ -42,7 +44,7 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
         <div className="puzzle-dots" role="tablist" aria-label="第几题">
           {puzzles.map((q, i) => (
             <button key={q.id} role="tab" aria-selected={i === at} className={`puzzle-dot${i === at ? ' on' : ''}${finished(done[q.id]) ? ' done' : ''}`} onClick={() => setAt(i)}>
-              {finished(done[q.id]) ? '✓' : i + 1}
+              {finished(done[q.id]) ? '✓' : q.role === 'challenge' ? '🔥' : i + 1}
             </button>
           ))}
         </div>
@@ -53,7 +55,7 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
         )}
         {all && (
           <p className="puzzle-summary hint">
-            今天：自己做对 {self} 道{hinted > 0 && ` · 用了提示做对 ${hinted} 道`}{helped > 0 && ` · 爸爸妈妈讲了 ${helped} 道`}
+            今天：自己做对 {self} 道{hinted > 0 && ` · 用了提示做对 ${hinted} 道`}{helped > 0 && ` · 爸爸妈妈讲了 ${helped} 道`}{puzzles.some((q) => q.role === 'challenge' && done[q.id]?.ok) && ' · 🔥 挑战成功！'}
           </p>
         )}
         <div className="modal-actions">
@@ -61,7 +63,7 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
             <button className={`btn btn-big ${finished(done[p.id]) ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setAt(at + 1)}>下一题 →</button>
           ) : onFinish ? (
             <button className="btn btn-primary btn-big" disabled={!all} onClick={async () => { await onFinish(); onClose() }}>
-              {all ? '✋ 都做完了，交给爸爸妈妈' : `还有 ${puzzles.filter((q) => !finished(done[q.id])).length} 道没做完`}
+              {all ? '✋ 都做完了，交给爸爸妈妈' : `还有 ${required.filter((q) => !finished(done[q.id])).length} 道没做完`}
             </button>
           ) : (
             <button className="btn btn-primary btn-big" onClick={onClose}>做完了</button>
@@ -159,8 +161,9 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
   return (
     <div className="card puzzle-card">
       <span className={`puzzle-tag ${p.role}`}>
-        第 {n} 题 · {p.role === 'focus' ? '这周' : p.role === 'review' ? '复习' : '热身'} · {p.themeName} <span aria-label={`难度 ${p.level}`}>{stars(p.level)}</span>
+        {p.role === 'challenge' ? '🔥 挑战题' : `第 ${n} 题 · ${p.role === 'focus' ? '这周' : p.role === 'review' ? '复习' : '热身'}`} · {p.themeName} <span aria-label={`难度 ${p.level}`}>{stars(p.level)}</span>
       </span>
+      {p.role === 'challenge' && !done.ok && <p className="hint">最难的一道，可能是还没学到的题。想挑战就做，不做也能交。</p>}
       {done.twistOk || done.ok ? null : <span className="puzzle-stage">第一关：我来试试</span>}
       <p className="puzzle-text">{p.text}</p>
       <button className="btn btn-ghost puzzle-listen" onClick={() => listen(p.text)}>🔊 读不懂？听一遍</button>

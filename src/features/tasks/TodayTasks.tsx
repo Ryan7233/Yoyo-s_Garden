@@ -59,6 +59,8 @@ export function TodayTasks() {
   const math = mathHomeworkFor(today)
   // 每日思维题（上学日 2 道、周末 3 道）：挂在“数学”上。没有老师数学作业的日子，做完就交数学
   const puzzles = puzzlesFor(today)
+  const puzzleCount = puzzles.filter((p) => p.role !== 'challenge').length
+  const challenge = puzzles.some((p) => p.role === 'challenge') ? ' + 🔥 挑战' : ''
   const recites = recitesFor(today)
   // 周六可以提前做周日的伊顿课
   const etonAhead = aheadDate(ETON_LESSONS, today)
@@ -110,9 +112,9 @@ export function TodayTasks() {
     return datedTaskNoteFor(task.id, today)?.title
   }
   // 没有老师数学作业的日子，“数学”就是做思维题：单独一栏，不算老师的作业
-  const brainOf = (task: TaskDef) => (task.id === MATH_TASK_ID && !math && puzzles.length ? `${puzzles.length} 道思维题 · 这周练「${themeFor(today).name}」` : undefined)
+  const brainOf = (task: TaskDef) => (task.id === MATH_TASK_ID && !math && puzzles.length ? `${puzzleCount} 道思维题${challenge} · 这周练「${themeFor(today).name}」` : undefined)
   // 有老师数学作业的日子，思维题是额外的：牌子上一个小按钮，做不做都不影响交作业
-  const extraOf = (task: TaskDef) => (task.id === MATH_TASK_ID && math && puzzles.length ? { label: `🧠 还有 ${puzzles.length} 道思维题`, onClick: () => setPuzzleOpen(true) } : undefined)
+  const extraOf = (task: TaskDef) => (task.id === MATH_TASK_ID && math && puzzles.length ? { label: `🧠 还有 ${puzzleCount} 道思维题${challenge}`, onClick: () => setPuzzleOpen(true) } : undefined)
 
   // 今天始终按当前配置
   const planOf = livePlan(tasks)

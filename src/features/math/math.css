@@ -59,6 +59,7 @@
 .puzzle-tag { align-self: flex-start; padding: 2px 12px; border-radius: var(--r-pill); background: var(--lavender-light); color: var(--lavender-dark); font-size: var(--fs-s); font-weight: 700; }
 .puzzle-tag.review { background: var(--sky-light); color: var(--sky-dark); }
 .puzzle-tag.warmup { background: var(--mint-light); color: var(--mint-dark); }
+.puzzle-tag.challenge { background: #ffe3d6; color: #c2410c; }
 .puzzle-teach { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--primary-light); font-size: var(--fs-m); font-weight: 700; }
 .puzzle-text { margin: 0; white-space: pre-line; font-size: var(--fs-xl); line-height: 1.8; letter-spacing: 1px; }
 .puzzle-listen { align-self: flex-start; }
