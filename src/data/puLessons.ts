@@ -6,6 +6,8 @@
  */
 import type { EtonLesson, ReadCard } from './etonLessons'
 
+/** 12/16 外教课：英语认时间（o'clock、past、half past、to）。家长说课上学了 10 点过 10 分、差 10 分 10 点、10 点半 */
+
 /** PU1 Unit 4 Lesson 6（文学课）：A picnic with friends */
 const PICNIC: ReadCard = {
   kind: 'read',
@@ -103,6 +105,55 @@ export const PU_LESSONS: EtonLesson[] = [
     ],
   },
 ]
+
+PU_LESSONS.push({
+  date: '2026-12-16',
+  title: '12 月 16 日 · 认时间',
+  cards: [
+    {
+      kind: 'clocks',
+      title: 'What Time Is It?',
+      tag: 'Telling the time',
+      tip: '过了几分用 past（分钟在前）；过了半点用 to，说的是“还差几分到下一个整点”。9:50 是 ten to ten，不是 ten to nine！',
+      times: [
+        { time: '10:00', say: 'It’s ten o’clock.' },
+        { time: '10:10', say: 'It’s ten past ten.', also: 'It’s ten ten.' },
+        { time: '10:20', say: 'It’s twenty past ten.', also: 'It’s ten twenty.' },
+        { time: '10:30', say: 'It’s half past ten.', also: 'It’s ten thirty.' },
+        { time: '9:40', say: 'It’s twenty to ten.', also: 'It’s nine forty.' },
+        { time: '9:50', say: 'It’s ten to ten.', also: 'It’s nine fifty.' },
+      ],
+    },
+    {
+      kind: 'match',
+      title: 'past or to?',
+      tag: 'Telling the time · Game',
+      tip: '看钟上的时间，选一个词填进去。过了半点就用 to，后面跟下一个整点。',
+      choices: ['past', 'to', 'half past', 'o’clock'],
+      items: [
+        { who: 'At 10:10, it’s ten', answer: 'past', sentences: ['At 10:10, it’s ten past ten.', 'At 10:10, it’s ten past ten. Time to read!'] },
+        { who: 'At 9:50, it’s ten', answer: 'to', sentences: ['At 9:50, it’s ten to ten.', 'At 9:50, it’s ten to ten. Hurry up!'] },
+        { who: 'At 10:30, it’s', answer: 'half past', sentences: ['At 10:30, it’s half past ten.', 'At 10:30, it’s half past ten. Snack time!'] },
+        { who: 'At 10:00, it’s ten', answer: 'o’clock', sentences: ['At 10:00, it’s ten o’clock.', 'At 10:00, it’s ten o’clock. Let’s go!'] },
+        { who: 'At 7:05, it’s five', answer: 'past', sentences: ['At 7:05, it’s five past seven.', 'At 7:05, it’s five past seven. Get up!'] },
+        { who: 'At 6:55, it’s five', answer: 'to', sentences: ['At 6:55, it’s five to seven.', 'At 6:55, it’s five to seven. Dinner is ready!'] },
+      ],
+    },
+    {
+      kind: 'talk',
+      title: 'My Day',
+      tag: 'Telling the time · Say it',
+      tip: '先说自己的事（看看家里的钟），再点开听例句。用 at：I get up at seven o’clock.',
+      talk: [
+        { q: 'What time do you get up?', a: 'I get up at half past six.' },
+        { q: 'What time do you go to school?', a: 'I go to school at ten past seven.' },
+        { q: 'What time do you have dinner?', a: 'I have dinner at six o’clock.' },
+        { q: 'What time do you go to bed?', a: 'I go to bed at half past eight.' },
+        { q: 'What time is it now?', a: 'It’s ten to eight.' },
+      ],
+    },
+  ],
+})
 
 export function puLessonFor(today: string): EtonLesson | undefined {
   return PU_LESSONS.find((l) => l.date === today)

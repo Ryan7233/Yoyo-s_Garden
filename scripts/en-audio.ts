@@ -25,7 +25,7 @@ const texts = new Map<string, string>()
 const add = (text: string) => {
   for (const c of audioChunks(text)) if (!/[㐀-鿿]/.test(c)) texts.set(audioKey(c), c)
 }
-const SKIP = new Set(['kind', 'icon', 'image', 'date', 'pages', 'group'])
+const SKIP = new Set(['kind', 'icon', 'image', 'date', 'pages', 'group', 'time'])
 function walk(v: unknown, key = '') {
   if (typeof v === 'string') {
     if (!SKIP.has(key) && !/[㐀-鿿]/.test(v)) add(v)

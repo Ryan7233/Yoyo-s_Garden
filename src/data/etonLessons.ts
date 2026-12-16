@@ -163,7 +163,16 @@ export interface MatchCard {
   items: { who: string; answer: string; sentences: [string, string] }[]
 }
 
-export type LessonCard = WordCard | TopicCard | VerbsCard | BookCard | CompareCard | TalkCard | ReviewCard | VocabCard | SortCard | PickCard | ReadCard | PaperCard | PosterCard | MatchCard
+/** 英语认时间：一排钟面，每个配一句，点了听（钟面画到分钟） */
+export interface ClocksCard {
+  kind: 'clocks'
+  title: string
+  tag: string
+  tip?: string
+  times: { time: string; say: string; also?: string }[]
+}
+
+export type LessonCard = WordCard | TopicCard | VerbsCard | BookCard | CompareCard | TalkCard | ReviewCard | VocabCard | SortCard | PickCard | ReadCard | PaperCard | PosterCard | MatchCard | ClocksCard
 
 export interface EtonLesson {
   date: string

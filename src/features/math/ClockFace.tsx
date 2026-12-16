@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { clockAngles, clockHands, clockName, randomClock } from './clock'
+import './math.css'
 
 /** 一个钟面：短短粗粗的时针（粉），长长细细的分针（蓝） */
-export function ClockFace({ time, size = 150 }: { time: string; size?: number }) {
+export function ClockFace({ time, size = 150, label }: { time: string; size?: number; label?: string }) {
   const { hour, minute } = clockAngles(time)
   return (
-    <svg className="clock-face" width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={`钟面：${clockName(time)}`}>
+    <svg className="clock-face" width={size} height={size} viewBox="0 0 200 200" role="img" aria-label={label ?? `钟面：${clockName(time)}`}>
       <circle cx="100" cy="100" r="94" className="clock-rim" />
       {Array.from({ length: 60 }, (_, i) => (
         <line key={i} x1="100" y1={i % 5 ? 12 : 10} x2="100" y2={i % 5 ? 17 : 22} className={i % 5 ? 'clock-tick' : 'clock-tick big'} transform={`rotate(${i * 6} 100 100)`} />

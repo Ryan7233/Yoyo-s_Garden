@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { groupsOf, posterUrl } from '../../data/etonLessons'
-import type { BookCard, CompareCard, EtonLesson, LessonCard, PaperCard, PosterCard, ReadCard, ReviewCard, TalkCard, TopicCard, VerbsCard, VocabCard, WordCard } from '../../data/etonLessons'
+import { ClockFace } from '../math/ClockFace'
+import type { BookCard, ClocksCard, CompareCard, EtonLesson, LessonCard, PaperCard, PosterCard, ReadCard, ReviewCard, TalkCard, TopicCard, VerbsCard, VocabCard, WordCard } from '../../data/etonLessons'
 import { Modal } from '../../ui/Modal'
 import { Answer, Say, speakEn } from './Say'
 import { DayChips, type DayPick } from '../../ui/DayChips'
@@ -64,6 +65,7 @@ function CardView({ card }: { card: LessonCard }) {
     case 'paper': return <PaperView card={card} />
     case 'poster': return <PosterView card={card} />
     case 'match': return <MatchView card={card} />
+    case 'clocks': return <ClocksView card={card} />
   }
 }
 
@@ -355,6 +357,27 @@ function VocabView({ card }: { card: VocabCard }) {
           </div>
         </section>
       ))}
+    </div>
+  )
+}
+
+/** 英语认时间：钟面 + 一句话，点了听；also 是另一种说法 */
+function ClocksView({ card }: { card: ClocksCard }) {
+  return (
+    <div className="eton-card">
+      <span className="eton-tag">{card.tag}</span>
+      <h3 className="eton-topic">{card.title}</h3>
+      {card.tip && <p className="eton-tip">{card.tip}</p>}
+      <div className="eton-grid three eton-clocks">
+        {card.times.map((t) => (
+          <div key={t.time} className="eton-clock">
+            <ClockFace time={t.time} size={130} label={`clock: ${t.say}`} />
+            <span className="num eton-clock-time">{t.time}</span>
+            <Say text={t.say} />
+            {t.also && <Say text={t.also} className="eton-clock-also" />}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
