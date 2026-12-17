@@ -111,6 +111,8 @@ function rngOf(seed: string, replay?: Replay): Rng & { draws: Draw[] } {
 const KIDS = ['笑笑', '淘气'] as const
 const times = (n: number, k: number) => Array(n).fill(k).join(' + ')
 const row = (c: string, n: number) => c.repeat(n)
+/** 年龄差的线段图：小的 ■×y；大的也是 ■×y，再多 □×d */
+const twoBars = (young: string, old: string, y: number, d: number) => `${young} ${row('■', y)}\n${old} ${row('■', y)}${row('□', d)}`
 /** 一个难度里有几种问法时，随机挑一种 */
 const oneOf = (...makes: Make[]): Make => (r) => r.pick(makes)(r)
 
@@ -943,13 +945,14 @@ const age: Make[] = [
   (r) => {
     const d = r.int(2, 5),
       t = r.int(d + 3, 15)
+    const [old, young] = r.pick([['哥哥', '淘气'], ['姐姐', '笑笑'], ['大熊', '小熊']] as const)
     return {
       form: 'age-when',
-      text: r.pick([`哥哥比淘气大 ${d} 岁。哥哥 ${t} 岁的时候，淘气几岁？`, `姐姐比笑笑大 ${d} 岁。姐姐 ${t} 岁的时候，笑笑几岁？`, `大熊比小熊大 ${d} 岁。大熊 ${t} 岁的时候，小熊几岁？`]),
+      text: `${old}比${young}大 ${d} 岁。${old} ${t} 岁的时候，${young}几岁？`,
       answer: String(t - d),
       unit: '岁',
       hint: '两个人差几岁，什么时候都一样。',
-      explain: `淘气总是比哥哥小 ${d} 岁：${t} − ${d} = ${t - d}（岁）`,
+      explain: `${young}总是比${old}小 ${d} 岁：${t} − ${d} = ${t - d}（岁）`,
     }
   },
   oneOf(
@@ -961,7 +964,7 @@ const age: Make[] = [
         text: `${r.pick(['淘气和笑笑', '姐姐和妹妹', '小兔和小熊'])}今年一共 ${s} 岁。${n} 年以后，两人一共几岁？`,
         answer: String(s + 2 * n),
         unit: '岁',
-        hint: '过 1 年，淘气长 1 岁，笑笑也长 1 岁，一共长几岁？',
+        hint: '过 1 年，两个人各长 1 岁，一共长几岁？',
         explain: `每过 1 年两人一共长 2 岁，${n} 年长 ${times(n, 2)} = ${2 * n} 岁：${s} + ${2 * n} = ${s + 2 * n}（岁）`,
       }
     },
@@ -1056,17 +1059,15 @@ const sumDiff: Make = (r) => {
 const ageSumDiff: Make = (r) => {
   const d = r.int(1, 5),
     t = r.int(3, Math.floor((20 - d) / 2))
+  const [young, old] = r.pick([['淘气', '哥哥'], ['笑笑', '姐姐'], ['小熊', '大熊']] as const)
   return {
     form: 'age-sum-diff',
-    text: r.pick([
-      `淘气和哥哥今年一共 ${2 * t + d} 岁，哥哥比淘气大 ${d} 岁。淘气今年几岁？`,
-      `笑笑和姐姐今年一共 ${2 * t + d} 岁，姐姐比笑笑大 ${d} 岁。笑笑今年几岁？`,
-      `小熊和大熊今年一共 ${2 * t + d} 岁，大熊比小熊大 ${d} 岁。小熊今年几岁？`,
-    ]),
+    text: `${young}和${old}今年一共 ${2 * t + d} 岁，${old}比${young}大 ${d} 岁。${young}今年几岁？`,
     answer: String(t),
     unit: '岁',
-    hint: '如果哥哥和淘气一样大，两人一共几岁？',
-    explain: `去掉哥哥多的 ${d} 岁：${2 * t + d} − ${d} = ${2 * t}，这是两个淘气的岁数：${t} + ${t} = ${2 * t}，淘气 ${t} 岁。`,
+    hint: `如果${old}和${young}一样大，两人一共几岁？`,
+    picture: twoBars(young, old, t, d),
+    explain: `${old}的岁数 = ${young}的岁数，再多 ${d} 岁（看图：多出来的是 □）。所以两人一共 = ${young} + ${young} + ${d}。拿掉多出来的 ${d}：${2 * t + d} − ${d} = ${2 * t}，剩下的就是两个${young}的岁数。两个一样的数加起来是 ${2 * t}：${t} + ${t} = ${2 * t}，${young}今年 ${t} 岁。验算：${old} ${t + d} 岁，${t} + ${t + d} = ${2 * t + d} ✓`,
   }
 }
 const ROAD = [['家', '小河', '大树', '学校'], ['小兔家', '草地', '山洞', '森林'], ['门口', '花园', '池塘', '亭子'], ['山脚', '半山腰', '小庙', '山顶'], ['码头', '小岛', '灯塔', '海边']] as const
@@ -1452,8 +1453,9 @@ const age5 = oneOf(
       text: `${old}比${young}大 ${d} 岁。再过 ${n} 年，两人一共 ${S} 岁。${young}今年几岁？`,
       answer: String(y),
       unit: '岁',
-      hint: `先倒回今年：${n} 年以前两人一共少几岁？再想：去掉${old}多的，剩下的是两个${young}。`,
-      explain: `今年两人一共 ${S} − ${times(n, 2)} = ${S - 2 * n} 岁。去掉${old}多的 ${d} 岁：${S - 2 * n} − ${d} = ${2 * y}，是两个${young}：${y} + ${y} = ${2 * y}，${young}今年 ${y} 岁。`,
+      hint: `先倒回今年：这 ${n} 年里${old}长了 ${n} 岁，${young}也长了 ${n} 岁。今年两人一共几岁？`,
+      picture: twoBars(young, old, y, d),
+      explain: `① 先倒回今年：${n} 年里两人各长 ${n} 岁，一共长了 ${n} + ${n} = ${2 * n} 岁，今年两人一共 ${S} − ${2 * n} = ${S - 2 * n} 岁。② ${old}的岁数 = ${young}的岁数，再多 ${d} 岁（看图：多出来的是 □）。拿掉多出来的 ${d}：${S - 2 * n} − ${d} = ${2 * y}，剩下的就是两个${young}的岁数。③ 两个一样的数加起来是 ${2 * y}：${y} + ${y} = ${2 * y}，${young}今年 ${y} 岁。验算：${old}今年 ${y + d} 岁，${n} 年后 ${y + n} + ${y + d + n} = ${S} ✓`,
     }
   },
   (r) => {

@@ -289,6 +289,24 @@ describe('每日数学思维题', () => {
     }
   })
 
+  it('提示和讲解里的人名都在题目里（不会张冠李戴）', () => {
+    const NAMES = ['笑笑', '淘气', '哥哥', '姐姐', '妹妹', '弟弟', '大熊', '小熊', '小兔', '小猫', '小狗', '小丽', '爸爸', '妈妈']
+    for (const p of ALL) for (const name of NAMES) {
+      if ((p.hint + p.explain).includes(name) && !p.text.includes(name)) expect(`${p.form}：${p.hint} ${p.explain}`, p.text).not.toContain(name)
+    }
+  })
+
+  it('讲解里的减法不会写成 a − b + b + b（少了括号就算错了）', () => {
+    for (const p of ALL) expect(p.explain, p.text).not.toMatch(/− \d+ \+ \d+ \+/)
+  })
+
+  it('年龄差的线段图：小的 ■ 个数就是答案', () => {
+    for (const p of ALL.filter((x) => x.form === 'age-sum-diff' || x.form === 'age-diff-future')) {
+      if (!p.picture) continue
+      expect([...p.picture.split('\n')[0]].filter((c) => c === '■').length, p.text).toBe(Number(p.answer))
+    }
+  })
+
   it('画出来的小图和答案对得上', () => {
     for (const p of ALL) {
       if (!p.picture) continue
