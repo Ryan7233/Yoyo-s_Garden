@@ -1164,6 +1164,323 @@ age[3] = oneOf(age[3], ageSumDiff)
 order[3] = oneOf(order[3], routes3, split3, pickTwo)
 group[2] = oneOf(group[2], rows)
 
+// ---------- ★★★★★（12/17 加的，她说 ★★★★ 也简单）：一年级奥数里常见的“陷阱题” ----------
+// 每道都有一个容易掉进去的坑：锯 3 段只锯 2 次、钟面过了 12 又从 1 开始、给 3 颗才一样多说明原来多 6 颗……
+const queue5 = oneOf(
+  (r) => {
+    const a = r.int(2, 6),
+      b = r.int(1, 5),
+      c = r.int(2, 6)
+    return {
+      form: 'queue-three',
+      text: `小朋友排队。笑笑前面有 ${a} 人；淘气站在笑笑后面，他们俩中间有 ${b} 人；淘气后面还有 ${c} 人。这一队一共有几人？`,
+      answer: String(a + b + c + 2),
+      unit: '人',
+      hint: '画一画：前面的人、笑笑、中间的人、淘气、后面的人，一段一段画出来。',
+      picture: `${row('○', a)}●${row('○', b)}●${row('○', c)}`,
+      explain: `${a} + 1（笑笑）+ ${b} + 1（淘气）+ ${c} = ${a + b + c + 2}（人）。笑笑和淘气自己别忘了算！`,
+    }
+  },
+  (r) => {
+    const n = r.int(10, 18),
+      a = r.int(2, 6),
+      k = r.int(2, Math.min(6, n - a))
+    return {
+      form: 'queue-back-rank',
+      text: `一队有 ${n} 个小朋友。从前往后数，笑笑是第 ${a} 个；从笑笑往后数，第 ${k} 个人是淘气。从后往前数，淘气是第几个？`,
+      answer: String(n - a - k + 1),
+      hint: `先算淘气从前往后数是第几个，再从后面倒着数。画 ${n} 个圈试试。`,
+      picture: `${row('○', a - 1)}●${row('○', k - 1)}●${row('○', n - a - k)}`,
+      explain: `从前往后数，淘气是第 ${a} + ${k} = ${a + k} 个。他后面还有 ${n} − ${a + k} = ${n - a - k} 人，所以从后往前数是第 ${n - a - k} + 1 = ${n - a - k + 1} 个。`,
+    }
+  },
+)
+const time5 = oneOf(
+  (r) => {
+    const a = r.int(9, 11),
+      b = r.int(13 - a, 4)
+    const ans = a + b - 12
+    return {
+      form: 'time-wrap-half',
+      text: `现在是 ${a} 时半。再过 ${b} 小时，钟面上是几时？`,
+      answer: `${ans} 时半`,
+      options: [`${ans} 时`, `${ans} 时半`, `${ans + 1} 时`, `${a + b} 时半`],
+      clock: `${a}:30`,
+      hint: '分针转一圈回到 6，时针走一个数。走过 12 以后，又从 1 开始。',
+      explain: `过 ${b} 小时，分针还指着 6；时针从 ${a} 和 ${a + 1} 中间往前走 ${b} 个数，过了 12 又从 1 开始：是 ${ans} 时半。`,
+    }
+  },
+  (r) => {
+    const a = r.int(8, 11),
+      b = r.int(13 - a, Math.min(6, 16 - a))
+    return {
+      form: 'time-wrap',
+      text: `现在是 ${a} 时。再过 ${b} 小时，钟面上是几时？`,
+      answer: String(a + b - 12),
+      unit: '时',
+      clock: `${a}:00`,
+      hint: '用手指拨时针，一个数一个数往前走。走过 12 以后，又从 1 开始。',
+      explain: `从 ${a} 往前数 ${b} 个：走到 12 用了 ${12 - a} 个，再走 ${a + b - 12} 个到 ${a + b - 12}。钟面上是 ${a + b - 12} 时。`,
+    }
+  },
+  (r) => {
+    const a = r.int(1, 3),
+      b = r.int(a + 1, a + 4)
+    return {
+      form: 'time-wrap-back',
+      text: `现在是 ${a} 时。${b} 小时以前，钟面上是几时？`,
+      answer: String(a - b + 12),
+      unit: '时',
+      clock: `${a}:00`,
+      hint: '往回拨时针，倒着一个数一个数走。走过 12 以后是 11、10……',
+      explain: `从 ${a} 倒着数 ${b} 个：倒回 12 用了 ${a} 个，再倒 ${b - a} 个是 ${12 - (b - a)}。钟面上是 ${a - b + 12} 时。`,
+    }
+  },
+)
+const pattern5 = oneOf(
+  (r) => {
+    const [s, t] = r.pick([[1, 1], [1, 2], [1, 3], [2, 2], [2, 1], [3, 1], [3, 2], [4, 1], [5, 1]] as const)
+    const seq = [s, t, s + t, s + 2 * t, 2 * s + 3 * t]
+    return seqPuzzle('pattern-fib', seq, 3 * s + 5 * t, `每个数都是前面两个数加起来：${seq[3]} + ${seq[4]} = ${3 * s + 5 * t}`)
+  },
+  (r) => {
+    const s = r.int(16, 20)
+    const seq = [0, 1, 3, 6, 10].map((x) => s - x)
+    return seqPuzzle('pattern-shrink', seq, s - 15, `少的越来越多：少 1、少 2、少 3、少 4，下一个少 5：${seq[4]} − 5 = ${s - 15}`)
+  },
+  (r) => {
+    const s = r.int(1, 5)
+    const seq = [0, 1, 3, 7].map((x) => s + x)
+    return seqPuzzle('pattern-double-gap', seq, s + 15, `多的每次翻一倍：多 1、多 2、多 4，下一个多 8：${seq[3]} + 8 = ${s + 15}`)
+  },
+)
+const compare5 = oneOf(
+  (r) => {
+    const k = r.int(2, 7)
+    const [u, thing] = r.pick(TREATS)
+    return {
+      form: 'cmp-give-equal',
+      text: `笑笑给了淘气 ${k} ${u}${thing}以后，两人的${thing}一样多。原来笑笑比淘气多几${u}？`,
+      answer: String(2 * k),
+      unit: u,
+      hint: `小心！不是 ${k}。用小东西摆一摆：笑笑少了 ${k} ${u}，淘气又多了 ${k} ${u}。`,
+      explain: `笑笑给出 ${k} ${u}，自己少 ${k}，淘气多 ${k}，这样才一样多。所以原来笑笑多 ${k} + ${k} = ${2 * k}（${u}）。`,
+    }
+  },
+  (r) => {
+    const m = r.int(2, 5),
+      d = r.int(1, Math.min(3, Math.floor(20 / 3) - m))
+    const [u, thing] = r.pick(TREATS)
+    return {
+      form: 'cmp-three-sum',
+      text: `笑笑、淘气、小丽一共有 ${3 * (m + d)} ${u}${thing}。笑笑比淘气多 ${d} ${u}，淘气比小丽多 ${d} ${u}。笑笑有几${u}？`,
+      answer: String(m + 2 * d),
+      unit: u,
+      hint: '淘气在中间：笑笑多出来的那些，正好补给小丽，三人就一样多了。',
+      explain: `笑笑把多的 ${d} ${u}给小丽，三人都和淘气一样多：${3 * (m + d)} 平均分 3 份，每份 ${m + d}。淘气 ${m + d}，笑笑 ${m + d} + ${d} = ${m + 2 * d}（${u}）。`,
+    }
+  },
+)
+const rate = (form: string, text: (a: number, T: number, b: number) => string, unit: string, what: string): Make => (r) => {
+  const t = r.int(2, 4),
+    a = r.int(2, 4),
+    b = r.int(a + 1, Math.floor(20 / t) + 1)
+  const T = t * (a - 1)
+  return {
+    form,
+    text: text(a, T, b),
+    answer: String(t * (b - 1)),
+    unit,
+    hint: `小心！先想：到第 ${a} 个，中间有几段？每段要多久？`,
+    explain: `到第 ${a} 个只有 ${a - 1} 段${what}，每段 ${T} ÷ ${a - 1}，也就是 ${t}${unit}（${times(a - 1, t)} = ${T}）。到第 ${b} 个有 ${b - 1} 段：${times(b - 1, t)} = ${t * (b - 1)}（${unit}）`,
+  }
+}
+const gap5 = oneOf(
+  rate('gap-rate-stairs', (a, T, b) => `笑笑从 1 楼走到 ${a} 楼要 ${T} 秒。照这样走，从 1 楼走到 ${b} 楼要几秒？`, '秒', '楼梯'),
+  rate('gap-rate-trees', (a, T, b) => `路边有一排树。淘气从第 1 棵树跑到第 ${a} 棵树用了 ${T} 秒。照这样跑，从第 1 棵跑到第 ${b} 棵要几秒？`, '秒', '路'),
+  (r) => {
+    const t = r.int(1, 3),
+      a = r.int(2, 4),
+      b = r.int(a + 1, Math.min(20, Math.floor(20 / t) + 1))
+    return {
+      form: 'gap-rate-saw',
+      text: `把一根木头锯成 ${a} 段要 ${t * (a - 1)} 分钟。照这样，锯成 ${b} 段要几分钟？`,
+      answer: String(t * (b - 1)),
+      unit: '分钟',
+      hint: `小心！锯成 ${a} 段要锯几次？每次多久？`,
+      explain: `锯成 ${a} 段只锯了 ${a - 1} 次，每次 ${t} 分钟。锯成 ${b} 段要锯 ${b - 1} 次：${times(b - 1, t)} = ${t * (b - 1)}（分钟）`,
+    }
+  },
+)
+const logic5 = oneOf(
+  (r) => {
+    // 两样都至少一半人喜欢，读起来像真的
+    const n = r.int(6, 15),
+      a = r.int(Math.ceil(n / 2), n - 1),
+      b = r.int(Math.max(n - a + 1, Math.ceil(n / 2)), n - 1)
+    const [x, y] = r.pick([['苹果', '香蕉'], ['跳绳', '踢毽子'], ['画画', '唱歌']] as const)
+    return {
+      form: 'logic-overlap',
+      text: `${n} 个小朋友，每人至少喜欢一样。喜欢${x}的有 ${a} 人，喜欢${y}的有 ${b} 人。两样都喜欢的有几人？`,
+      answer: String(a + b - n),
+      unit: '人',
+      hint: `把喜欢${x}的和喜欢${y}的加起来，比 ${n} 多了几个？多出来的人被数了两次。`,
+      explain: `${a} + ${b} = ${a + b}，比 ${n} 人多了 ${a + b - n}，这 ${a + b - n} 人被数了两次，就是两样都喜欢的。`,
+    }
+  },
+  (r) => {
+    const k = r.int(1, 4),
+      a = r.int(k + 1, 10),
+      b = r.int(k + 1, Math.min(10, 20 - a + k))
+    const [x, y] = r.pick([['苹果', '香蕉'], ['跳绳', '踢毽子'], ['画画', '唱歌']] as const)
+    return {
+      form: 'logic-overlap-total',
+      text: `喜欢${x}的有 ${a} 人，喜欢${y}的有 ${b} 人，两样都喜欢的有 ${k} 人。每人至少喜欢一样，一共有几个小朋友？`,
+      answer: String(a + b - k),
+      unit: '人',
+      hint: '画两个圈，中间重叠的部分是两样都喜欢的。别把他们数两次。',
+      explain: `${a} + ${b} = ${a + b}，两样都喜欢的 ${k} 人数了两次，要减掉一次：${a + b} − ${k} = ${a + b - k}（人）`,
+    }
+  },
+)
+const story5 = oneOf(
+  (r) => {
+    const rest = r.int(1, 6),
+      e = r.int(1, 10 - rest)
+    return {
+      form: 'story-half',
+      text: `笑笑把她的糖分了一半给淘气，自己又吃了 ${e} 颗，还剩 ${rest} 颗。笑笑原来有几颗？`,
+      answer: String(2 * (rest + e)),
+      unit: '颗',
+      hint: '倒着想：先把吃掉的放回来，那是“一半”；另一半在淘气那儿。',
+      explain: `倒着算：${rest} + ${e} = ${rest + e}（吃之前，是一半）；一半是 ${rest + e}，原来是 ${rest + e} + ${rest + e} = ${2 * (rest + e)}（颗）`,
+    }
+  },
+  (r) => {
+    const a = r.int(4, 10),
+      b = r.int(a + 3, 20)
+    return {
+      form: 'story-pages-next',
+      text: `笑笑看一本书，第一天从第 1 页看到第 ${a} 页，第二天接着往下看，看到第 ${b} 页。第二天看了几页？`,
+      answer: String(b - a),
+      unit: '页',
+      hint: `第二天从第几页开始看？第 ${a} 页是第一天看过的。`,
+      explain: `第二天从第 ${a + 1} 页看到第 ${b} 页：${b} − ${a} = ${b - a}（页）`,
+    }
+  },
+)
+const group5 = oneOf(
+  (r) => {
+    const k = r.int(2, 5),
+      m = r.int(2, Math.min(4, Math.floor(19 / k))),
+      left = r.int(1, Math.min(k - 1, 20 - k * m))
+    return {
+      form: 'group-rows-left',
+      text: `小朋友站队，每排 ${k} 人，站了 ${m} 排，还多出 ${left} 人。一共有几个小朋友？`,
+      answer: String(k * m + left),
+      unit: '人',
+      hint: '先算站满的几排一共几人，再加上多出来的。',
+      picture: `${Array(m).fill(row('🧒', k)).join('\n')}\n${row('🧒', left)}`,
+      explain: `${times(m, k)} = ${k * m}，再加多出来的 ${left}：${k * m} + ${left} = ${k * m + left}（人）`,
+    }
+  },
+  (r) => {
+    const k = r.int(3, 5),
+      n = r.int(k + 1, 20)
+    const boats = Math.ceil(n / k)
+    if (n % k === 0) return group5Fallback(k, n)
+    return {
+      form: 'group-boats',
+      text: `${n} 个小朋友去划船，每条船最多坐 ${k} 人。至少要几条船？`,
+      answer: String(boats),
+      unit: '条',
+      hint: `${k} 人一条船，圈一圈。剩下的人能不能不坐船？`,
+      picture: Array.from({ length: boats }, (_, i) => `(${row('🧒', Math.min(k, n - i * k))})`).join(' '),
+      explain: `坐满 ${boats - 1} 条船是 ${(boats - 1) * k} 人，还剩 ${n - (boats - 1) * k} 人，他们也要坐一条：一共 ${boats} 条。`,
+    }
+  },
+)
+/** 正好坐满时也要一道题：换成“每条船坐满，要几条” */
+function group5Fallback(k: number, n: number): Body {
+  return {
+    form: 'group-boats',
+    text: `${n} 个小朋友去划船，每条船最多坐 ${k} 人。至少要几条船？`,
+    answer: String(n / k),
+    unit: '条',
+    hint: `${k} 人一条船，圈一圈。`,
+    picture: Array(n / k).fill(`(${row('🧒', k)})`).join(' '),
+    explain: `${times(n / k, k)} = ${n}，正好坐满 ${n / k} 条。`,
+  }
+}
+const order5 = oneOf(
+  (r) => {
+    const cards = r.pick([[1, 2, 3], [0, 1, 2], [1, 2, 3, 4], [0, 1, 2, 3], [0, 2, 5], [3, 5, 7], [1, 3, 5], [2, 4, 6], [0, 3, 6], [0, 4, 8], [2, 5, 7, 9], [0, 1, 5, 9]] as const)
+    const made: number[] = []
+    for (const a of cards) for (const b of cards) if (a !== b && a !== 0) made.push(a * 10 + b)
+    const zero = cards.includes(0 as never)
+    return {
+      form: 'order-digits',
+      text: `用 ${cards.join('、')} 这 ${cards.length} 张数字卡片，每次拿两张摆成一个两位数${zero ? '（0 不能放在最前面）' : ''}。能摆出几个不同的两位数？`,
+      answer: String(made.length),
+      unit: '个',
+      hint: '先定十位：十位放第一张，个位有几种？十位换成第二张呢？按顺序写下来。',
+      explain: `按十位一个一个列：${made.join('、')}，一共 ${made.length} 个。`,
+    }
+  },
+  (r) => {
+    const n = r.int(3, 5)
+    const [who, job] = r.pick([['个小朋友', '选 2 个人当正、副班长'], ['只小动物', '选 2 只得第一名、第二名'], ['个同学', '选 2 个人当队长和副队长']] as const)
+    return {
+      form: 'order-ranked',
+      text: `${n} ${who}里，${job}。一共有几种选法？`,
+      answer: String(n * (n - 1)),
+      unit: '种',
+      hint: '先选第一个（正班长），有几种？每一种后面，第二个还能选几个？',
+      explain: `第一个有 ${n} 种选法，每种后面第二个有 ${n - 1} 种：${times(n, n - 1)} = ${n * (n - 1)}（种）。和握手不一样：谁当正、谁当副不一样。`,
+    }
+  },
+)
+const age5 = oneOf(
+  (r) => {
+    const d = r.int(1, 4),
+      n = r.int(1, 3),
+      y = r.int(2, Math.floor((20 - d - 2 * n) / 2))
+    const S = 2 * y + d + 2 * n
+    const [old, young] = r.pick([['姐姐', '妹妹'], ['哥哥', '淘气'], ['大熊', '小熊']] as const)
+    return {
+      form: 'age-diff-future',
+      text: `${old}比${young}大 ${d} 岁。再过 ${n} 年，两人一共 ${S} 岁。${young}今年几岁？`,
+      answer: String(y),
+      unit: '岁',
+      hint: `先倒回今年：${n} 年以前两人一共少几岁？再想：去掉${old}多的，剩下的是两个${young}。`,
+      explain: `今年两人一共 ${S} − ${times(n, 2)} = ${S - 2 * n} 岁。去掉${old}多的 ${d} 岁：${S - 2 * n} − ${d} = ${2 * y}，是两个${young}：${y} + ${y} = ${2 * y}，${young}今年 ${y} 岁。`,
+    }
+  },
+  (r) => {
+    const a = r.int(6, 10),
+      b = r.int(2, a - 2),
+      y = r.int(1, Math.floor((20 - a - b) / 2))
+    return {
+      form: 'age-when-sum',
+      text: `哥哥今年 ${a} 岁，淘气今年 ${b} 岁。再过几年，两人一共 ${a + b + 2 * y} 岁？`,
+      answer: String(y),
+      unit: '年',
+      hint: `两人今年一共几岁？每过 1 年一共多 2 岁，还差几岁？`,
+      explain: `今年一共 ${a} + ${b} = ${a + b} 岁，还差 ${a + b + 2 * y} − ${a + b} = ${2 * y} 岁。每年多 2 岁，${times(y, 2)} = ${2 * y}，要过 ${y} 年。`,
+    }
+  },
+)
+queue.push(queue5)
+time.push(time5)
+pattern.push(pattern5)
+compareQty.push(compare5)
+gap.push(gap5)
+logic.push(logic5)
+story.push(story5)
+group.push(group5)
+order.push(order5)
+age.push(age5)
+
 /** 一周一个主题，按这个顺序（第二周接着学校这周的认钟表） */
 export const THEMES = [
   { id: 'queue', name: '排队', idea: '先想清楚：队伍里有哪几部分人？题里说的那个人自己算不算？', goal: '一个人画一个圈，别忘了自己；两头都数到的人只算一次', levels: queue },
@@ -1178,6 +1495,20 @@ export const THEMES = [
   { id: 'age', name: '年龄', idea: '每过一年，每个人长几岁？', goal: '每过一年每个人都长一岁：差不变，和每年多 2', levels: age },
 ] as const
 
+/**
+ * 12/17 起再提一档：★★★★ 她也很快做出来了。本周主题周一 ★★★★、周二起 ★★★★★（陷阱题），
+ * 复习 ★★★★–★★★★★，挑战题、热身都是 ★★★★★。12/15、12/16 做过的题不变。
+ */
+const HARDEST_FROM = '2026-12-17'
+const FOCUS_LEVEL_V3 = [
+  [4, 5, 5, 5, 5, 5, 5],
+  [4, 5, 5, 5, 5, 5, 5],
+] as const
+const WARMUP_V3 = [
+  { theme: 'story', level: 5 },
+  { theme: 'compare', level: 5 },
+  { theme: 'gap', level: 5 },
+] as const
 /**
  * 12/16 起整体提一档：头两天她说太简单，想要难一点。
  * 12/15 那天按原来的出（她已经做过），之后按新的；每天再加一道可选的 🔥 挑战题（★★★★，哪个主题都可能）。
@@ -1236,6 +1567,8 @@ const doneBefore = (b: Body) => {
 const plans = new Map<string, Puzzle[]>()
 const seen = new Set<string>()
 const lastReview = new Map<string, string>()
+/** 每种问法最近一次出现在哪天：三天内不重复同一种问法 */
+const lastForm = new Map<string, string>()
 let planned = addDays(PUZZLE_START, -1)
 
 type Made = { body: Body; level: number; maker: Make; draws: Draw[] }
@@ -1249,7 +1582,11 @@ function make(day: string, slot: string, theme: string, level: number): Made {
       const body = levels[l - 1](r)
       const sig = signature(theme, l, body)
       if (seen.has(sig) || doneBefore(body)) continue
+      // 同一种问法三天内不再出（前 30 次先躲开，实在躲不开再说）
+      const last = lastForm.get(body.form)
+      if (k < 30 && last && addDays(last, 3) > day) continue
       seen.add(sig)
+      lastForm.set(body.form, day)
       return { body, level: l, maker: levels[l - 1], draws: r.draws }
     }
   // 理论上到不了这里（测试里查过一年不重样）；真到了也给一道题，不让她没题做
@@ -1294,7 +1631,8 @@ function planDay(day: string): Puzzle[] {
   }
   const add = (theme: string, level: number, role: Puzzle['role'], teach?: boolean) => out.push(build(String(out.length), theme, level, role, teach))
   const harder = day >= HARDER_FROM
-  add(focus.id, harder ? FOCUS_LEVEL[round][w] : FOCUS_LEVEL_FIRST_DAY[w], 'focus', w === 6)
+  const hardest = day >= HARDEST_FROM
+  add(focus.id, hardest ? FOCUS_LEVEL_V3[round][w] : harder ? FOCUS_LEVEL[round][w] : FOCUS_LEVEL_FIRST_DAY[w], 'focus', w === 6)
   // 复习：学过的主题里挑最久没练的；第一周用热身题
   const learned = round > 0 ? THEMES.filter((t) => t.id !== focus.id) : THEMES.slice(0, week)
   const r = rngOf(`${day}:review`)
@@ -1303,7 +1641,7 @@ function planDay(day: string): Puzzle[] {
     const pool = learned.filter((t) => !used.has(t.id))
     // 第一周没学过别的；第二周周末只学过一个、已经复习过了：放热身题，不让同一个主题一天出两遍
     if (!pool.length) {
-      const warmups = harder ? WARMUP : WARMUP_FIRST_DAY
+      const warmups = hardest ? WARMUP_V3 : harder ? WARMUP : WARMUP_FIRST_DAY
       const wu = warmups[(Math.max(0, Math.round((Date.parse(day) - Date.parse(PUZZLE_START)) / 86400000)) + i) % warmups.length]
       add(wu.theme, wu.level, 'warmup')
       continue
@@ -1311,7 +1649,7 @@ function planDay(day: string): Puzzle[] {
     // 最久没练的两个主题让她挑一个（只剩一个就不用挑）
     const [first, second] = [...pool].sort((a, b) => (lastReview.get(a.id) ?? '').localeCompare(lastReview.get(b.id) ?? ''))
     lastReview.set(first.id, day)
-    const level = r.pick(harder ? [3, 3, 4, 4] : [2, 3, 3, 4])
+    const level = r.pick(hardest ? [4, 5, 5] : harder ? [3, 3, 4, 4] : [2, 3, 3, 4])
     const main = build(String(out.length), first.id, level, 'review')
     if (second) {
       lastReview.set(second.id, day)
@@ -1323,7 +1661,7 @@ function planDay(day: string): Puzzle[] {
   if (harder) {
     const used = new Set(out.flatMap((p) => [p.theme, ...(p.alt ? [p.alt.theme] : [])]))
     const theme = rngOf(`${day}:challenge`).pick(THEMES.filter((t) => !used.has(t.id)))
-    out.push(build(String(out.length), theme.id, 4, 'challenge'))
+    out.push(build(String(out.length), theme.id, hardest ? 5 : 4, 'challenge'))
   }
   return out
 }

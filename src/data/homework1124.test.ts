@@ -162,7 +162,7 @@ describe('12/11 作业', () => {
     expect(t.map((x) => [x.title, x.kind ?? 'recite'])).toEqual([['非洲厅汇报（我的部分）', 'recite'], ['升国旗', 'recite'], ['小小的船', 'read']])
     expect(t[0]).toMatchObject({ due: '2026-12-16', dueLabel: '周三家长会展示' })
     expect(t[1].paragraphs.flat().join('')).toContain('望着国旗，我们敬礼。')
-    expect(recitesFor('2026-12-17').map((x) => x.title)).toEqual([])
+    expect(recitesFor('2026-12-17').map((x) => x.title)).not.toContain('非洲厅汇报（我的部分）')
     expect(mathHomeworkFor('2026-12-11')?.prompts.map((p) => p.kind)).toEqual(['说一组', '得数一样', '错的再说'])
   })
 })
@@ -172,5 +172,15 @@ describe('哪天有老师的作业', () => {
     const { homeworkTaskIds } = await import('./homeworkDays')
     expect(homeworkTaskIds('2026-12-10')).toEqual(['math', 'writing', 'recite', 'eton-homework'])
     expect(homeworkTaskIds('2026-12-12')).not.toContain('math')
+  })
+})
+
+describe('12/17 作业', () => {
+  it('会背《两件宝》（明天查）+ 听写和也又才；数学自主复习数与代数', () => {
+    const t = recitesFor('2026-12-17')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite', x.due])).toEqual([['两件宝', 'recite', '2026-12-18']])
+    expect(t[0].paragraphs.flat().join('')).toContain('用脑不用手，啥也办不到。')
+    expect(datedTaskNoteFor('writing', '2026-12-17')?.steps[0].text).toContain('和、也、又、才')
+    expect(mathHomeworkFor('2026-12-17')?.title).toBe('自主复习 · 数与代数')
   })
 })

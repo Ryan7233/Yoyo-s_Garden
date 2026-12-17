@@ -75,7 +75,7 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
   )
 }
 
-const stars = (level: number) => '★'.repeat(level) + '☆'.repeat(4 - level)
+const stars = (level: number) => '★'.repeat(level) + '☆'.repeat(Math.max(0, 5 - level))
 
 /** 复习题：两个学过的主题，她自己挑一个 */
 function PickReview({ n, puzzle: p, onPick }: { n: number; puzzle: Puzzle; onPick: (pick: 'main' | 'alt') => void }) {

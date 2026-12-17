@@ -73,6 +73,33 @@ function solve(p: Puzzle): string {
       return k
     },
     'group-rows': () => n[0] * n[1],
+    'queue-three': () => n[0] + n[1] + n[2] + 2,
+    'queue-back-rank': () => n[0] - n[1] - n[2] + 1,
+    'time-wrap': () => n[0] + n[1] - 12,
+    'time-wrap-back': () => n[0] - n[1] + 12,
+    'time-wrap-half': () => `${n[0] + n[1] - 12} 时半`,
+    'pattern-double-gap': () => n[3] + 2 * (n[3] - n[2]),
+    'pattern-fib': () => n[3] + n[4],
+    'pattern-shrink': () => n[4] - (n[3] - n[4] + 1),
+    'cmp-give-equal': () => 2 * n[0],
+    'cmp-three-sum': () => n[0] / 3 + n[1],
+    'gap-rate-stairs': () => (n[2] / (n[1] - 1)) * (n[4] - 1),
+    'gap-rate-trees': () => (n[2] / (n[1] - 1)) * (n[4] - 1),
+    'gap-rate-saw': () => (n[1] / (n[0] - 1)) * (n[2] - 1),
+    'logic-overlap': () => n[1] + n[2] - n[0],
+    'logic-overlap-total': () => n[0] + n[1] - n[2],
+    'story-half': () => 2 * (n[0] + n[1]),
+    'story-pages-next': () => n[2] - n[1],
+    'group-rows-left': () => n[0] * n[1] + n[2],
+    'group-boats': () => Math.ceil(n[0] / n[1]),
+    'order-digits': () => {
+      const count = n[n.length - 1 - (p.text.includes('0 不能') ? 1 : 0)]
+      const cards = n.slice(0, count)
+      return cards.flatMap((a) => cards.filter((b) => b !== a && a !== 0)).length
+    },
+    'order-ranked': () => n[0] * (n[0] - 1),
+    'age-diff-future': () => (n[2] - 2 * n[1] - n[0]) / 2,
+    'age-when-sum': () => (n[2] - n[0] - n[1]) / 2,
     'group-share-left': () => n[0] - n[1] * n[2],
     'group-exchange-back': () => n[0] * n[2],
     'order-pick-two': () => (n[0] * (n[0] - 1)) / 2,
@@ -125,9 +152,43 @@ describe('每日数学思维题', () => {
     }
   })
 
-  it('挑战题差不多都是 ★★★★', () => {
-    const c = MAIN.filter((p) => p.role === 'challenge')
-    expect(c.filter((p) => p.level === 4).length / c.length).toBeGreaterThan(0.95)
+  it('挑战题和本周主题的难题：头两个月几乎都是 ★★★★★，一年里也大多是', () => {
+    const c = MAIN.filter((p) => p.role === 'challenge' && p.id >= '2026-12-17')
+    const early = c.filter((p) => p.id < '2027-02-15')
+    expect(early.filter((p) => p.level === 5).length / early.length).toBeGreaterThan(0.85)
+    expect(c.filter((p) => p.level >= 4).length / c.length).toBeGreaterThan(0.9)
+  })
+
+  it('12/16 她做过的题也不变（12/17 起才换成更难的）', () => {
+    expect(puzzlesFor('2026-12-16').map((p) => [p.theme, p.level, p.text])).toEqual([
+      ['queue', 3, '一队有 7 个小朋友。从前往后数，笑笑是第 3 个。笑笑后面有几人？'],
+      ['gap', 2, '一根木头锯了 10 次，锯成了几段？'],
+      ['story', 4, '一本书有 19 页。笑笑第一天看了 4 页，第二天看了 2 页。还剩几页没看？'],
+    ])
+  })
+
+  it('12/17 起：本周主题周四起 ★★★★★，挑战题 ★★★★★，复习 ★★★★ 以上', () => {
+    expect(puzzlesFor('2026-12-17')[0]).toMatchObject({ theme: 'queue', level: 5 })
+    for (const d of DAYS.slice(2, 60)) {
+      for (const p of puzzlesFor(d)) {
+        if (p.role === 'review' || p.role === 'warmup') expect(p.level, `${d} ${p.text}`).toBeGreaterThanOrEqual(4)
+      }
+    }
+  })
+
+  it('热身、复习、挑战题：同一种问法三天内尽量不重复（本周主题一周都是一类，不算）', () => {
+    const seenOn = new Map<string, string>()
+    let repeats = 0,
+      total = 0
+    for (const d of DAYS.slice(2, 62))
+      for (const p of puzzlesFor(d)) {
+        if (p.role === 'focus') continue
+        total++
+        const last = seenOn.get(p.form)
+        if (last && addDays(last, 3) > d) repeats++
+        seenOn.set(p.form, d)
+      }
+    expect(repeats / total).toBeLessThan(0.1)
   })
 
   it('12/15 她做过的两道不变', () => {
@@ -169,13 +230,13 @@ describe('每日数学思维题', () => {
     const week = (mon: string) => Array.from({ length: 7 }, (_, i) => puzzlesFor(addDays(mon, i))[0])
     const w2 = week('2026-12-21')
     expect(w2.map((p) => p.theme)).toEqual(Array(7).fill('time'))
-    expect(w2.map((p) => p.level)).toEqual([2, 3, 3, 4, 4, 4, 4])
+    expect(w2.map((p) => p.level)).toEqual([4, 5, 5, 5, 5, 5, 5])
     expect(w2.map((p) => !!p.teach)).toEqual([false, false, false, false, false, false, true])
     // 她说简单，12/16 起提一档：周三就是 ★★★
     expect(puzzlesFor('2026-12-16')[0]).toMatchObject({ theme: 'queue', level: 3, role: 'focus' })
-    // 一轮 10 周学完，第二轮起步 ★★★
+    // 一轮 10 周学完，第二轮起步 ★★★★
     const r2 = addDays('2026-12-14', 7 * THEMES.length)
-    expect(puzzlesFor(r2)[0]).toMatchObject({ theme: 'queue', level: 3 })
+    expect(puzzlesFor(r2)[0]).toMatchObject({ theme: 'queue', level: 4 })
   })
 
   it('复习：学过的主题里挑最久没练的；第一周是热身题', () => {
@@ -192,7 +253,7 @@ describe('每日数学思维题', () => {
 
   it('每个主题四个难度都出过；数字都在 20 以内，答案是正整数或在选项里', () => {
     // ★ 只在 12/15 那天用过（她说简单，之后起步 ★★）
-    for (const t of THEMES) for (const l of [2, 3, 4]) expect(ALL.some((p) => p.theme === t.id && p.level === l), `${t.id} ★${l}`).toBe(true)
+    for (const t of THEMES) for (const l of [4, 5]) expect(ALL.some((p) => p.theme === t.id && p.level === l), `${t.id} ★${l}`).toBe(true)
     for (const p of ALL) {
       for (const x of nums(p)) expect(x, p.text).toBeLessThanOrEqual(20)
       if (p.options) expect(p.options, p.text).toContain(p.answer)
