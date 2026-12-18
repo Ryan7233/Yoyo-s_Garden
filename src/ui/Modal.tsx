@@ -9,6 +9,10 @@ const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:n
  * 打开时把焦点移进弹窗，Tab 只在弹窗内切换，Esc 关闭，关闭后焦点回到打开它的按钮。
  */
 /** sheet：从底部升起、只占下半屏，上半屏还能看到被点的东西（3D 花园里用） */
+/**
+ * wide：作业长页（伊顿、思维题、背课文……）。上下滑的时候手指很容易碰到两边的灰色区域，
+ * 所以点灰色区域不关，右上角有一个一直看得见的 ✕；整层一起滚，在灰色区域上滑也能滚动内容。
+ */
 export function Modal({ children, onClose, wide, sheet }: { children: ReactNode; onClose?: () => void; wide?: boolean; sheet?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
 
@@ -48,7 +52,7 @@ export function Modal({ children, onClose, wide, sheet }: { children: ReactNode;
   }
 
   return createPortal(
-    <div className={`modal-backdrop${sheet ? ' as-sheet' : ''}`} onClick={onClose}>
+    <div className={`modal-backdrop${sheet ? ' as-sheet' : ''}${wide ? ' is-wide' : ''}`} onClick={wide ? undefined : onClose}>
       <div
         ref={ref}
         className={`modal card${sheet ? ' modal-sheet' : ' pop'}${wide ? ' modal-wide' : ''}`}
@@ -58,6 +62,11 @@ export function Modal({ children, onClose, wide, sheet }: { children: ReactNode;
         onKeyDown={onKeyDown}
         onClick={(e) => e.stopPropagation()}
       >
+        {wide && onClose && (
+          <div className="modal-x-bar">
+            <button className="modal-x" aria-label="关闭" onClick={onClose}>✕</button>
+          </div>
+        )}
         {children}
       </div>
     </div>,

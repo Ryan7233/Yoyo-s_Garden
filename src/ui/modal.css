@@ -26,6 +26,42 @@
   width: min(880px, 100%);
   text-align: left;
 }
+/* 作业长页：整层滚动（两边灰色区域上滑也能滚），内容短时 margin:auto 让它居中 */
+.modal-backdrop.is-wide {
+  align-items: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-backdrop.is-wide > .modal-wide {
+  margin: auto;
+  max-height: none;
+  overflow: visible;
+}
+/* 右上角的 ✕：高度 0 的吸顶条，滚到哪儿都看得见，不占内容的位置 */
+.modal-x-bar {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+}
+.modal-x {
+  width: 48px;
+  height: 48px;
+  margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-3)) 0 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(79, 59, 90, 0.18);
+  color: var(--text-soft);
+  font-size: 22px;
+  line-height: 48px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.modal-x:active { transform: scale(0.94); }
 .modal-actions {
   display: flex;
   gap: var(--sp-4);
@@ -53,3 +89,5 @@
 @media (prefers-reduced-motion: reduce) {
   .modal-sheet { animation: none; }
 }
+/* 标题行右边给 ✕ 让位，不挡页码 */
+.modal-x-bar + * > :first-child { padding-right: 44px; }

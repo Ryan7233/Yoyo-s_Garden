@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { themeFor, type Puzzle } from '../../data/mathPuzzles'
 import { Modal } from '../../ui/Modal'
 import { useSticky } from '../../ui/sticky'
@@ -6,15 +6,8 @@ import { play } from '../../ui/sfx'
 import { speak } from '../../ui/voice'
 import { WitnessPin } from '../parent/WitnessPin'
 import { ClockFace } from './ClockFace'
+import { fresh, hintAfter, needsTwist, triesAllowed, WAIT_SECONDS, finished, type Done } from './puzzleRules'
 import './math.css'
-
-/**
- * 每道题做到哪了：答错几次、用了几级提示、做对没有、是不是家长讲的；
- * 复习题挑了哪一个；第二关（换一个数）、第三关（考考爸爸）做了没有
- */
-type Done = { tries: number; hints: number; ok: boolean; parent: boolean; pick?: 'main' | 'alt'; twistTries: number; twistOk: boolean; posed: boolean }
-const fresh: Done = { tries: 0, hints: 0, ok: false, parent: false, twistTries: 0, twistOk: false, posed: false }
-const finished = (d?: Done) => !!d && (d.ok || d.parent)
 
 /**
  * 每日思维题：一次一道，大字。先自己读题，读不懂再点“听一遍”；数字键填答案（比一比、钟表的题点选项）。
@@ -25,16 +18,19 @@ const finished = (d?: Done) => !!d && (d.ok || d.parent)
 export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string; puzzles: Puzzle[]; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   const [done, setDone] = useSticky<Record<string, Done>>(`puzzle:${date}`, () => ({}))
   const get = (p: Puzzle) => ({ ...fresh, ...done[p.id] })
-  const [at, setAt] = useState(() => Math.max(0, puzzles.findIndex((p) => !finished(done[p.id]))))
+  const [at, setAt] = useState(() => Math.max(0, puzzles.findIndex((p) => !finished(p, done[p.id]))))
   const p = puzzles[at]
   // 🔥 挑战题做不做都行：交作业只看前面几道
   const required = puzzles.filter((q) => q.role !== 'challenge')
-  const all = required.every((q) => finished(done[q.id]))
+  const all = required.every((q) => finished(q, done[q.id]))
   const update = (next: Done) => setDone((cur) => ({ ...cur, [p.id]: next }))
   const theme = themeFor(date)
-  const self = puzzles.filter((q) => done[q.id]?.ok && !done[q.id]?.hints).length
-  const hinted = puzzles.filter((q) => done[q.id]?.ok && done[q.id]?.hints).length
-  const helped = puzzles.filter((q) => done[q.id]?.parent && !done[q.id]?.ok).length
+  // 小结如实记：一次就对 / 试了几次才对 / 用了提示 / 爸爸妈妈讲的
+  const ok = puzzles.map((q) => done[q.id]).filter((d) => d?.ok && !d.parent)
+  const first = ok.filter((d) => !d!.hints && !d!.tries).length
+  const retried = ok.filter((d) => !d!.hints && d!.tries).length
+  const hinted = ok.filter((d) => d!.hints).length
+  const helped = puzzles.filter((q) => done[q.id]?.parent).length
 
   return (
     <Modal wide onClose={onClose}>
@@ -43,8 +39,8 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
         <p className="puzzle-week hint">这周练「{theme.name}」：{theme.goal}</p>
         <div className="puzzle-dots" role="tablist" aria-label="第几题">
           {puzzles.map((q, i) => (
-            <button key={q.id} role="tab" aria-selected={i === at} className={`puzzle-dot${i === at ? ' on' : ''}${finished(done[q.id]) ? ' done' : ''}`} onClick={() => setAt(i)}>
-              {finished(done[q.id]) ? '✓' : q.role === 'challenge' ? '🔥' : i + 1}
+            <button key={q.id} role="tab" aria-selected={i === at} className={`puzzle-dot${i === at ? ' on' : ''}${finished(q, done[q.id]) ? ' done' : ''}`} onClick={() => setAt(i)}>
+              {finished(q, done[q.id]) ? '✓' : q.role === 'challenge' ? '🔥' : i + 1}
             </button>
           ))}
         </div>
@@ -55,15 +51,15 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
         )}
         {all && (
           <p className="puzzle-summary hint">
-            今天：自己做对 {self} 道{hinted > 0 && ` · 用了提示做对 ${hinted} 道`}{helped > 0 && ` · 爸爸妈妈讲了 ${helped} 道`}{puzzles.some((q) => q.role === 'challenge' && done[q.id]?.ok) && ' · 🔥 挑战成功！'}
+            今天：一次就对 {first} 道{retried > 0 && ` · 试了几次才对 ${retried} 道`}{hinted > 0 && ` · 用了提示做对 ${hinted} 道`}{helped > 0 && ` · 爸爸妈妈讲了 ${helped} 道`}{puzzles.some((q) => q.role === 'challenge' && done[q.id]?.ok) && ' · 🔥 挑战成功！'}
           </p>
         )}
         <div className="modal-actions">
           {at < puzzles.length - 1 ? (
-            <button className={`btn btn-big ${finished(done[p.id]) ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setAt(at + 1)}>下一题 →</button>
+            <button className={`btn btn-big ${finished(p, done[p.id]) ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setAt(at + 1)}>下一题 →</button>
           ) : onFinish ? (
             <button className="btn btn-primary btn-big" disabled={!all} onClick={async () => { await onFinish(); onClose() }}>
-              {all ? '✋ 都做完了，交给爸爸妈妈' : `还有 ${required.filter((q) => !finished(done[q.id])).length} 道没做完`}
+              {all ? '✋ 都做完了，交给爸爸妈妈' : `还有 ${required.filter((q) => !finished(q, done[q.id])).length} 道没做完`}
             </button>
           ) : (
             <button className="btn btn-primary btn-big" onClick={onClose}>做完了</button>
@@ -93,12 +89,19 @@ function PickReview({ n, puzzle: p, onPick }: { n: number; puzzle: Puzzle; onPic
 
 const listen = (text: string) => speak(text.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/（\s*）/g, '几'))
 
-/** 数字键 / 选项：答对、答错交给外面 */
+/** 数字键 / 选项：答对、答错交给外面。答错后停 WAIT_SECONDS 秒，先再读一遍题（不能连着乱试） */
 function AnswerPad({ answer, unit, options, locked, onRight, onWrong }: { answer: string; unit?: string; options?: string[]; locked: boolean; onRight: () => void; onWrong: () => void }) {
   const [input, setInput] = useState('')
   const [shake, setShake] = useState(false)
+  const [wait, setWait] = useState(0)
+  useEffect(() => {
+    if (!wait) return
+    const t = window.setTimeout(() => setWait(wait - 1), 1000)
+    return () => window.clearTimeout(t)
+  }, [wait])
+  const off = locked || wait > 0
   const check = (value: string) => {
-    if (locked) return
+    if (off) return
     if (value === answer) {
       play('coin')
       onRight()
@@ -108,32 +111,41 @@ function AnswerPad({ answer, unit, options, locked, onRight, onWrong }: { answer
     setShake(true)
     window.setTimeout(() => setShake(false), 500)
     setInput('')
+    setWait(WAIT_SECONDS)
   }
+  const waiting = wait > 0 && !locked && <p className="puzzle-wait" role="status">⏳ 先别急着填，再读一遍题…… <b className="num">{wait}</b></p>
   if (options)
     return (
-      <div className={`puzzle-options${shake ? ' shake' : ''}`}>
-        {options.map((o) => <button key={o} className="btn btn-big btn-ghost" onClick={() => check(o)}>{o}</button>)}
-      </div>
+      <>
+        <div className={`puzzle-options${shake ? ' shake' : ''}`}>
+          {options.map((o) => <button key={o} className="btn btn-big btn-ghost" disabled={off} onClick={() => check(o)}>{o}</button>)}
+        </div>
+        {waiting}
+      </>
     )
   return (
-    <div className="puzzle-answer">
-      <div className={`puzzle-box${shake ? ' shake' : ''}`} aria-live="polite">
-        答：<span className="num puzzle-input">{input || '　'}</span>{unit}
+    <>
+      <div className="puzzle-answer">
+        <div className={`puzzle-box${shake ? ' shake' : ''}`} aria-live="polite">
+          答：<span className="num puzzle-input">{input || '　'}</span>{unit}
+        </div>
+        <div className="puzzle-keys">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map((k) => (
+            <button
+              key={k}
+              className="btn btn-ghost puzzle-key num"
+              aria-label={k === '⌫' ? '删掉一个' : k}
+              disabled={off}
+              onClick={() => (k === '⌫' ? setInput(input.slice(0, -1)) : input.length < 2 && setInput(input + k))}
+            >
+              {k}
+            </button>
+          ))}
+          <button className="btn btn-primary puzzle-key" disabled={!input || off} onClick={() => check(String(Number(input)))}>✓</button>
+        </div>
       </div>
-      <div className="puzzle-keys">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0'].map((k) => (
-          <button
-            key={k}
-            className="btn btn-ghost puzzle-key num"
-            aria-label={k === '⌫' ? '删掉一个' : k}
-            onClick={() => (k === '⌫' ? setInput(input.slice(0, -1)) : input.length < 2 && setInput(input + k))}
-          >
-            {k}
-          </button>
-        ))}
-        <button className="btn btn-primary puzzle-key" disabled={!input} onClick={() => check(String(Number(input)))}>✓</button>
-      </div>
-    </div>
+      {waiting}
+    </>
   )
 }
 
@@ -156,7 +168,16 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
   const [why, setWhy] = useState(false)
   const [pin, setPin] = useState(false)
   const [twistWhy, setTwistWhy] = useState(false)
+  // 家长密码之后：错太多次请家长来的时候，可以讲答案，也可以再给一次机会
+  const [helping, setHelping] = useState(false)
   const shown = done.ok || done.parent
+  const stuck = !done.ok && !done.parent && done.tries >= triesAllowed(p, done)
+  const mustTwist = needsTwist(p, done)
+  const wrong = () => {
+    const tries = done.tries + 1
+    // 错到一定次数，第一级提示自动出来
+    onDone({ ...done, tries, hints: tries >= hintAfter(p) ? Math.max(done.hints, 1) : done.hints })
+  }
 
   return (
     <div className="card puzzle-card">
@@ -174,14 +195,21 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
           🎉 对了！答案是 <b className="num">{p.answer}</b>{p.unit}。先讲给爸爸妈妈听：你是怎么想的？
         </div>
       ) : (
-        <AnswerPad answer={p.answer} unit={p.unit} options={p.options} locked={done.parent} onRight={() => onDone({ ...done, ok: true })} onWrong={() => onDone({ ...done, tries: done.tries + 1 })} />
+        <AnswerPad answer={p.answer} unit={p.unit} options={p.options} locked={done.parent || stuck} onRight={() => onDone({ ...done, ok: true })} onWrong={wrong} />
       )}
-      {!done.ok && done.tries > 0 && <p className="puzzle-hint">🤔 不对哦，再读一遍题目，想一想。{done.hints < 2 && '想不出来可以点「给我一点提示」。'}</p>}
+      {!done.ok && done.tries > 0 && !stuck && (
+        <p className="puzzle-hint">
+          🤔 不对哦，再读一遍题目，想一想。
+          {done.tries === hintAfter(p) && done.hints === 1 ? '提示出来了，看看下面 👇' : done.hints < 2 && '想不出来可以点「给我一点提示」。'}
+          {triesAllowed(p, done) - done.tries === 1 && ' 还能试 1 次，想好了再填。'}
+        </p>
+      )}
+      {stuck && <p className="puzzle-stuck">🙋 试了 {done.tries} 次啦，请爸爸妈妈来一起看看这道题。</p>}
 
       {/* 提示：她自己点才给，一级一级来 */}
       {!done.ok && done.hints >= 1 && <p className="puzzle-hint">💡 {p.idea}</p>}
       {!done.ok && done.hints >= 2 && <p className="puzzle-hint">✏️ 试试这样做：{p.hint}</p>}
-      {!done.ok && !done.parent && done.hints < 2 && (
+      {!done.ok && !done.parent && !stuck && done.hints < 2 && (
         <button className="btn btn-ghost puzzle-why-btn" onClick={() => onDone({ ...done, hints: done.hints + 1 })}>
           {done.hints === 0 ? '💡 给我一点提示' : '💡 再给一点提示'}
         </button>
@@ -189,9 +217,25 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
 
       {/* 做对了：对一对怎么想；还没做对：答案和讲法给家长 */}
       {done.ok && !why && <button className="btn btn-ghost puzzle-why-btn" onClick={() => setWhy(true)}>👀 看看怎么想，和我的一样吗？</button>}
-      {!done.ok && !done.parent && !pin && <button className="btn btn-ghost puzzle-parent-btn" onClick={() => setPin(true)}>👨‍👩‍👧 家长看答案和讲法</button>}
-      {pin && !done.parent && (
-        <WitnessPin title="👨‍👩‍👧 家长看答案" ask="先让她自己想、点提示。实在想不出再看，请输入家长密码" onPass={() => { setPin(false); onDone({ ...done, parent: true }) }} onCancel={() => setPin(false)} />
+      {!done.ok && !done.parent && !pin && !helping && (
+        <button className={`btn puzzle-parent-btn ${stuck ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setPin(true)}>{stuck ? '👨‍👩‍👧 请爸爸妈妈来' : '👨‍👩‍👧 家长看答案和讲法'}</button>
+      )}
+      {pin && !done.ok && !done.parent && (
+        <WitnessPin
+          title={stuck ? '👨‍👩‍👧 一起看看这道题' : '👨‍👩‍👧 家长看答案'}
+          ask={stuck ? `她试了 ${done.tries} 次。可以讲给她听，也可以再给她一次机会。请输入家长密码` : '先让她自己想、点提示。实在想不出再看，请输入家长密码'}
+          onPass={() => { setPin(false); if (stuck) setHelping(true); else onDone({ ...done, parent: true }) }}
+          onCancel={() => setPin(false)}
+        />
+      )}
+      {helping && stuck && (
+        <div className="puzzle-why">
+          <p>她答错了 {done.tries} 次。先问问她是怎么想的，听听卡在哪一步。</p>
+          <div className="modal-actions">
+            <button className="btn btn-primary" onClick={() => { setHelping(false); onDone({ ...done, more: (done.more ?? 0) + 1, hints: 2 }) }}>再试一次（给第二级提示）</button>
+            <button className="btn btn-ghost" onClick={() => { setHelping(false); onDone({ ...done, parent: true }) }}>看答案和讲法</button>
+          </div>
+        </div>
       )}
       {(why || (done.parent && !done.ok)) && (
         <div className="puzzle-why">
@@ -218,7 +262,15 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
           {!done.twistOk && done.twistTries > 0 && <p className="puzzle-hint">🤔 想想刚才那道是怎么做的，只有一个数变了。</p>}
           {!done.twistOk && done.twistTries >= 2 && !twistWhy && <button className="btn btn-ghost puzzle-why-btn" onClick={() => setTwistWhy(true)}>👀 看看怎么想</button>}
           {twistWhy && <div className="puzzle-why"><p>{p.twist.explain}</p></div>}
-          {!done.twistOk && <p className="hint">第二关是加分的，不做也能交。</p>}
+          {!done.twistOk && (mustTwist
+            ? <p className="puzzle-hint">🔍 第一关试了 {done.tries + 1} 次才对。这一关做对，才知道你是真会了，不是蒙的！</p>
+            : <p className="hint">第二关是加分的，不做也能交。</p>)}
+          {mustTwist && done.twistTries >= 3 && !pin && (
+            <button className="btn btn-ghost puzzle-parent-btn" onClick={() => setPin(true)}>👨‍👩‍👧 请爸爸妈妈讲一讲</button>
+          )}
+          {mustTwist && pin && (
+            <WitnessPin title="👨‍👩‍👧 一起看看第二关" ask={`第一关试了 ${done.tries + 1} 次才对，第二关也错了 ${done.twistTries} 次。讲完就算做完，请输入家长密码`} onPass={() => { setPin(false); setTwistWhy(true); onDone({ ...done, parent: true }) }} onCancel={() => setPin(false)} />
+          )}
         </div>
       )}
 

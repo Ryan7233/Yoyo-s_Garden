@@ -71,6 +71,9 @@
 .puzzle-options { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
 .puzzle-right { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--mint-light); font-size: var(--fs-m); line-height: 1.7; }
 .puzzle-right b { font-size: var(--fs-xl); color: var(--mint-dark); }
+.puzzle-wait { margin: 0; text-align: center; color: var(--text-soft); font-size: var(--fs-m); }
+.puzzle-wait b { color: var(--berry, #c2557a); }
+.puzzle-stuck { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: #ffeef2; font-size: var(--fs-m); line-height: 1.7; text-align: center; }
 .puzzle-hint { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: #fff8e6; font-size: var(--fs-m); line-height: 1.7; }
 .puzzle-why-btn { align-self: center; }
 .puzzle-why { padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--sky-light); font-size: var(--fs-m); line-height: 1.7; }

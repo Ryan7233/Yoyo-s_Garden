@@ -20,7 +20,7 @@ export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, o
   const top = useRef<HTMLDivElement>(null)
   // 翻到下一张时回到最上面
   useEffect(() => {
-    top.current?.closest('.modal')?.scrollTo({ top: 0 })
+    top.current?.closest('.modal-backdrop')?.scrollTo({ top: 0 })
   }, [at])
   const card = lesson.cards[at]
   const last = at === lesson.cards.length - 1
@@ -43,6 +43,9 @@ export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, o
           {last
             ? <button className="btn btn-primary btn-big" onClick={async () => { await onFinish?.(); onClose() }}>{onFinish ? '学完了，交作业 ✓' : '看完啦'}</button>
             : <button className="btn btn-primary btn-big" onClick={() => setAt(at + 1)}>下一张 →</button>}
+        </div>
+        <div className="modal-actions">
+          <button className="btn btn-ghost" onClick={onClose}>关闭（翻到第几张会记住）</button>
         </div>
       </div>
     </Modal>
