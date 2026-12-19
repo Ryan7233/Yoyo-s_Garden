@@ -16,6 +16,7 @@ import { play } from '../../../ui/sfx'
 import { animal, furniture } from './furniture'
 import { cottage, harvestTint, mascot, plant } from './models'
 import { stroll } from './stroll'
+import { flowerRounds } from './flights'
 import type { PlantInstance } from '../../../data/types'
 import { bed, createWorld, orchardYard, pit, rainbow, type Stop, type Toy } from './world'
 import { skyPhase } from '../sky'
@@ -209,8 +210,14 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   const blooms = plants
     .filter((p) => p.scene === 'outdoor' && !p.pondId && p.stage === 3 && !p.catalogId.endsWith('-tree'))
     .map((p) => ({ x: p.x + 0.5, z: p.y + 0.5, top: p.catalogId.includes('sunflower') ? 1.32 : 1.0 }))
-  const nearest = (x: number, z: number) =>
-    [...blooms].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))
+  // 蜜蜂和蝴蝶的采花路线一起排：不去同一朵花，非去不可就停在花的两边
+  const hive = outdoors.find((p) => p.catalogId === 'out-beehive')
+  const flyerAt = (id: string) => {
+    const h = visitors.find(({ v }) => v.id === id)
+    return h?.anchor ? { x: h.anchor.x + h.anchor.w / 2, z: h.anchor.y + h.anchor.h / 2 } : { x: 9.4, z: 6.2 }
+  }
+  const rounds = (x: number, z: number) =>
+    flowerRounds(blooms, hive ? { x: hive.x + 0.5, z: hive.y + 0.7 } : null, hive ? flyerAt('bee') : { x, z }, flyerAt('butterfly'))
   if (!decorating)
     for (const { v, anchor, offset } of visitors) {
       const fly = ['butterfly', 'bee'].includes(v.id),
@@ -221,18 +228,8 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
       // Each kind has its own little round: the bee works the flowers nearest its hive and flies home,
       // the butterfly wanders further, the bird comes down to the grass, the rabbit hops about.
       let route: Stop[] | undefined
-      if (v.id === 'bee') {
-        const hive = outdoors.find((p) => p.catalogId === 'out-beehive')
-        const home = hive ? { x: hive.x + 0.5, z: hive.y + 0.7 } : { x, z }
-        route = [
-          ...(hive ? [{ x: home.x, y: 0.62, z: home.z, stay: 1.4 }] : []),
-          ...nearest(home.x, home.z).slice(0, 3).map((f) => ({ x: f.x + 0.1, y: f.top + 0.16, z: f.z + 0.18, stay: 1.7 })),
-        ]
-      } else if (v.id === 'butterfly')
-        route = nearest(x, z)
-          .filter((_, i) => i % 2 === 0)
-          .slice(0, 4)
-          .map((f) => ({ x: f.x - 0.08, y: f.top + 0.22, z: f.z + 0.12, stay: 2.4 }))
+      if (v.id === 'bee') route = rounds(x, z).bee
+      else if (v.id === 'butterfly') route = rounds(x, z).butterfly
       else if (bird)
         route = [
           { x, y, z, stay: 3.5 },

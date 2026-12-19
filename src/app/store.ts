@@ -7,7 +7,7 @@ import { ensureDayPlans } from '../db/plans'
 import { topUpSpellWords } from '../db/spelling'
 import type {
   RoomId,
-  Child, DayPlan, ExerciseRecord, HandRaise, InventoryItem, LedgerEntry, PlacedItem, PlantInstance, Plot, Settings, SpellSession, SpellWord, TaskDef, TaskRecord, Unlock, Wish,
+  Child, DayPlan, Drawing, ExerciseRecord, HandRaise, InventoryItem, LedgerEntry, PlacedItem, PlantInstance, Plot, Settings, SpellSession, SpellWord, TaskDef, TaskRecord, Unlock, Wish,
 } from '../data/types'
 import { balanceOf, type Balance } from '../engine/ledger'
 import { toTaskDay } from '../engine/taskDay'
@@ -36,6 +36,8 @@ interface State {
   spellWords: SpellWord[]
   spellSessions: SpellSession[]
   handRaises: HandRaise[]
+  /** 她拍下来的画（我的画框） */
+  drawings: Drawing[]
   balance: Balance
   today: string
 
@@ -75,6 +77,7 @@ export const useStore = create<State>((set, get) => ({
   spellWords: [],
   spellSessions: [],
   handRaises: [],
+  drawings: [],
   balance: { coin: 0, drop: 0 },
   today: toTaskDay(new Date()),
   page: null,
@@ -101,7 +104,7 @@ export const useStore = create<State>((set, get) => ({
     } catch (e) {
       console.error(e)
     }
-    const [tasks, dayPlans, records, exercises, exerciseRecords, ledger, plots, plants, placed, inventory, unlocks, wish, spellWords, spellSessions, handRaises] = await Promise.all([
+    const [tasks, dayPlans, records, exercises, exerciseRecords, ledger, plots, plants, placed, inventory, unlocks, wish, spellWords, spellSessions, handRaises, drawings] = await Promise.all([
       db.tasks.where('childId').equals(id).sortBy('order'),
       db.dayPlans.where('childId').equals(id).toArray(),
       db.taskRecords.where('childId').equals(id).sortBy('createdAt'),
@@ -117,9 +120,10 @@ export const useStore = create<State>((set, get) => ({
       db.spellWords.where('childId').equals(id).sortBy('addedAt'),
       db.spellSessions.where('childId').equals(id).sortBy('at'),
       db.handRaises.where('childId').equals(id).sortBy('at'),
+      db.drawings.where('childId').equals(id).sortBy('createdAt'),
     ])
     set({
-      loaded: true, child, settings, tasks, dayPlans, records, exercises, exerciseRecords, ledger, plots, plants, placed, inventory, unlocks, wish: wish ?? null, spellWords, spellSessions, handRaises,
+      loaded: true, child, settings, tasks, dayPlans, records, exercises, exerciseRecords, ledger, plots, plants, placed, inventory, unlocks, wish: wish ?? null, spellWords, spellSessions, handRaises, drawings,
       balance: balanceOf(ledger),
       today: toTaskDay(new Date()),
     })

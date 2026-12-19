@@ -1,0 +1,48 @@
+/* 木作娃娃屋：房间外面是暖暖的奶油色，跟着时间稍微变色 */
+.dollhouse {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #fff7ea, #f6e3cc 70%, #ecd3b6);
+  transition: background 1.2s;
+}
+.dollhouse.sky-evening { background: radial-gradient(ellipse at 50% 40%, #fff0e2, #f5d6c4 70%, #e6bca8); }
+.dollhouse.sky-night { background: radial-gradient(ellipse at 50% 40%, #4c4a82, #36346a 70%, #29275a); }
+.dollhouse canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.doll-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 5;
+}
+.doll-tools {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #ae946a;
+  border-radius: 22px;
+  background: #fff7e7ee;
+  box-shadow: 0 2px 7px #65462925;
+}
+.doll-tools button {
+  font: inherit;
+  color: #674c39;
+  background: #fff4dd;
+  border: 1px solid #dbc7a7;
+  border-radius: 18px;
+  min-height: 40px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+.dollhouse .wood-error {
+  position: absolute;
+  inset: 30% 10% auto;
+  text-align: center;
+}

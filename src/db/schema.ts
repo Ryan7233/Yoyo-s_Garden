@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import type {
   Child, DayPlan, ExerciseDef, ExerciseRecord, HandRaise, InventoryItem, LedgerEntry, PlacedItem,
-  PlantInstance, Plot, Settings, SpellInk, SpellSession, SpellWord, TaskDef, TaskRecord, Unlock, Wish,
+  PlantInstance, Plot, Settings, SpellInk, SpellSession, SpellWord, TaskDef, TaskRecord, Unlock, Wish, Drawing,
 } from '../data/types'
 import {
   ENGLISH_CLASS_HINT, ENGLISH_CLASS_NAME, ENGLISH_CLASS_TASK_ID, ENGLISH_CLASS_V6, PINYIN_TASK_ID, RAISE_HAND_TASK_ID, SPELLING_HINT, SPELLING_HINT_V3,
@@ -12,7 +12,7 @@ import { toTaskDay } from '../engine/taskDay'
 import { moveTreesToOrchard } from '../engine/plots'
 import { dropUntouchedAuto } from '../engine/spelling'
 
-export const SCHEMA_VERSION = 11
+export const SCHEMA_VERSION = 12
 
 export interface VideoBlob { id: string; blob: Blob; createdAt: string }
 export interface Snapshot { id: string; schemaVersion: number; at: string; data: string }
@@ -39,6 +39,7 @@ export class GardenDB extends Dexie {
   spellSessions!: EntityTable<SpellSession, 'id'>
   spellInks!: EntityTable<SpellInk, 'id'>
   handRaises!: EntityTable<HandRaise, 'id'>
+  drawings!: EntityTable<Drawing, 'id'>
 
   constructor(name = 'little-garden') {
     super(name)
@@ -177,6 +178,8 @@ export class GardenDB extends Dexie {
         await tx.table<TaskDef>('tasks').bulkPut(withMathDrill(tasks).slice(tasks.length))
       }
     })
+    // 版本 12：加“我的画”（她拍下来挂在小屋墙上的画）。只是多一张新表，原来的数据不动
+    this.version(12).stores({ drawings: 'id, childId' })
   }
 }
 
@@ -194,7 +197,7 @@ const V1_TABLES = [
 ] as const
 
 /** 进入备份的数据表（视频、默写笔迹和迁移快照不进备份） */
-export const BACKUP_TABLES = [...V1_TABLES, 'dayPlans', 'spellWords', 'spellSessions', 'handRaises'] as const
+export const BACKUP_TABLES = [...V1_TABLES, 'dayPlans', 'spellWords', 'spellSessions', 'handRaises', 'drawings'] as const
 export type BackupTable = (typeof BACKUP_TABLES)[number]
 
 export let db = new GardenDB()

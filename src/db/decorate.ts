@@ -78,7 +78,7 @@ export async function storeMisplaced(childId: string): Promise<number> {
     for (const p of wrong) {
       await db.placed.delete(p.id)
       await addInventory(childId, p.catalogId, 1)
-      if (p.content) await addInventory(childId, p.content, 1)
+      if (p.content && harvestInfo(p.content)) await addInventory(childId, p.content, 1)
     }
     return wrong.length
   })
@@ -101,8 +101,27 @@ export async function storeBack(id: string): Promise<StoreBackResult> {
     }
     await db.placed.delete(id)
     await addInventory(p.childId, p.catalogId, 1)
-    if (p.content) await addInventory(p.childId, p.content, 1)
+    // 花瓶里的花回背包；画框里的画留在“我的画”里，不用收
+    if (p.content && harvestInfo(p.content)) await addInventory(p.childId, p.content, 1)
     return { ok: true } as const
+  })
+}
+
+/** 存一张她拍下来的画，返回它的 id */
+export async function addDrawing(childId: string, picture: { image: string; w: number; h: number }, now = new Date()): Promise<string> {
+  const id = uid()
+  await db.drawings.add({ id, childId, ...picture, createdAt: now.toISOString() })
+  return id
+}
+
+/** 把一张画挂进“我的画框”（原来挂的那张还在“我的画”里，随时能换回来） */
+export async function hangDrawing(frameId: string, drawingId: string): Promise<boolean> {
+  return db.transaction('rw', [db.placed, db.drawings], async () => {
+    const frame = await db.placed.get(frameId)
+    const drawing = await db.drawings.get(drawingId)
+    if (!frame || frame.catalogId !== 'in-my-art' || !drawing || drawing.childId !== frame.childId) return false
+    await db.placed.update(frameId, { content: drawingId } satisfies Partial<PlacedItem>)
+    return true
   })
 }
 

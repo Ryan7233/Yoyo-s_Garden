@@ -124,6 +124,7 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
     optional: { recordId: 's', graded: 'b' },
   },
   handRaises: { key: ['id'], fields: { id: 's', childId: 's', date: 's', result: ['right', 'wrong', 'notCalled'], at: 's' } },
+  drawings: { key: ['id'], fields: { id: 's', childId: 's', image: 's', w: 'n', h: 'n', createdAt: 's' } },
 }
 
 function typeOk(v: unknown, t: FieldType): boolean {
@@ -189,6 +190,8 @@ export function parseBackup(text: string): BackupFile {
   }
   // 版本 6 之前没有举手记录
   if (f.schemaVersion < 6) f.tables.handRaises ??= []
+  // 版本 12 之前没有“我的画”
+  if (f.schemaVersion < 12) f.tables.drawings ??= []
   validateTables(f.tables as Record<BackupTable, unknown[]>)
   // 版本 9 之前树种在菜畦里：导入时搬进果园，和数据库升级做的一样（校验过了才动数据）
   if (f.schemaVersion < 9) f.tables.plants = moveTreesToOrchard(f.tables.plants as PlantInstance[])

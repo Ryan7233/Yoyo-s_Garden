@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { lazy, Suspense, useEffect, useState, type CSSProperties } from 'react'
 import { act, useStore } from '../../app/store'
 import { BALANCE } from '../../data/balance'
 import { STYLE_CSS } from '../../data/indoor'
@@ -11,6 +11,7 @@ import { PlantSheet } from '../garden/PlantSheet'
 import { PlacedView, placedProps } from '../decorate/PlacedView'
 import { PlacementLayer } from '../decorate/PlacementLayer'
 import { VasePicker } from './VasePicker'
+import { DrawingSheet } from './DrawingSheet'
 import { Visitors } from '../garden/Visitors'
 import { play } from '../../ui/sfx'
 import { ROOMS, ownsRoom, roomInfo, roomItemId, roomOf, roomStyle, type RoomInfo } from '../../data/rooms'
@@ -20,7 +21,11 @@ import { ConfirmDialog } from '../../ui/Modal'
 import { Celebrate } from '../../ui/Celebrate'
 import { toast } from '../../ui/Toast'
 import { useDecorate } from '../decorate/useDecorate'
+import { woodView } from '../../app/woodView'
+import type { RoomToy } from './dollhouse/layout'
 import './house.css'
+
+const Dollhouse = lazy(() => import('./dollhouse/Dollhouse'))
 
 function useClock() {
   const [now, setNow] = useState(() => new Date())
@@ -99,15 +104,31 @@ function WallDecor({ room, sky }: { room: RoomId; sky: string }) {
 
 const SKY_VIEWS = ['🌙', '🪐', '⭐', '☄️', '🌕']
 
+/** 我的画框：挂着她拍下来的画；还没挂画时是一个空画框，中间一个小相机 */
+function MyArt({ image }: { image?: string }) {
+  return (
+    <span className={`my-art${image ? '' : ' empty'}`}>
+      {image ? <img src={image} alt="我的画" draggable={false} /> : <span aria-hidden>📷</span>}
+    </span>
+  )
+}
+
 /**
  * 室内小屋：上面是墙（挂件一排），下面是有透视感的地板（8 × 5）。
  * 小屋分几个房间（卧室、厨房、浴室、阁楼），顶上的房间牌切换；没解锁的点了用金币解锁。
  * 地板每一行从里到外略微变高，格子仍是 DOM 网格，点击和摆放位置与看到的一致。
  */
 export function HouseScene() {
-  const { child, placed, plants, today, decorating, inventory, balance, room, setRoom } = useStore()
+  const { child, placed, plants, today, decorating, inventory, balance, room, setRoom, setScene, drawings } = useStore()
+  // 木作 3D 和花园共用一个开关：从 3D 花园进门，看到的也是 3D 小屋
+  const [wood, setWood] = useState(woodView.get)
+  const switchView = (next: boolean) => {
+    woodView.set(next)
+    setWood(next)
+  }
   const [plantId, setPlantId] = useState<string | null>(null)
   const [vaseId, setVaseId] = useState<string | null>(null)
+  const [artId, setArtId] = useState<string | null>(null)
   const [singing, setSinging] = useState<string | null>(null)
   // 会动的家具：正在动的是哪一件（烤箱、浴缸、望远镜、旋转木马、钢琴）
   const [busy, setBusy] = useState<{ id: string; n: number } | null>(null)
@@ -143,6 +164,7 @@ export function HouseScene() {
   const tapOf = (p: { id: string; catalogId: string }): (() => void) | undefined => {
     switch (p.catalogId) {
       case 'in-vase': return () => setVaseId(p.id)
+      case 'in-my-art': return () => setArtId(p.id)
       case 'in-sing-corner': return () => sing(p.id)
       case 'in-oven': return () => animate(p.id, 'ding', 2600)
       case 'in-bathtub': return () => animate(p.id, 'bubbles', 3000)
@@ -177,8 +199,25 @@ export function HouseScene() {
   const style = roomStyle(child, room)
   const vars = { '--cols': BALANCE.indoorWidth, '--rows': BALANCE.indoorHeight, '--slots': BALANCE.wallSlots } as CSSProperties
 
+  /** 3D 小屋里点了家具或盆栽：和 2D 里点一样 */
+  const tap3d = (t: RoomToy) => {
+    if (t.kind === 'plant') setPlantId(t.id)
+    else {
+      const act = tapOf({ id: t.id, catalogId: t.catalogId })
+      // 3D 里收音机、吉他也能响
+      if (act) act()
+      else if (t.catalogId === 'in-radio' || t.catalogId === 'in-guitar') play('song')
+    }
+  }
+
   return (
     <>
+      {wood ? (
+        <Suspense fallback={<p role="status">正在打开木作小屋…</p>}>
+          <Dollhouse onTap={tap3d} onDoor={() => setScene('garden')} onExit={() => switchView(false)} />
+        </Suspense>
+      ) : (
+      <>
       <ScrollHints />
       <div className="scene-scroll">
         <div className={`room room-${room}`} style={vars}>
@@ -187,7 +226,7 @@ export function HouseScene() {
             <WallDecor room={room} sky={sky} />
             <div className="wall-grid">
               {wall.map((p) => (
-                <PlacedView key={p.id} {...placedProps(p)} className="wall-item" wall>
+                <PlacedView key={p.id} {...placedProps(p)} className="wall-item" wall onTap={tapOf(p)}>
                   {p.catalogId === 'in-window' ? (
                     <span className="window" style={{ '--window-sky': sky } as CSSProperties}>
                       <span className="window-glass" />
@@ -195,6 +234,8 @@ export function HouseScene() {
                     </span>
                   ) : p.catalogId === 'in-clock' ? (
                     <WallClock now={now} />
+                  ) : p.catalogId === 'in-my-art' ? (
+                    <MyArt image={drawings.find((d) => d.id === p.content)?.image} />
                   ) : undefined}
                 </PlacedView>
               ))}
@@ -281,9 +322,13 @@ export function HouseScene() {
           )}
         </div>
       </div>
+      {!decorating && <button className="btn doll-entry" onClick={() => switchView(true)}>木作 3D</button>}
+      </>
+      )}
       <RoomTabs room={room} onPick={pickRoom} />
       {plantId && <PlantSheet plantId={plantId} onClose={() => setPlantId(null)} onWatered={() => {}} />}
       {vaseId && <VasePicker vaseId={vaseId} onClose={() => setVaseId(null)} />}
+      {artId && <DrawingSheet frameId={artId} onClose={() => setArtId(null)} />}
       {celebrate > 0 && <Celebrate key={celebrate} />}
       {unlocking && (
         <ConfirmDialog

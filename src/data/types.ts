@@ -271,3 +271,14 @@ export interface HandRaise {
   result: RaiseResult
   at: string
 }
+
+/** 她自己画的画：拍下来挂在小屋的“我的画框”里（只存在这台 iPad 上，会进备份） */
+export interface Drawing {
+  id: string
+  childId: string
+  /** 压缩过的 JPEG（data URL），长边 640 像素以内 */
+  image: string
+  w: number
+  h: number
+  createdAt: string
+}

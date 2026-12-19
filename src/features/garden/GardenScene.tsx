@@ -26,9 +26,8 @@ import { CourageSunflower } from '../courage/CourageSunflower'
 import './garden.css'
 
 import { PlantFx } from './PlantFx'
+import { woodView } from '../../app/woodView'
 const Woodland = lazy(() => import('./woodland/Woodland'))
-const preview = new URLSearchParams(location.search)
-let woodView = preview.get('view') === '3d' || preview.has('wood-demo')
 
 /** 刚发生的一件事：浇水、长大一阶，或者收获（plant 是收获前的那一株，3D 里播动画用） */
 type Fx = { id: string; kind: 'water' | 'grow' | 'harvest'; plant?: PlantInstance }
@@ -45,8 +44,8 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
   const [expanding, setExpanding] = useState(false)
   const [expandAt, setExpandAt] = useState<{ x: number; y: number } | null>(null)
   const [fx, setFx] = useState<Fx | null>(null)
-  const [wood, setWood] = useState(woodView)
-  const switchView = (next: boolean) => { woodView = next; setWood(next) }
+  const [wood, setWood] = useState(woodView.get)
+  const switchView = (next: boolean) => { woodView.set(next); setWood(next) }
   if (!child) return null
 
   const phase = skyPhase(new Date().getHours())
