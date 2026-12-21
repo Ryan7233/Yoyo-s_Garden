@@ -94,3 +94,6 @@
 .puzzle-pick small { display: block; font-size: var(--fs-s); color: var(--coin-dark); }
 .puzzle-parent-btn { align-self: center; font-size: var(--fs-s); }
 .puzzle-summary { margin: var(--sp-3) 0 0; text-align: center; }
+
+/* 题目下面的大图（🪵🪚🪵）：她用手指点着数 */
+.puzzle-picture-big { font-size: 34px; letter-spacing: 2px; text-align: center; line-height: 1.4; margin: 0; }

@@ -15,7 +15,9 @@ import { addDays, weekdayOf } from '../engine/taskDay'
  * 周日第三关“考考爸爸”：照着出一道题。复习题让她从两个主题里挑一个。
  * 提示按需要给：默认只有题目；点“给我一点提示”先给思考方向，再点给具体做法；答案和讲法在家长密码后面。
  * 她自己读题（读不懂再点听），用数字键答。
- * 数字都在 20 以内；答案由程序算出来，测试里再按题目文字重算一遍。人物用数学书里的淘气和笑笑，或者“你”。
+ * 数字都在 20 以内；答案由程序算出来，测试里再按题目文字重算一遍。
+ * 人物：12/21 起换成她认识的小伙伴（KID_NAMES，只用小名），之前的题保持数学书里的淘气和笑笑；也可能是“你”。
+ * 小伙伴是男是女不知道，题目里不用“他”“她”指一个人。
  */
 export interface Puzzle {
   id: string
@@ -41,6 +43,8 @@ export interface Puzzle {
   hint: string
   /** “看看怎么想”里的小图 */
   picture?: string
+  /** 题目下面就把小图画出来（刚开始学的题：先看着图数） */
+  show?: boolean
   /** 认钟表的题：画一个钟面（'7:00'、'8:30'） */
   clock?: string
   /** “看看怎么想”：一步一步 */
@@ -109,6 +113,20 @@ function rngOf(seed: string, replay?: Replay): Rng & { draws: Draw[] } {
 }
 
 const KIDS = ['笑笑', '淘气'] as const
+
+/** 12/21 起题目里的人换成她认识的小伙伴（只用小名）。模板还写淘气、笑笑、小丽，出完题再按这张表换 */
+export const KID_NAMES = ['蘑菇', '球球', '枝枝', 'Kiwi'] as const
+export const KID_NAMES_FROM = '2026-12-21'
+const TEMPLATE_KIDS = /淘气|笑笑|小丽/g
+function renameKids<T>(x: T, names: readonly string[]): T {
+  const to: Record<string, string> = { 淘气: names[0], 笑笑: names[1], 小丽: names[2] }
+  const walk = (v: unknown): unknown =>
+    typeof v === 'string' ? v.replace(TEMPLATE_KIDS, (m) => to[m]).replace(/([\u4e00-\u9fa5])(?=[A-Za-z])|([A-Za-z])(?=[\u4e00-\u9fa5])/g, '$1$2 ')
+      : Array.isArray(v) ? v.map(walk)
+      : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, w]) => [k, walk(w)]))
+      : v
+  return walk(x) as T
+}
 const times = (n: number, k: number) => Array(n).fill(k).join(' + ')
 const row = (c: string, n: number) => c.repeat(n)
 /** 年龄差的线段图：小的 ■×y；大的也是 ■×y，再多 □×d */
@@ -130,7 +148,7 @@ const queue: Make[] = [
       unit: '人',
       hint: `画一画：用 ○ 画别人，用 ● 画${who}。别忘了${self}！`,
       picture: `${row('○', a)}●${row('○', b)}`,
-      explain: `前面 ${a} 人，加上${self} 1 人，再加后面 ${b} 人：${a} + 1 + ${b} = ${a + b + 1}（人）`,
+      explain: `你画的圈可以分成三堆：前面 ${a} 个、${self} 1 个、后面 ${b} 个。不画也能算：${a} + 1 + ${b} = ${a + b + 1}（人）`,
     }
   },
   (r) => {
@@ -144,7 +162,7 @@ const queue: Make[] = [
       unit: '人',
       hint: `画一画：从前往后画到第 ${a} 个涂黑，那是${who}；${who}从后往前数是第 ${b} 个，后面该画几个？`,
       picture: `${row('○', a - 1)}●${row('○', b - 1)}`,
-      explain: `${who}前面有 ${a - 1} 人，后面有 ${b - 1} 人：${a - 1} + 1 + ${b - 1} = ${a + b - 1}（人）。${who}从两头各数了一次，只能算一次。`,
+      explain: `你画的圈可以分成三堆：${who}前面 ${a - 1} 个、${who} 1 个、后面 ${b - 1} 个。不画也能算：${a - 1} + 1 + ${b - 1} = ${a + b - 1}（人）。${who}从两头各数了一次，只能算一次。`,
     }
   },
   oneOf(
@@ -317,7 +335,7 @@ const time: Make[] = [
         b = r.int(1, 3)
       return {
         form: 'time-before',
-        text: r.pick([`现在是 ${a} 时。${b} 小时以前是几时？`, `淘气 ${a} 时到家，路上走了 ${b} 小时。他几时出发的？`]),
+        text: r.pick([`现在是 ${a} 时。${b} 小时以前是几时？`, `淘气 ${a} 时到家，路上走了 ${b} 小时。淘气几时出发的？`]),
         answer: String(a - b),
         unit: '时',
         clock: `${a}:00`,
@@ -709,7 +727,7 @@ const story: Make[] = [
     const c = x - a + b
     return {
       form: 'story-back',
-      text: `笑笑有一些糖。她吃了 ${a} 颗，妈妈又给了她 ${b} 颗，现在有 ${c} 颗。笑笑原来有几颗？`,
+      text: `笑笑有一些糖，吃了 ${a} 颗，妈妈又给了 ${b} 颗，现在有 ${c} 颗。笑笑原来有几颗？`,
       answer: String(x),
       unit: '颗',
       hint: '倒着想：先把妈妈给的拿回去，再把吃掉的放回来。',
@@ -722,7 +740,7 @@ const story: Make[] = [
         b = r.int(a + 3, a + 10)
       return {
         form: 'story-pages',
-        text: `笑笑看一本书，从第 ${a} 页看到第 ${b} 页。她一共看了几页？`,
+        text: `笑笑看一本书，从第 ${a} 页看到第 ${b} 页。一共看了几页？`,
         answer: String(b - a + 1),
         unit: '页',
         hint: `一页一页数：第 ${a} 页、第 ${a + 1} 页……第 ${a} 页和第 ${b} 页都要算。`,
@@ -1022,7 +1040,7 @@ const cmpChain: Make = (r) => {
     text: `淘气比笑笑多 ${a} ${u}${thing}，笑笑比小丽多 ${b} ${u}。淘气比小丽多几${u}？`,
     answer: String(a + b),
     unit: u,
-    hint: '画三行：小丽画几个都行，笑笑比她多几个，淘气再比笑笑多几个。',
+    hint: '画三行：小丽画几个都行，笑笑比小丽多几个，淘气再比笑笑多几个。',
     explain: `从小丽到笑笑多 ${b} ${u}，从笑笑到淘气又多 ${a} ${u}：${b} + ${a} = ${a + b}（${u}）`,
   }
 }
@@ -1192,7 +1210,7 @@ const queue5 = oneOf(
       answer: String(n - a - k + 1),
       hint: `先算淘气从前往后数是第几个，再从后面倒着数。画 ${n} 个圈试试。`,
       picture: `${row('○', a - 1)}●${row('○', k - 1)}●${row('○', n - a - k)}`,
-      explain: `从前往后数，淘气是第 ${a} + ${k} = ${a + k} 个。他后面还有 ${n} − ${a + k} = ${n - a - k} 人，所以从后往前数是第 ${n - a - k} + 1 = ${n - a - k + 1} 个。`,
+      explain: `从前往后数，淘气是第 ${a} + ${k} = ${a + k} 个。淘气后面还有 ${n} − ${a + k} = ${n - a - k} 人，所以从后往前数是第 ${n - a - k} + 1 = ${n - a - k + 1} 个。`,
     }
   },
 )
@@ -1350,7 +1368,7 @@ const story5 = oneOf(
       e = r.int(1, 10 - rest)
     return {
       form: 'story-half',
-      text: `笑笑把她的糖分了一半给淘气，自己又吃了 ${e} 颗，还剩 ${rest} 颗。笑笑原来有几颗？`,
+      text: `笑笑把自己的糖分了一半给淘气，自己又吃了 ${e} 颗，还剩 ${rest} 颗。笑笑原来有几颗？`,
       answer: String(2 * (rest + e)),
       unit: '颗',
       hint: '倒着想：先把吃掉的放回来，那是“一半”；另一半在淘气那儿。',
@@ -1498,6 +1516,129 @@ export const THEMES = [
 ] as const
 
 /**
+ * 主题的顺序：一周一个。12/21 这周把“间隔”提前重新学——上周“锯成 4 段要 9 分钟，锯成 6 段要几分钟”她不会，
+ * 还没懂“锯一次变两段”；钟表往后挪一周。（只改 12/21 以后，之前做过的题不变）
+ */
+const ORDER = ['queue', 'gap', 'time', 'pattern', 'compare', 'logic', 'story', 'group', 'order', 'age'] as const
+
+const sawPic = (pieces: number) => Array(pieces).fill('🪵').join('🪚')
+type Lesson = { level: number; make?: Make; show?: boolean }
+/**
+ * 重新学的一周：按天一步一步来，不随机。她排队题是一个个画人做出来的，画图对她管用，
+ * 所以先看着图数（周一、周二题目里就有图），再自己画（周三），再加上时间（周四），
+ * 换成爬楼梯（周五），倒过来想每次多久（周六），周日回到上周那种题，还要考考爸爸。
+ */
+const LESSONS: Record<string, { theme: string; goal: string; days: Lesson[] }> = {
+  '2026-12-21': {
+    theme: 'gap',
+    goal: '锯一次，1 段变 2 段。不会就画一画、数一数',
+    days: [
+      {
+        level: 1,
+        show: true,
+        make: (r) => {
+          const n = r.int(2, 4)
+          return {
+            form: 'gap-saw-count',
+            text: `一根木头锯了 ${n} 次。木头变成了几段？`,
+            answer: String(n + 1),
+            unit: '段',
+            hint: '看下面的图：每个 🪚 是锯了一次。用手指点着数：🪵 有几段？🪚 有几个？哪个多？',
+            picture: sawPic(n + 1),
+            explain: `锯 1 次，1 根木头变成 2 段；再锯 1 次，又多出 1 段。锯了 ${n} 次就是 ${n} + 1 = ${n + 1}（段）。段数总比锯的次数多 1。`,
+          }
+        },
+      },
+      {
+        level: 2,
+        show: true,
+        make: (r) => {
+          const m = r.int(4, 6)
+          return {
+            form: 'gap-saw',
+            text: `要把一根木头锯成 ${m} 段，要锯几次？`,
+            answer: String(m - 1),
+            unit: '次',
+            hint: '只数 🪚：两段木头中间才要锯一次，最两头不用锯。',
+            picture: sawPic(m),
+            explain: `${m} 段木头中间有 ${m - 1} 个缝，每个缝锯 1 次：${m} − 1 = ${m - 1}（次）。锯的次数总比段数少 1。`,
+          }
+        },
+      },
+      // 周三：不给图了，自己画（剪绳子、锯木头、数段数，随便出一种）
+      { level: 2 },
+      {
+        level: 3,
+        make: (r) => {
+          const t = r.int(2, 3),
+            m = r.int(3, 5)
+          return {
+            form: 'gap-saw-time',
+            text: `锯断一次要 ${t} 分钟。把一根木头锯成 ${m} 段，一共要几分钟？`,
+            answer: String(t * (m - 1)),
+            unit: '分钟',
+            hint: `先画一根木头分成 ${m} 段，数一数锯了几次（🪚 几个）。每锯一次 ${t} 分钟。`,
+            picture: sawPic(m),
+            explain: `锯成 ${m} 段只要锯 ${m - 1} 次（不是 ${m} 次！），每次 ${t} 分钟：${times(m - 1, t)} = ${t * (m - 1)}（分钟）`,
+          }
+        },
+      },
+      {
+        level: 4,
+        make: (r) => {
+          const who = r.pick(KIDS),
+            t = r.int(2, 5),
+            n = r.int(3, Math.min(6, Math.floor(20 / t) + 1))
+          return {
+            form: 'gap-stairs-time',
+            text: `走一层楼梯要 ${t} 秒。${who}从 1 楼走到 ${n} 楼，一共要几秒？`,
+            answer: String(t * (n - 1)),
+            unit: '秒',
+            hint: `和锯木头一样的道理：1 楼到 ${n} 楼要走几层？画一画楼梯数一数。`,
+            picture: Array.from({ length: n }, (_, i) => `${i + 1}楼`).join(' ⬆ '),
+            explain: `1 楼不用走，1 楼到 ${n} 楼只走 ${n - 1} 层（就像锯成 ${n} 段只锯 ${n - 1} 次），每层 ${t} 秒：${times(n - 1, t)} = ${t * (n - 1)}（秒）`,
+          }
+        },
+      },
+      {
+        level: 4,
+        make: (r) => {
+          const c = r.int(2, 4),
+            t = r.int(2, Math.min(5, Math.floor(20 / c)))
+          return {
+            form: 'gap-saw-each',
+            text: `把一根木头锯成 ${c + 1} 段，一共用了 ${c * t} 分钟。锯一次要几分钟？`,
+            answer: String(t),
+            unit: '分钟',
+            hint: `先画：锯成 ${c + 1} 段锯了几次？每次一样长，几个一样的数加起来是 ${c * t}？`,
+            picture: sawPic(c + 1),
+            explain: `锯成 ${c + 1} 段只锯了 ${c} 次（不是 ${c + 1} 次！）。${c} 次一样长，加起来是 ${c * t}：${times(c, t)} = ${c * t}，所以锯一次 ${t} 分钟。`,
+          }
+        },
+      },
+      {
+        level: 5,
+        make: (r) => {
+          const t = r.int(2, 3),
+            a = r.int(3, 4),
+            b = r.int(a + 1, Math.min(7, Math.floor(20 / t) + 1))
+          return {
+            form: 'gap-rate-saw',
+            text: `把一根木头锯成 ${a} 段要 ${t * (a - 1)} 分钟。照这样，锯成 ${b} 段要几分钟？`,
+            answer: String(t * (b - 1)),
+            unit: '分钟',
+            hint: `分两步，这周都练过：① 锯成 ${a} 段锯了几次？算出锯一次几分钟（像周六）。② 锯成 ${b} 段要锯几次？（像周四）`,
+            picture: sawPic(b),
+            explain: `① 锯成 ${a} 段只锯了 ${a - 1} 次，${times(a - 1, t)} = ${t * (a - 1)}，所以锯一次 ${t} 分钟。② 锯成 ${b} 段要锯 ${b - 1} 次：${times(b - 1, t)} = ${t * (b - 1)}（分钟）`,
+          }
+        },
+      },
+    ],
+  },
+}
+const weekStart = (day: string) => addDays(WEEK0, 7 * weekIndex(day))
+
+/**
  * 12/17 起再提一档：★★★★ 她也很快做出来了。本周主题周一 ★★★★、周二起 ★★★★★（陷阱题），
  * 复习 ★★★★–★★★★★，挑战题、热身都是 ★★★★★。12/15、12/16 做过的题不变。
  */
@@ -1574,6 +1715,23 @@ const lastForm = new Map<string, string>()
 let planned = addDays(PUZZLE_START, -1)
 
 type Made = { body: Body; level: number; maker: Make; draws: Draw[] }
+/** 学习周的题难度是另定的：同样的题在别的难度出过也算出过，以后在别的难度也不再出 */
+const ANY_LEVEL = [1, 2, 3, 4, 5]
+const seenAnyLevel = (theme: string, b: Body) => ANY_LEVEL.some((l) => seen.has(signature(theme, l, b)))
+const markAnyLevel = (theme: string, b: Body) => ANY_LEVEL.forEach((l) => seen.add(signature(theme, l, b)))
+/** 学习周里指定好的那道题：不随机换问法，只躲开出过的数字 */
+function makeLesson(day: string, slot: string, theme: string, level: number, maker: Make): Made {
+  for (let k = 0; k < 40; k++) {
+    const r = rngOf(`${day}:${slot}:lesson:${k}`)
+    const body = maker(r)
+    if (seenAnyLevel(theme, body) || doneBefore(body)) continue
+    markAnyLevel(theme, body)
+    lastForm.set(body.form, day)
+    return { body, level, maker, draws: r.draws }
+  }
+  const r = rngOf(`${day}:${slot}:lesson`)
+  return { body: maker(r), level, maker, draws: r.draws }
+}
 function make(day: string, slot: string, theme: string, level: number): Made {
   const levels = themeOf(theme).levels
   // 这个难度的题出完了，就换旁边的难度
@@ -1598,7 +1756,7 @@ function make(day: string, slot: string, theme: string, level: number): Made {
 
 const numsOf = (text: string) => (text.match(/\d+/g) ?? []).map(Number)
 /** 第二关：把原题重放一遍，只换一个数；要答案变了、题里只有一个数不一样，也不能是出过的题 */
-function twistOf(theme: string, m: Made, seed: string): Twist | undefined {
+function twistOf(theme: string, m: Made, seed: string, anyLevel = false): Twist | undefined {
   const r = rngOf(seed)
   const base = numsOf(m.body.text)
   const spots = r.shuffle(m.draws.map((_, i) => i).filter((i) => m.draws[i].free && m.draws[i].hi > m.draws[i].lo))
@@ -1611,8 +1769,9 @@ function twistOf(theme: string, m: Made, seed: string): Twist | undefined {
       if (b.form !== m.body.form || b.answer === m.body.answer || changed.length !== base.length) continue
       if (changed.filter((x, i) => x !== base[i]).length !== 1) continue
       const sig = signature(theme, m.level, b)
-      if (seen.has(sig) || doneBefore(b)) continue
-      seen.add(sig)
+      if (seen.has(sig) || doneBefore(b) || (anyLevel && seenAnyLevel(theme, b))) continue
+      if (anyLevel) markAnyLevel(theme, b)
+      else seen.add(sig)
       return { form: b.form, text: b.text, answer: b.answer, unit: b.unit, options: b.options, clock: b.clock, explain: b.explain }
     }
   }
@@ -1622,21 +1781,25 @@ function twistOf(theme: string, m: Made, seed: string): Twist | undefined {
 function planDay(day: string): Puzzle[] {
   const week = weekIndex(day),
     round = Math.min(1, Math.floor(week / THEMES.length))
-  const focus = THEMES[week % THEMES.length]
+  const focus = themeOf(ORDER[week % ORDER.length])
   const w = dayInWeek(day)
+  const lesson = LESSONS[weekStart(day)]?.days[w]
   const out: Puzzle[] = []
-  const build = (slot: string, theme: string, level: number, role: Puzzle['role'], teach?: boolean): Puzzle => {
+  const build = (slot: string, theme: string, level: number, role: Puzzle['role'], teach?: boolean, maker?: Make, show?: boolean): Puzzle => {
     const t = themeOf(theme)
-    const m = make(day, slot, theme, level)
-    const twist = role === 'focus' ? twistOf(theme, m, `${day}:${slot}:twist`) : undefined
-    return { id: `${day}#${slot}`, theme, themeName: t.name, level: m.level, role, idea: t.idea, ...(teach ? { teach } : {}), ...m.body, ...(twist ? { twist } : {}) }
+    const m = maker ? makeLesson(day, slot, theme, level, maker) : make(day, slot, theme, level)
+    if (show) m.body.show = true
+    const twist = role === 'focus' ? twistOf(theme, m, `${day}:${slot}:twist`, !!maker) : undefined
+    const p: Puzzle = { id: `${day}#${slot}`, theme, themeName: t.name, level: m.level, role, idea: t.idea, ...(teach ? { teach } : {}), ...m.body, ...(twist ? { twist } : {}) }
+    return day >= KID_NAMES_FROM ? renameKids(p, rngOf(`${day}:${slot}:kids`).shuffle(KID_NAMES)) : p
   }
   const add = (theme: string, level: number, role: Puzzle['role'], teach?: boolean) => out.push(build(String(out.length), theme, level, role, teach))
   const harder = day >= HARDER_FROM
   const hardest = day >= HARDEST_FROM
-  add(focus.id, hardest ? FOCUS_LEVEL_V3[round][w] : harder ? FOCUS_LEVEL[round][w] : FOCUS_LEVEL_FIRST_DAY[w], 'focus', w === 6)
+  if (lesson) out.push(build('0', focus.id, lesson.level, 'focus', w === 6, lesson.make, lesson.show))
+  else add(focus.id, hardest ? FOCUS_LEVEL_V3[round][w] : harder ? FOCUS_LEVEL[round][w] : FOCUS_LEVEL_FIRST_DAY[w], 'focus', w === 6)
   // 复习：学过的主题里挑最久没练的；第一周用热身题
-  const learned = round > 0 ? THEMES.filter((t) => t.id !== focus.id) : THEMES.slice(0, week)
+  const learned = round > 0 ? THEMES.filter((t) => t.id !== focus.id) : ORDER.slice(0, week).map(themeOf)
   const r = rngOf(`${day}:review`)
   for (let i = 1; i < puzzleCount(day); i++) {
     const used = new Set(out.flatMap((p) => [p.theme, ...(p.alt ? [p.alt.theme] : [])]))
@@ -1644,7 +1807,9 @@ function planDay(day: string): Puzzle[] {
     // 第一周没学过别的；第二周周末只学过一个、已经复习过了：放热身题，不让同一个主题一天出两遍
     if (!pool.length) {
       const warmups = hardest ? WARMUP_V3 : harder ? WARMUP : WARMUP_FIRST_DAY
-      const wu = warmups[(Math.max(0, Math.round((Date.parse(day) - Date.parse(PUZZLE_START)) / 86400000)) + i) % warmups.length]
+      const at = Math.max(0, Math.round((Date.parse(day) - Date.parse(PUZZLE_START)) / 86400000)) + i
+      // 热身题也不和今天已经出过的主题撞（比如本周主题就是间隔，热身就别再来间隔）
+      const wu = [0, 1, 2].map((k) => warmups[(at + k) % warmups.length]).find((x) => !used.has(x.theme)) ?? warmups[at % warmups.length]
       add(wu.theme, wu.level, 'warmup')
       continue
     }
@@ -1680,5 +1845,7 @@ export function puzzlesFor(day: string): Puzzle[] {
 
 /** 这周的主题（任务牌、答题卡上显示） */
 export function themeFor(day: string) {
-  return THEMES[weekIndex(day) % THEMES.length]
+  const t = themeOf(ORDER[weekIndex(day) % ORDER.length])
+  const lesson = LESSONS[weekStart(day)]
+  return lesson ? { ...t, goal: lesson.goal } : t
 }

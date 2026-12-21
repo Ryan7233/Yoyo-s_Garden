@@ -184,3 +184,17 @@ describe('12/17 作业', () => {
     expect(mathHomeworkFor('2026-12-17')?.title).toBe('自主复习 · 数与代数')
   })
 })
+
+describe('12/21 作业', () => {
+  it('自读《乌鸦喝水》三遍（新版“一颗一颗”）带课后词语；数学分享我的一天，有快到几时和几时刚过', () => {
+    const t = recitesFor('2026-12-21')
+    expect(t.map((x) => [x.title, x.kind ?? 'recite', x.goal])).toEqual([['乌鸦喝水', 'read', 3]])
+    expect(t[0].paragraphs).toHaveLength(3)
+    expect(t[0].paragraphs.flat().join('')).toContain('一颗一颗地放进瓶子里')
+    expect(t[0].words?.[0].items).toContain('渐渐')
+    const m = mathHomeworkFor('2026-12-21')
+    expect(m?.title).toBe('分享我的一天 · 用时间说一说')
+    expect(m?.prompts.map((p) => p.clock)).toEqual(['7:00', '6:30', '6:55', '9:05', 'quiz'])
+    expect(recitesFor('2026-12-22').map((x) => x.title)).not.toContain('乌鸦喝水')
+  })
+})

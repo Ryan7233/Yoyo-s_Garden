@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../engine/taskDay'
-import { PUZZLE_START, THEMES, puzzlesFor, themeFor, type Puzzle } from './mathPuzzles'
+import { KID_NAMES, KID_NAMES_FROM, PUZZLE_START, THEMES, puzzlesFor, themeFor, type Puzzle } from './mathPuzzles'
 
 // 一整年：三轮多
 const DAYS = Array.from({ length: 365 }, (_, i) => addDays(PUZZLE_START, i))
@@ -104,6 +104,8 @@ function solve(p: Puzzle): string {
     'group-exchange-back': () => n[0] * n[2],
     'order-pick-two': () => (n[0] * (n[0] - 1)) / 2,
     'gap-saw-time': () => n[0] * (n[1] - 1),
+    'gap-stairs-time': () => n[0] * (n[2] - 1),
+    'gap-saw-each': () => n[1] / (n[0] - 1),
     'logic-rank3': () => chainAnswer(p),
     'logic-rank4': () => chainAnswer(p),
     'logic-same': () => n[0] / 2,
@@ -204,7 +206,7 @@ describe('每日数学思维题', () => {
 
   it('一年里做过的题不再出：同样的说法和数字只出一次（排队前后几人，两个数换过来也算同一道）', () => {
     const mirror = ['queue-front-back', 'queue-rank']
-    const sig = (p: Puzzle) => `${p.form}:${p.text.replace(/\d+/g, '#').replace(/笑笑|淘气|你/g, '某')}:${(mirror.includes(p.form) ? nums(p).sort((a, b) => a - b) : nums(p)).join(',')}`
+    const sig = (p: Puzzle) => `${p.form}:${p.text.replace(/\d+/g, '#').replace(/笑笑|淘气|蘑菇|球球|枝枝|Kiwi|你/g, '某')}:${(mirror.includes(p.form) ? nums(p).sort((a, b) => a - b) : nums(p)).join(',')}`
     const seen = new Map<string, string>()
     for (const p of ALL) {
       expect(seen.get(sig(p)), `${p.id} 和 ${seen.get(sig(p))} 重了：${p.text}`).toBeUndefined()
@@ -224,14 +226,15 @@ describe('每日数学思维题', () => {
     }
   })
 
-  it('一周一个主题，难度一天天往上：周一 ★ → 周六 ★★★★，周日当小老师', () => {
+  it('一周一个主题，难度一天天往上；周日当小老师', () => {
     expect(themeFor('2026-12-15').name).toBe('排队')
-    expect(themeFor('2026-12-21').name).toBe('钟表与时间') // 第二周接学校这周的认钟表
     const week = (mon: string) => Array.from({ length: 7 }, (_, i) => puzzlesFor(addDays(mon, i))[0])
-    const w2 = week('2026-12-21')
-    expect(w2.map((p) => p.theme)).toEqual(Array(7).fill('time'))
-    expect(w2.map((p) => p.level)).toEqual([4, 5, 5, 5, 5, 5, 5])
-    expect(w2.map((p) => !!p.teach)).toEqual([false, false, false, false, false, false, true])
+    // 钟表挪到第三周：★★★★ 起步，周二起 ★★★★★
+    expect(themeFor('2026-12-28').name).toBe('钟表与时间')
+    const w3 = week('2026-12-28')
+    expect(w3.map((p) => p.theme)).toEqual(Array(7).fill('time'))
+    expect(w3.map((p) => p.level)).toEqual([4, 5, 5, 5, 5, 5, 5])
+    expect(w3.map((p) => !!p.teach)).toEqual([false, false, false, false, false, false, true])
     // 她说简单，12/16 起提一档：周三就是 ★★★
     expect(puzzlesFor('2026-12-16')[0]).toMatchObject({ theme: 'queue', level: 3, role: 'focus' })
     // 一轮 10 周学完，第二轮起步 ★★★★
@@ -243,12 +246,12 @@ describe('每日数学思维题', () => {
     expect(puzzlesFor('2026-12-15')[1].role).toBe('warmup')
     // 热身也提了一档：12/16 起没有 ★ 的热身题
     for (const d of DAYS.slice(1, 7)) for (const p of puzzlesFor(d)) if (p.role === 'warmup') expect(p.level, d).toBeGreaterThanOrEqual(2)
-    // 第 4 周（比多少）的复习只能是前 3 周学过的（周末复习不够时用热身题）
+    // 第 4 周（找规律）的复习只能是前 3 周学过的（周末复习不够时用热身题）
     for (let i = 0; i < 7; i++)
-      for (const p of puzzlesFor(addDays('2027-01-04', i)).slice(1)) if (p.role === 'review') expect(['queue', 'time', 'pattern'], p.id).toContain(p.theme)
+      for (const p of puzzlesFor(addDays('2027-01-04', i)).slice(1)) if (p.role === 'review') expect(['queue', 'gap', 'time'], p.id).toContain(p.theme)
     // 第 7、8 周里，前 5 个主题都至少复习到一次
     const reviewed = new Set(DAYS.slice(41, 55).flatMap(puzzlesFor).filter((p) => p.role === 'review').map((p) => p.theme))
-    for (const t of THEMES.slice(0, 5)) expect(reviewed, t.id).toContain(t.id)
+    for (const t of ['queue', 'gap', 'time', 'pattern', 'compare']) expect(reviewed, t).toContain(t)
   })
 
   it('每个主题四个难度都出过；数字都在 20 以内，答案是正整数或在选项里', () => {
@@ -290,7 +293,7 @@ describe('每日数学思维题', () => {
   })
 
   it('提示和讲解里的人名都在题目里（不会张冠李戴）', () => {
-    const NAMES = ['笑笑', '淘气', '哥哥', '姐姐', '妹妹', '弟弟', '大熊', '小熊', '小兔', '小猫', '小狗', '小丽', '爸爸', '妈妈']
+    const NAMES = ['笑笑', '淘气', '蘑菇', '球球', '枝枝', 'Kiwi', '哥哥', '姐姐', '妹妹', '弟弟', '大熊', '小熊', '小兔', '小猫', '小狗', '小丽', '爸爸', '妈妈']
     for (const p of ALL) for (const name of NAMES) {
       if ((p.hint + p.explain).includes(name) && !p.text.includes(name)) expect(`${p.form}：${p.hint} ${p.explain}`, p.text).not.toContain(name)
     }
@@ -318,5 +321,52 @@ describe('每日数学思维题', () => {
       if (p.form === 'group-share') expect(p.picture!.split(' ').length).toBe(Number(p.answer))
       if (p.form === 'group-chicken-rabbit') expect(pic.filter((c) => c === '🐰' || c === '🐶' || c === '🐱').length).toBe((nums(p)[1] - 2 * nums(p)[0]) / 2)
     }
+  })
+})
+
+describe('12/21 这周重新学“锯木头”：上周 9 分钟锯 4 段那道不会', () => {
+  const week = Array.from({ length: 7 }, (_, i) => puzzlesFor(addDays('2026-12-21', i))[0])
+  it('主题换成间隔，钟表往后挪；之前做过的题不变', () => {
+    expect(themeFor('2026-12-21')).toMatchObject({ id: 'gap', goal: expect.stringContaining('锯一次') })
+    expect(week.map((p) => p.theme)).toEqual(Array(7).fill('gap'))
+    expect(puzzlesFor('2026-12-20')[0].theme).toBe('queue')
+  })
+  it('一天一步：看着图数 → 倒过来数 → 自己画 → 加时间 → 爬楼梯 → 求每次多久 → 上周那种题', () => {
+    expect(week.map((p) => p.level)).toEqual([1, 2, 2, 3, 4, 4, 5])
+    expect(week.map((p) => !!p.show)).toEqual([true, true, false, false, false, false, false])
+    expect(week[0].form).toBe('gap-saw-count')
+    expect(week[1].form).toBe('gap-saw')
+    expect(['gap-rope', 'gap-saw', 'gap-saw-count']).toContain(week[2].form)
+    expect(week.slice(3).map((p) => p.form)).toEqual(['gap-saw-time', 'gap-stairs-time', 'gap-saw-each', 'gap-rate-saw'])
+    expect(week[6].teach).toBe(true)
+  })
+  it('看着图数的那两天，图和答案对得上', () => {
+    expect([...week[0].picture!].filter((c) => c === '🪵').length).toBe(Number(week[0].answer))
+    expect([...week[1].picture!].filter((c) => c === '🪚').length).toBe(Number(week[1].answer))
+  })
+  it('排队题的讲解从画的圈接到算式', () => {
+    const qs = ALL.filter((p) => p.form === 'queue-front-back' || p.form === 'queue-rank')
+    expect(qs.length).toBeGreaterThan(0)
+    for (const q of qs) expect(q.explain).toContain('你画的圈可以分成三堆')
+  })
+})
+
+describe('题目里的人：12/21 起换成她认识的小伙伴', () => {
+  const text = (p: Puzzle) => JSON.stringify(p)
+  it('12/21 起不再出现淘气、笑笑、小丽；之前做过的题不变', () => {
+    for (const p of ALL) {
+      if (p.id >= KID_NAMES_FROM) expect(text(p), p.id).not.toMatch(/淘气|笑笑|小丽/)
+      else expect(text(p), p.id).not.toMatch(new RegExp(KID_NAMES.join('|')))
+    }
+    expect(puzzlesFor('2026-12-15')[0].text).toMatch(/淘气|笑笑|你/)
+  })
+  it('四个小伙伴都会出现；三个人的题是三个不同的名字', () => {
+    const later = ALL.filter((p) => p.id >= KID_NAMES_FROM)
+    for (const n of KID_NAMES) expect(later.some((p) => p.text.includes(n)), n).toBe(true)
+    // 一道题里淘气、笑笑、小丽换成三个不同的名字
+    for (const p of later.filter((x) => x.form === 'cmp-chain')) expect(KID_NAMES.filter((n) => p.text.includes(n)), p.text).toHaveLength(3)
+  })
+  it('题目里不用“他”“她”指一个人（不知道小伙伴是男是女）', () => {
+    for (const p of ALL.filter((x) => x.id >= KID_NAMES_FROM)) expect(p.text + p.hint + p.explain, p.id).not.toMatch(/[他她](?!们)/)
   })
 })

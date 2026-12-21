@@ -5,10 +5,12 @@ export function parseClock(time: string): { h: number; m: number } {
   return { h: ((h - 1) % 12 + 12) % 12 + 1, m }
 }
 
-/** 课本的读法：7 时、8 时半 */
+/** 课本的读法：7 时、8 时半；不是整时半时的（家庭作业里画的）说“快到 7 时”“9 时刚过” */
 export function clockName(time: string): string {
   const { h, m } = parseClock(time)
-  return m === 30 ? `${h} 时半` : `${h} 时`
+  if (m === 30) return `${h} 时半`
+  if (m === 0) return `${h} 时`
+  return m > 30 ? `快到 ${h === 12 ? 1 : h + 1} 时` : `${h} 时刚过`
 }
 
 /** 两根针指在哪里：整时分针指 12，半时分针指 6、时针在两个数中间 */

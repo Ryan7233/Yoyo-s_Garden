@@ -187,6 +187,8 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
       {p.role === 'challenge' && !done.ok && <p className="hint">最难的一道，可能是还没学到的题。想挑战就做，不做也能交。</p>}
       {done.twistOk || done.ok ? null : <span className="puzzle-stage">第一关：我来试试</span>}
       <p className="puzzle-text">{p.text}</p>
+      {/* 刚开始学的题：图就画在题目下面，先看着图数 */}
+      {p.show && p.picture && <p className="puzzle-picture puzzle-picture-big">{p.picture}</p>}
       <button className="btn btn-ghost puzzle-listen" onClick={() => listen(p.text)}>🔊 读不懂？听一遍</button>
       {p.clock && <div className="math-clock"><ClockFace time={p.clock} size={170} /></div>}
 
