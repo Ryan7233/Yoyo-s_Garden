@@ -62,6 +62,8 @@
 .eton-picture.land { background: var(--cream-2); }
 .eton-picture.water { background: var(--sky-light); }
 .eton-picture.air { background: var(--lavender-light); }
+.eton-picture.kinds { background: var(--mint-light); }
+.eton-picture.parts { background: var(--coin-light); }
 .eton-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: var(--sp-3); border-radius: var(--r-m); background: var(--cream); }
 .eton-clock-time { font-size: var(--fs-l); font-weight: 800; color: var(--text-soft); }
 .eton-clock .eton-say { width: 100%; }
@@ -118,6 +120,11 @@
 .eton-sort-box.land { background: var(--cream-2); }
 .eton-sort-box.water { background: var(--sky-light); }
 .eton-sort-box.air { background: var(--lavender-light); }
+.eton-sort-box.root { background: var(--wood-light); }
+.eton-sort-box.leaf { background: var(--mint-light); }
+.eton-sort-box.flower { background: var(--coin-light); }
+.eton-sort-box.fruit { background: var(--primary-light); }
+.eton-sort-box.seed { background: var(--cream-2); }
 .eton-sort-box.ready { border-color: var(--primary-dark); }
 .eton-sort-in { display: flex; flex-wrap: wrap; gap: 6px; }
 .eton-sort-done { font-family: var(--font-en); padding: 4px 12px; border-radius: var(--r-pill); background: var(--paper); font-size: var(--fs-m); font-weight: 700; }

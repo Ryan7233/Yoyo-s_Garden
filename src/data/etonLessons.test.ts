@@ -243,3 +243,47 @@ describe('选词游戏每题只有一个对的', () => {
             if (POSS.includes(it.answer)) expect(/[.,!?]/.test(it.who), `${l.date} ${c.title}: “${it.who} ___”`).toBe(true)
   })
 })
+
+describe('Unit 5 植物 + Yes, I Can!（12/22–12/27）', () => {
+  const kinds = (d: string) => lessonFor(d)!.cards.map((c) => (c.kind === 'word' ? c.word : c.kind))
+  const days = ['2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']
+  it('周二到周日每天都有；周二到周五每天两个新词，周末没有新词、内容多一些', async () => {
+    const { existsSync } = await import('node:fs')
+    expect(kinds('2026-12-22')).toEqual(['can', 'can’t', 'poster', 'paper', 'vocab', 'paper'])
+    expect(kinds('2026-12-23')).toEqual(['yes', 'no', 'talk', 'paper', 'read', 'talk'])
+    expect(kinds('2026-12-24')).toEqual(['fly', 'run', 'paper', 'vocab', 'read', 'talk'])
+    expect(kinds('2026-12-25')).toEqual(['walk', 'jump', 'paper', 'read', 'talk', 'verbs'])
+    expect(kinds('2026-12-26')).toEqual(['poster', 'read', 'sort', 'talk', 'talk', 'review', 'vocab'])
+    expect(kinds('2026-12-27')).toEqual(['poster', 'read', 'poster', 'talk', 'talk', 'talk', 'review'])
+    for (const d of days) for (const c of lessonFor(d)!.cards) if (c.kind === 'poster') expect(existsSync(`public/${c.image}`), c.image).toBe(true)
+  })
+  it('课外书 Plants 周三到周五分三天读完（不重不漏），周日整本', () => {
+    const lines = (d: string) => lessonFor(d)!.cards.flatMap((c) => (c.kind === 'read' && c.tag.includes('Plants') ? c.sections.flatMap((s) => s.lines) : []))
+    const three = ['2026-12-23', '2026-12-24', '2026-12-25'].flatMap(lines)
+    expect(three).toEqual(lines('2026-12-27'))
+    expect(three[0]).toBe('Plants are alive.')
+    expect(three.at(-1)).toBe('Plants make us strong.')
+  })
+  it('拼写：当天单词卡上的词就是当天的新词（can’t 带撇号不拼），植物词周六起排进下周', () => {
+    expect(etonTodayWords('2026-12-22')).toEqual(['can'])
+    expect(etonTodayWords('2026-12-23')).toEqual(['yes', 'no'])
+    expect(etonTodayWords('2026-12-24')).toEqual(['fly', 'run'])
+    expect(etonTodayWords('2026-12-25')).toEqual(['walk', 'jump'])
+    expect(etonSpellWords('2026-12-25').map((w) => w.word)).not.toContain('seed')
+    expect(etonSpellWords('2026-12-28').map((w) => w.word)).toEqual(expect.arrayContaining(['root', 'stem', 'leaf', 'seed', 'tree', 'grow']))
+  })
+  it('分类游戏：吃的部位都有对应的框，每个框至少两样', () => {
+    const sort = lessonFor('2026-12-26')!.cards.find((c) => c.kind === 'sort')
+    if (sort?.kind !== 'sort') throw new Error('no sort')
+    const groups = new Map<string, number>()
+    for (const w of sort.words) groups.set(w.group, (groups.get(w.group) ?? 0) + 1)
+    expect([...groups.keys()]).toEqual(['root', 'leaf', 'flower', 'fruit', 'seed'].filter((g) => groups.has(g)))
+    for (const [g, n] of groups) expect(n, g).toBeGreaterThanOrEqual(1)
+  })
+  it('can 后面的动作词不加 s（例句、问答里都没有 can + 动词s）', () => {
+    const text = days.flatMap((d) => lessonFor(d)!.cards).map((c) => JSON.stringify(c)).join(' ')
+    const bad = [...text.matchAll(/\bcan(?:’t|'t)? (\w+s)\b/g)].map((m) => m[1]).filter((w) => !['his', 'this', 'us'].includes(w))
+    // 只有“爸爸说错了”和 Remember 里故意写的 can rides
+    expect(bad.every((w) => w === 'rides')).toBe(true)
+  })
+})

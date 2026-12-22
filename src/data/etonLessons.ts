@@ -73,21 +73,29 @@ export interface ReviewCard {
   words: { word: string; sentence: string; zh?: string }[]
 }
 
-/** 一组新词带图：点一下听“词 + 句子”，按陆地 / 天空 / 水分组 */
+/** 一组新词带图：点一下听“词 + 句子”，按组分（陆地 / 天空 / 水；植物的种类 / 部位；吃的是哪个部位） */
 export interface LandWord {
   word: string
   icon: string
   sentence: string
-  group: 'land' | 'air' | 'water'
+  group: (typeof PLACE_GROUPS)[number]['id']
 }
 
 const PLACE_GROUPS = [
   { id: 'land', en: 'Land', icon: '⛰️', zh: '陆地' },
   { id: 'air', en: 'Air', icon: '☁️', zh: '天空' },
   { id: 'water', en: 'Water', icon: '💧', zh: '水' },
+  // Unit 5 A World of Plants
+  { id: 'kinds', en: 'Kinds of Plants', icon: '🌱', zh: '植物的种类' },
+  { id: 'parts', en: 'Parts of a Plant', icon: '🌿', zh: '植物的部位' },
+  { id: 'root', en: 'Roots', icon: '🥕', zh: '根' },
+  { id: 'leaf', en: 'Leaves', icon: '🍃', zh: '叶' },
+  { id: 'flower', en: 'Flowers', icon: '🌼', zh: '花' },
+  { id: 'fruit', en: 'Fruits', icon: '🍎', zh: '果实' },
+  { id: 'seed', en: 'Seeds', icon: '🌰', zh: '种子' },
 ] as const
 
-/** 这组词用到的分组，按 Land → Air → Water 的顺序 */
+/** 这组词用到的分组，按上面的顺序 */
 export function groupsOf(words: LandWord[]) {
   return PLACE_GROUPS.filter((g) => words.some((w) => w.group === g.id))
 }
@@ -618,6 +626,221 @@ const WHICH_WORD = poster(
   ['He is riding a bike.', 'This is his bike.', 'You are wearing a hat.', 'This is your hat.', 'The shoes are over there.', 'Those are their shoes.'],
   '老师说班上常搞混这几组。上下两句一起读：he 是“他”，his 是“他的”。',
 )
+
+// ---- 12/22–12/27：主教材 Unit 5 A World of Plants + Sight Word Key Unit 5 Yes, I Can! ----
+// 老师的作业：① 看老师发的图把植物讲一遍（Tell me all about plants，下次课前可以录视频）② 读课外书 Plants（Science A–Z）
+// ③ 复习前面单元的词；Review Test 第二页没做完的补完 ④ Unit 5 练习册上的造句没写完的写完，自己造句、检查拼写（10 号视频）。
+// 课本第 36 页：Key Words（grass、trees、flowers、vegetables；flower、fruit、leaf、stem、roots），Power Verbs（grow、live、hold），
+// Word Families（roots / stems 粗细，leaves 大小，fruits 有没有，seeds 大小）。课外书 Plants 按 PDF 逐页录入。
+// 每天：周二到周五各学两个 Unit 5 的词（就是当天拼写的新词）+ 一点植物；周六多一些；周日把一周串起来、录复述视频。
+const AT5 = 'American Textbook · Unit 5'
+const U5 = 'Sight Word Key · Unit 5'
+const PLANTS_BOOK = 'Extra Book · Plants'
+
+/** 课本第 36 页的词，例句用课外书 Plants 第 6–8 页的句子 */
+const PLANT_WORDS: LandWord[] = [
+  { word: 'grass', icon: '🌾', sentence: 'Grass has soft stems.', group: 'kinds' },
+  { word: 'trees', icon: '🌳', sentence: 'Trees have hard stems.', group: 'kinds' },
+  { word: 'flowers', icon: '🌸', sentence: 'Flowers make seeds.', group: 'kinds' },
+  { word: 'vegetables', icon: '🥬', sentence: 'We grow vegetables in our garden.', group: 'kinds' },
+  { word: 'roots', icon: '🥕', sentence: 'Roots take in water.', group: 'parts' },
+  { word: 'stem', icon: '🌱', sentence: 'The stem carries water from the roots to the leaves.', group: 'parts' },
+  { word: 'leaf', icon: '🍃', sentence: 'Leaves get sunlight and make food.', group: 'parts' },
+  { word: 'flower', icon: '🌼', sentence: 'Flowers make fruit and seeds.', group: 'parts' },
+  { word: 'fruit', icon: '🍓', sentence: 'Fruits hold seeds.', group: 'parts' },
+]
+
+/** 我们吃植物的哪个部位（老师的复述图第 3、4 步） */
+const PARTS_WE_EAT: LandWord[] = [
+  { word: 'carrot', icon: '🥕', sentence: 'A carrot is a root.', group: 'root' },
+  { word: 'sweet potato', icon: '🍠', sentence: 'We eat the root of a sweet potato.', group: 'root' },
+  { word: 'lettuce', icon: '🥬', sentence: 'We eat the leaves of lettuce.', group: 'leaf' },
+  { word: 'spinach', icon: '🌿', sentence: 'We eat the leaves of spinach.', group: 'leaf' },
+  { word: 'broccoli', icon: '🥦', sentence: 'We eat the flower buds of broccoli.', group: 'flower' },
+  { word: 'apple', icon: '🍎', sentence: 'An apple is a fruit.', group: 'fruit' },
+  { word: 'pear', icon: '🍐', sentence: 'A pear is a fruit.', group: 'fruit' },
+  { word: 'strawberry', icon: '🍓', sentence: 'A strawberry is a fruit.', group: 'fruit' },
+  { word: 'corn', icon: '🌽', sentence: 'We eat the seeds of corn.', group: 'seed' },
+  { word: 'peanuts', icon: '🥜', sentence: 'Peanuts are seeds.', group: 'seed' },
+]
+
+/** 课外书 Plants（Science A–Z）：按书页逐句录入，正文在前，图片说明放在后面 */
+const PLANTS_TEXT: ReadCard['sections'] = [
+  {
+    label: 'p.3–5 What do plants need?',
+    lines: ['Plants are alive.', 'What do plants need?', 'Plants need a place to grow.', 'Plants grow in different places.', 'They grow on land.', 'They grow in water.', 'Plants need air and light.', 'They need water.'],
+    words: [{ word: 'alive', note: '活的' }, { word: 'need', note: '需要' }, { word: 'different', note: '不同的' }, { word: 'light', note: '光' }],
+  },
+  {
+    label: 'p.6–8 Roots and stems',
+    lines: ['Plants have parts.', 'Roots dig into soil.', 'Roots keep plants in place.', 'Roots find water.', 'Stems hold leaves.', 'Stems bring water to leaves.', 'The Sun shines on leaves.'],
+    words: [{ word: 'part', note: '部分' }, { word: 'soil', note: '土' }, { word: 'in place', note: '站稳，不倒' }, { word: 'shine', note: '照' }],
+  },
+  {
+    label: 'p.9–10 Leaves',
+    lines: ['Some leaves are big.', 'Some leaves are small.', 'Some leaves are long and thin.', 'Some leaves are large and flat.'],
+    words: [{ word: 'thin', note: '细的' }, { word: 'large', note: '大的' }, { word: 'flat', note: '平的' }],
+  },
+  {
+    label: 'p.11–13 Seeds',
+    lines: ['Flowers make seeds.', 'Some seeds are big.', 'Some seeds are tiny.', 'Some seeds are in fruit.', 'Some seeds are in nuts.', 'Plants grow from seeds.'],
+    words: [{ word: 'tiny', note: '很小的' }, { word: 'nut', note: '坚果' }],
+  },
+  {
+    label: 'p.14–16 Animals and us',
+    lines: ['Animals need food.', 'Many animals eat plants.', 'Animals eat leaves.', 'They eat roots and stems.', 'They eat fruits and seeds.', 'We eat plants, too.', 'Plants help us grow.', 'Plants make us strong.'],
+    words: [{ word: 'food', note: '食物' }, { word: 'strong', note: '强壮的' }],
+  },
+]
+const plantsBook = (from: number, to: number, tip: string): ReadCard => ({ kind: 'read', title: 'Plants', tag: PLANTS_BOOK, tip, sections: PLANTS_TEXT.slice(from, to) })
+
+/** 读完合上书说：每一段两三个问题，答案都在书里 */
+const BOOK_Q = {
+  need: [
+    { q: 'Are plants alive?', a: 'Yes. Plants are alive.' },
+    { q: 'Where do plants grow?', a: 'They grow on land. They grow in water.' },
+    { q: 'What do plants need?', a: 'Plants need air, light and water.' },
+  ],
+  roots: [
+    { q: 'What do roots do?', a: 'Roots dig into soil. They keep plants in place. They find water.' },
+    { q: 'What do stems do?', a: 'Stems hold leaves. Stems bring water to leaves.' },
+    { q: 'Is a carrot a root?', a: 'Yes. A carrot is a root.' },
+  ],
+  leaves: [
+    { q: 'Are all leaves big?', a: 'No. Some leaves are big. Some leaves are small.' },
+    { q: 'What do flowers make?', a: 'Flowers make seeds.' },
+    { q: 'Where are seeds?', a: 'Some seeds are in fruit. Some seeds are in nuts.' },
+    { q: 'What do plants grow from?', a: 'Plants grow from seeds.' },
+  ],
+  animals: [
+    { q: 'What do many animals eat?', a: 'Many animals eat plants.' },
+    { q: 'Do we eat plants, too?', a: 'Yes. We eat plants, too.' },
+    { q: 'How do plants help us?', a: 'Plants help us grow. Plants make us strong.' },
+  ],
+}
+
+/** 老师发的复述图：照着图的四步讲 */
+const RETELL_POSTER = (tip: string): PosterCard => ({
+  kind: 'poster',
+  title: 'Tell Me All About Plants',
+  tag: `${AT5} · Teacher’s picture`,
+  image: 'eton/u5-plants-retell.jpg',
+  lines: ['First, meet Scott.', 'Scott grows many plants in his garden.', 'Next, look at the plant parts.', 'Most plants have roots, stems and leaves.', 'Then, name the parts we eat.', 'Finally, name fruits and seeds.'],
+  tip,
+})
+
+/** 复述提示：每一步说一两句，用自己的话也行 */
+const PLANTS_RETELL: ReadCard = {
+  kind: 'read',
+  title: 'Tell Me All About Plants',
+  tag: `${AT5} · Retell`,
+  tip: '指着老师的图，一步一步讲。每步说一两句，用自己的话也可以。卡住了再看下面的提示。',
+  sections: [
+    { label: '1 First', lines: ['Scott grows many plants in his garden.', 'Plants can be big or small.', 'Grass, vegetables and trees are plants.'] },
+    { label: '2 Next', lines: ['Most plants have roots, stems and leaves.', 'Many plants have flowers.', 'Fruits grow from flowers and hold seeds.'] },
+    { label: '3 Then', lines: ['We eat the roots of carrots and radishes.', 'We eat the stems of asparagus.', 'We eat the leaves of lettuce and cabbage.', 'We eat the flower buds of broccoli and cauliflower.'] },
+    { label: '4 Finally', lines: ['Apples, pears and strawberries are fruits.', 'Corn, rice and peanuts are seeds.'] },
+  ],
+}
+
+/** Sight Word Key Unit 5 的 8 个词（老师海报：can · can’t · yes · no · fly · run · walk · jump） */
+const U5_WORDS: { word: string; sentence: string }[] = [
+  { word: 'can', sentence: 'I can jump.' },
+  { word: 'can’t', sentence: 'I can’t fly.' },
+  { word: 'yes', sentence: 'Yes, I can.' },
+  { word: 'no', sentence: 'No, I can’t.' },
+  { word: 'fly', sentence: 'A bird can fly.' },
+  { word: 'run', sentence: 'A dog can run fast.' },
+  { word: 'walk', sentence: 'A turtle can walk slowly.' },
+  { word: 'jump', sentence: 'A rabbit can jump.' },
+]
+
+const U5_CARD: Record<string, WordCard> = {
+  can: {
+    kind: 'word', word: 'can', tag: U5, meaning: '能，会', spell: ['C', 'A', 'N'],
+    tip: 'can + an action word: I can run. She can run. 后面的动作词不加 s！',
+    family: [{ head: 'c', tail: 'an' }, { head: 'm', tail: 'an' }, { head: 'f', tail: 'an' }, { head: 'r', tail: 'an' }],
+    sentences: ['I can jump.', 'A bird can fly.', 'Mia can ride a bike.'],
+    remember: { say: 'She can ride.', not: 'She can rides.' },
+  },
+  'can’t': {
+    kind: 'word', word: 'can’t', tag: U5, meaning: '不能，不会', spell: ['C', 'A', 'N', '’', 'T'],
+    tip: 'can’t = can not 🙅 撇号别忘了。',
+    sentences: ['I can’t fly.', 'A penguin can’t fly.', 'Leo can’t ride a bike yet.'],
+    remember: { say: 'I can’t fly.', not: 'I don’t can fly.' },
+  },
+  yes: {
+    kind: 'word', word: 'yes', tag: U5, meaning: '是的，对', spell: ['Y', 'E', 'S'],
+    tip: 'Can you jump? 👍 Yes, I can.',
+    sentences: ['Yes, I can.', 'Yes, she can.', 'Yes, it is.'],
+  },
+  no: {
+    kind: 'word', word: 'no', tag: U5, meaning: '不，不是', spell: ['N', 'O'],
+    tip: 'Can you fly? 👎 No, I can’t.',
+    family: [{ head: 'n', tail: 'o' }, { head: 'g', tail: 'o' }, { head: 's', tail: 'o' }],
+    sentences: ['No, I can’t.', 'No, he can’t.', 'No, thank you.'],
+    remember: { say: 'No, I can’t.', not: 'No, I can.' },
+  },
+  fly: {
+    kind: 'word', word: 'fly', tag: U5, meaning: '飞', spell: ['F', 'L', 'Y'],
+    tip: 'The y says “eye”, like my and by. 🐦',
+    family: [{ head: 'fl', tail: 'y' }, { head: 'm', tail: 'y' }, { head: 'b', tail: 'y' }, { head: 'cr', tail: 'y' }],
+    sentences: ['A bird can fly.', 'Can you fly?', 'A penguin can’t fly.'],
+  },
+  run: {
+    kind: 'word', word: 'run', tag: U5, meaning: '跑', spell: ['R', 'U', 'N'],
+    tip: 'r-u-n 🏃 和 sun、fun 押韵。',
+    family: [{ head: 'r', tail: 'un' }, { head: 's', tail: 'un' }, { head: 'f', tail: 'un' }, { head: 'b', tail: 'un' }],
+    sentences: ['I can run fast.', 'A dog can run fast.', 'Can you run?'],
+  },
+  walk: {
+    kind: 'word', word: 'walk', tag: U5, meaning: '走，走路', spell: ['W', 'A', 'L', 'K'],
+    tip: 'The l is quiet 🤫 walk 听起来像 “wok”，写的时候别忘了 l。',
+    family: [{ head: 'w', tail: 'alk' }, { head: 't', tail: 'alk' }, { head: 'ch', tail: 'alk' }],
+    sentences: ['I can walk to school.', 'A turtle can walk slowly.', 'A pig can walk.'],
+  },
+  jump: {
+    kind: 'word', word: 'jump', tag: U5, meaning: '跳', spell: ['J', 'U', 'M', 'P'],
+    tip: 'j-u-m-p 🐰 最后是 m 和 p 两个字母。',
+    family: [{ head: 'j', tail: 'ump' }, { head: 'b', tail: 'ump' }, { head: 'p', tail: 'ump' }],
+    sentences: ['A rabbit can jump.', 'Can you jump?', 'I can jump high.'],
+  },
+}
+
+/** 练习册造句（10 号视频：有的小朋友造句没写完）：每天写当天两个词，自己想句子，写完检查拼写 */
+const u5Sentences = (items: [string, string[]][]): PaperCard => ({
+  kind: 'paper',
+  title: `Activity Book · ${items.map(([w]) => w).join(' & ')}`,
+  tag: `${U5} · Make your own sentences`,
+  tip: '老师说练习册上的造句要写完：用新词自己造句，写完对着单词卡检查拼写。先说给爸爸妈妈听，再写。下面是例句，写和它们不一样的更棒。',
+  items: items.map(([w, examples], i) => ({ n: String(i + 1), text: `${w}:`, options: examples })),
+})
+
+const YES_I_CAN = (tip: string): PosterCard => ({
+  kind: 'poster',
+  title: 'Yes, I Can!',
+  tag: `${U5} · Teacher’s poster`,
+  image: 'eton/u5-yes-i-can.jpg',
+  lines: ['Can you jump?', 'Yes, I can.', 'Can you fly?', 'No, I can’t.', 'A bird can fly.', 'A pig can walk.', 'A rabbit can jump.', 'A penguin can’t fly.', 'A turtle can walk slowly.', 'A dog can run fast.', 'I can jump. I can’t fly. Ribbit! I’m a frog!'],
+  tip,
+})
+
+/** 爸爸妈妈故意说错，她来改（植物 + can / can’t） */
+const U5_BE_TEACHER: TalkCard = {
+  kind: 'talk',
+  title: 'Be the Teacher! 爸爸说错了',
+  tag: `${AT5} · ${U5} · Review`,
+  tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。',
+  talk: [
+    { q: 'Daddy says: “A carrot is a fruit.”', a: 'No. A carrot is a root.' },
+    { q: 'Daddy says: “We eat the roots of spinach.”', a: 'No. We eat the leaves of spinach.' },
+    { q: 'Daddy says: “An apple is a flower.”', a: 'No. An apple is a fruit.' },
+    { q: 'Daddy says: “Plants don’t need water.”', a: 'No. Plants need water.' },
+    { q: 'Daddy says: “All seeds are big.”', a: 'No. Some seeds are big. Some seeds are tiny.' },
+    { q: 'Daddy says: “A penguin can fly.”', a: 'No. A penguin can’t fly.' },
+    { q: 'Daddy says: “She can rides a bike.”', a: 'No. She can ride a bike.' },
+  ],
+}
 
 export const ETON_LESSONS: EtonLesson[] = [
   {
@@ -2102,6 +2325,208 @@ export const ETON_LESSONS: EtonLesson[] = [
         ],
       },
       { kind: 'sort', title: 'Land, Air or Water?', tag: `${AT4} · Game`, words: TRANSPORT },
+    ],
+  },
+  {
+    // 新单元第一天：can / can’t + 认识植物的词；老师提醒 Review Test 第二页没写完的补完
+    date: '2026-12-22',
+    title: '12 月 22 日 · 周二',
+    cards: [
+      U5_CARD.can,
+      U5_CARD['can’t'],
+      YES_I_CAN('老师的海报。先读上面的一问一答，再读动物会做什么、不会做什么。读完爸爸妈妈问你 Can you jump? Can you swim?，照自己的情况答 Yes, I can. 或 No, I can’t.'),
+      u5Sentences([['can', ['I can swim.', 'My mom can drive a car.']], ['can’t', ['I can’t fly.', 'A fish can’t walk.']]]),
+      {
+        kind: 'vocab',
+        title: 'A World of Plants',
+        tag: `${AT5} · Key Words · p.36`,
+        tip: '新单元：植物的世界。今天“学一学”，点着听一遍。后天换“看图说”和“自己读”。',
+        words: PLANT_WORDS,
+      },
+      {
+        kind: 'paper',
+        title: 'Review Test 1 · 第二页',
+        tag: `${RT1} · p.28`,
+        tip: '老师提醒：Review Test 第二页（p.28 的 C、D）没写完的要写完。上周在 App 里做过（12/17、12/18），翻开书看看是不是都写在书上了，空着的今天补上。都写好了就直接打勾。',
+        items: [],
+      },
+    ],
+  },
+  {
+    date: '2026-12-23',
+    title: '12 月 23 日 · 周三',
+    cards: [
+      U5_CARD.yes,
+      U5_CARD.no,
+      {
+        kind: 'talk',
+        title: 'Who Am I?',
+        tag: `${U5} · Game`,
+        tip: '轮流出谜语：说两句 I can… I can’t…，对方猜是什么动物。最后一题你自己编一个考爸爸妈妈！',
+        talk: [
+          { q: 'I can jump. I can’t fly. Ribbit! Who am I?', a: 'You are a frog!' },
+          { q: 'I can fly. I can sing. Who am I?', a: 'You are a bird!' },
+          { q: 'I can swim. I can’t walk. Who am I?', a: 'You are a fish!' },
+          { q: 'I can walk slowly. I can’t run fast. Who am I?', a: 'You are a turtle!' },
+          { q: 'Now you make one!', a: 'I can ___. I can’t ___. Who am I?' },
+        ],
+      },
+      u5Sentences([['yes', ['Yes, I can swim.', 'Yes, it is my book.']], ['no', ['No, I can’t fly.', 'No, it is not my cup.']]]),
+      plantsBook(0, 1, '老师留的课外书，分三天读完。今天第 3–5 页：植物需要什么。先每句点一下听，再自己指着读一遍，读完合上书回答下一张。'),
+      { kind: 'talk', title: 'Don’t Look! 合上书说', tag: `${PLANTS_BOOK} · p.3–5`, tip: '合上书，看着爸爸妈妈，用整句回答。先自己说，再点开听。', talk: BOOK_Q.need },
+    ],
+  },
+  {
+    date: '2026-12-24',
+    title: '12 月 24 日 · 周四',
+    cards: [
+      U5_CARD.fly,
+      U5_CARD.run,
+      u5Sentences([['fly', ['A bird can fly.', 'A plane can fly high.']], ['run', ['I can run fast.', 'My dog can run.']]]),
+      {
+        kind: 'vocab',
+        title: 'A World of Plants',
+        tag: `${AT5} · Key Words · p.36`,
+        tip: '先“看图说”：只看图说出英文；再换“自己读”：只看英文读出来。stem 是茎，roots 是根，fruit 是果实。',
+        words: PLANT_WORDS,
+      },
+      plantsBook(1, 3, '课外书第 6–10 页：根、茎、叶。先点着听，再自己读。carrot 就是根哦！'),
+      { kind: 'talk', title: 'Don’t Look! 合上书说', tag: `${PLANTS_BOOK} · p.6–10`, tip: '合上书，用整句回答。', talk: [...BOOK_Q.roots, BOOK_Q.leaves[0]] },
+    ],
+  },
+  {
+    date: '2026-12-25',
+    title: '12 月 25 日 · 周五',
+    cards: [
+      U5_CARD.walk,
+      U5_CARD.jump,
+      {
+        ...u5Sentences([['walk', ['I can walk to school.', 'A pig can walk.']], ['jump', ['A rabbit can jump.', 'I can jump high.']]]),
+        tip: '写完今天这两句，8 个词的造句就都写完啦。翻回去，一句一句对着单词卡检查拼写：can’t 的撇号、walk 里不出声的 l、jump 最后的 mp。',
+      },
+      plantsBook(3, 5, '课外书最后一部分，第 11–16 页：种子、动物和我们。'),
+      { kind: 'talk', title: 'Don’t Look! 合上书说', tag: `${PLANTS_BOOK} · p.11–16`, tip: '合上书，用整句回答。', talk: [...BOOK_Q.leaves.slice(1), ...BOOK_Q.animals] },
+      {
+        kind: 'verbs',
+        title: 'Power Verbs',
+        tag: `${AT5} · Verbs · p.36`,
+        verbs: [
+          { word: 'grow', icon: '🌱', meaning: '种植', sentence: 'I grow plants.' },
+          { word: 'live', icon: '🌵', meaning: '生长，生活', sentence: 'Plants live in many places.' },
+          { word: 'hold', icon: '🍎', meaning: '有，装着', sentence: 'The fruits hold seeds.' },
+        ],
+        talkTitle: 'Ask and answer',
+        talk: [
+          { q: 'What do we grow in our garden?', a: 'We grow beans in our garden.' },
+          { q: 'Where do plants live?', a: 'Plants live in many places.' },
+          { q: 'Where do cacti live?', a: 'Cacti live in the desert.' },
+          { q: 'What does an apple hold?', a: 'An apple holds seeds.' },
+        ],
+        remember: { say: 'An apple holds seeds.', not: 'An apple hold seeds.' },
+      },
+    ],
+  },
+  {
+    // 周末多一点：练复述（周日录视频）、分类游戏、Word Families、真的种一颗豆子、复习上一单元的词
+    date: '2026-12-26',
+    title: '12 月 26 日 · 周六',
+    cards: [
+      RETELL_POSTER('老师的作业：看着这张图把植物讲一遍，下次上课前可以录个视频发给老师。今天先练，明天录。'),
+      PLANTS_RETELL,
+      { kind: 'sort', title: 'Which Part Do We Eat?', tag: `${AT5} · Game`, words: PARTS_WE_EAT },
+      {
+        kind: 'talk',
+        title: 'Some Are Thick, Some Are Thin',
+        tag: `${AT5} · Word Families · p.36`,
+        tip: '课本上的说法：Some … are …，Some … are …。说的时候比划一下：粗、细、大、小。',
+        talk: [
+          { q: 'Roots: thick or thin?', a: 'Some roots are thick. Some roots are thin.' },
+          { q: 'Stems: thick or thin?', a: 'Some stems are thick. Some stems are thin.' },
+          { q: 'Leaves: big or little?', a: 'Some leaves are big. Some leaves are little.' },
+          { q: 'Do all plants have fruits?', a: 'Some plants have fruits. Some plants do not have fruits.' },
+          { q: 'Seeds: big or small?', a: 'Some seeds are big. Some seeds are small.' },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'Let’s Plant a Seed!',
+        tag: 'At home · Plant a bean',
+        tip: '周末加的：真的种一颗豆子！边做边说 First、Next、Then、Finally。种好放窗台，以后每天看看，用英语说说：Can you see the roots? How many leaves are there?',
+        talk: [
+          { q: 'What do we do first?', a: 'First, dig a hole.' },
+          { q: 'What do we do next?', a: 'Next, put a seed in the hole.' },
+          { q: 'And then?', a: 'Then, cover it with soil.' },
+          { q: 'What do we do finally?', a: 'Finally, water it and watch it grow!' },
+          { q: 'What does it need to grow?', a: 'It needs water, light and air.' },
+        ],
+      },
+      {
+        kind: 'review',
+        title: 'Plant Words',
+        tag: `${AT5} · Spelling`,
+        tip: '这周学的植物词。下周的拼写会从这几个里出，先点着听、说说意思。',
+        words: [
+          { word: 'root', zh: '根', sentence: 'A carrot is a root.' },
+          { word: 'stem', zh: '茎', sentence: 'Stems hold leaves.' },
+          { word: 'leaf', zh: '叶子', sentence: 'The leaf is green.' },
+          { word: 'seed', zh: '种子', sentence: 'Plants grow from seeds.' },
+          { word: 'tree', zh: '树', sentence: 'Trees have hard stems.' },
+          { word: 'grow', zh: '生长，种', sentence: 'We grow beans in our garden.' },
+        ],
+      },
+      {
+        kind: 'vocab',
+        title: 'Transportation Words',
+        tag: `${AT4} · Review the words`,
+        tip: '老师说要复习前面单元的词。直接用“自己读”：只看英文读出来，读不出的再点开。',
+        words: TRANSPORT,
+      },
+    ],
+  },
+  {
+    // 周日把一周串起来：录复述视频、整本书自己读、植物问答、爸爸说错了、can 的问答、默写 Unit 5 的词
+    date: '2026-12-27',
+    title: '12 月 27 日 · 周日',
+    cards: [
+      RETELL_POSTER('录视频给老师：看着图，一口气从 First 讲到 Finally。卡住了可以看昨天的提示，但先自己试。'),
+      plantsBook(0, 5, '整本课外书自己读，这次先不点听，卡住了再点。读得慢没关系，读对最重要。'),
+      {
+        kind: 'poster',
+        title: 'A World of Plants',
+        tag: `${AT5} · Lesson recap`,
+        image: 'eton/u5-plants-recap.jpg',
+        lines: ['Roots and stems can be thick or thin.', 'Leaves and seeds can be big or small.', 'We grow beans in our garden.', 'Cacti live in the desert.', 'An apple holds seeds.'],
+        tip: '这周学的都在这张图上。看着图回答下一张的问题。',
+      },
+      {
+        kind: 'talk',
+        title: 'All About Plants · 不看书',
+        tag: `${AT5} · Review`,
+        tip: '合上书，一题一题用整句答。下次上课老师可能会问！',
+        talk: [
+          { q: 'What kinds of plants do you know?', a: 'Grass, trees, flowers and vegetables are plants.' },
+          { q: 'What are the parts of a plant?', a: 'Roots, stems, leaves, flowers and fruits.' },
+          { q: 'What do plants need?', a: 'Plants need air, light and water.' },
+          { q: 'What do roots do?', a: 'Roots take in water. They keep plants in place.' },
+          { q: 'Which part of a carrot do we eat?', a: 'We eat the root.' },
+          { q: 'What do plants grow from?', a: 'Plants grow from seeds.' },
+        ],
+      },
+      U5_BE_TEACHER,
+      {
+        kind: 'talk',
+        title: 'What Can You Do?',
+        tag: `${U5} · Handout`,
+        tip: '老师发的 Unit 5 讲义：问“会不会”用 Can…?；问“会什么”用 What can…?；问“谁会”用 Who can…?；说原因用 because，“会…但不会…”用 but。',
+        talk: [
+          { q: 'What can you do?', a: 'I can sing and dance.' },
+          { q: 'Who can ride a bike?', a: 'I can.' },
+          { q: 'Can you ride a bike and fly a kite?', a: 'I can ride a bike, but I can’t fly a kite.' },
+          { q: 'Can you lift the big bowl?', a: 'No, I can’t lift it because it’s too heavy.' },
+          { q: 'Can you help me make a kite?', a: 'Yes, I can. What can I do?' },
+        ],
+      },
+      { kind: 'review', title: 'My 8 Words', tag: 'Unit 5 · Dictation', tip: '这周 8 个词，请爸爸妈妈报，写在本子上，写完对答案。', words: U5_WORDS },
     ],
   },
 ]
