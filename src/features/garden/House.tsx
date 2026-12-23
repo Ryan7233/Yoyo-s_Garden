@@ -4,7 +4,7 @@ const INK = '#5B4366'
  * 圆润的童话小屋：轻微俯视的 3/4 视角，屋顶有顶面和侧面厚度，
  * 屋檐下有阴影，门窗略微内凹，门前有台阶。屋顶用孩子选的颜色。
  */
-export function House({ roof, size, fluid }: { roof: string; size?: number; fluid?: boolean }) {
+export function House({ roof, size, fluid, snow }: { roof: string; size?: number; fluid?: boolean; snow?: boolean }) {
   const roofSide = `color-mix(in srgb, ${roof} 70%, #4a2a3c)`
   const roofTop = `color-mix(in srgb, ${roof} 82%, #ffffff)`
   return (
@@ -34,6 +34,13 @@ export function House({ roof, size, fluid }: { roof: string; size?: number; flui
       {/* 屋顶顶面高光 + 瓦片线 */}
       <path d="M74 18 L30 58" stroke={roofTop} strokeWidth={6} strokeLinecap="round" opacity={0.9} />
       <path d="M40 52 Q52 48 60 52 M56 40 Q66 36 74 40 M72 30 Q80 26 86 30 M84 44 Q94 40 102 44 M66 56 Q78 52 88 56 M96 58 Q106 54 114 58" fill="none" stroke={INK} strokeOpacity={0.22} strokeWidth={2.5} strokeLinecap="round" />
+      {snow && (
+        <g fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round">
+          <path d="M80 9 L150 51 Q151 56 146 55 Q136 55 132 49 Q124 50 119 42 Q110 43 104 34 Q95 34 90 25 Q83 25 80 18 Z" fill="#E6F0F8" />
+          <path d="M78 9 Q72 7 66 13 L30 46 Q30 53 38 50 Q42 57 50 50 Q55 44 60 50 Q66 56 71 46 Q77 38 83 46 Q90 54 95 46 Q101 42 106 43 L84 13 Q82 9 78 9 Z" />
+          <path d="M100 10 Q100 4 111 4 Q122 4 122 10 Q117 14 111 11 Q105 14 100 10 Z" />
+        </g>
+      )}
       {/* 窗户（内凹：外框深一点，里面亮） */}
       {[34, 92].map((x) => (
         <g key={x}>

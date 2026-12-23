@@ -205,6 +205,92 @@ const ART: Record<string, ReactNode> = {
       <rect x={20} y={42} width={24} height={6} rx={3} fill="#FFD66B" stroke={STROKE} strokeWidth={2.5} />
     </g>
   ),
+  'plum-pot': (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M32 44 Q30 32 22 26 Q16 22 14 12 M29 34 Q38 30 42 20 Q44 14 52 10 M24 28 Q26 18 32 12" fill="none" stroke={STROKE} strokeWidth={6.5} />
+      <path d="M32 44 Q30 32 22 26 Q16 22 14 12 M29 34 Q38 30 42 20 Q44 14 52 10 M24 28 Q26 18 32 12" fill="none" stroke="#8A5F45" strokeWidth={3} />
+      {[[14, 12], [32, 11], [52, 11], [42, 22], [21, 25], [35, 31]].map(([x, y], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={5.6} fill={i % 2 ? '#FF9EC0' : '#F0688E'} stroke={STROKE} strokeWidth={1.8} />
+          <circle cx={x} cy={y} r={1.8} fill="#FFD66B" />
+        </g>
+      ))}
+      <path d="M16 42 H48 L44 60 H20 Z" fill="#7CB8D8" stroke={STROKE} strokeWidth={2.5} />
+      <path d="M13 40 H51 V46 H13 Z" fill="#9FD0E8" stroke={STROKE} strokeWidth={2.5} />
+      <Face cx={32} cy={52} s={0.55} />
+    </g>
+  ),
+  'ice-lantern': (
+    <g strokeLinejoin="round">
+      <path d="M18 56 L14 24 L32 8 L50 24 L46 56 Z" fill="#BFE9FA" stroke={STROKE} strokeWidth={2.8} />
+      <path d="M14 24 H50 M32 8 L26 24 L28 56 M32 8 L38 24 L36 56" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeOpacity={0.9} />
+      <circle cx={32} cy={38} r={11} fill="#FFE9A6" opacity={0.75} />
+      <path d="M32 30 Q39 38 36 43 Q32 47 28 43 Q25 38 32 30 Z" fill="#FFB84D" stroke={STROKE} strokeWidth={2} />
+      <rect x={13} y={55} width={38} height={6} rx={3} fill="#E9F7FD" stroke={STROKE} strokeWidth={2.5} />
+    </g>
+  ),
+  igloo: (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M4 56 A28 34 0 0 1 60 56 Z" fill="#EAF6FC" stroke={STROKE} strokeWidth={3} />
+      <path d="M8 42 H56 M15 30 H49 M32 22 V30 M20 30 V42 M44 30 V42 M12 42 V56 M52 42 V56" fill="none" stroke="#A9CFE2" strokeWidth={2.4} />
+      <path d="M19 57 V46 A13 13 0 0 1 45 46 V57 Z" fill="#CFE8F4" stroke={STROKE} strokeWidth={2.8} />
+      <path d="M25 57 V48 A7 7 0 0 1 39 48 V57 Z" fill="#6E86A8" stroke={STROKE} strokeWidth={2.2} />
+      <path d="M14 34 Q18 27 25 24" fill="none" stroke="#FFF" strokeWidth={3.5} />
+    </g>
+  ),
+  fu: (
+    <g>
+      <path d="M32 50 V62" stroke="#A0703F" strokeWidth={5} strokeLinecap="round" />
+      <path d="M32 4 L58 30 L32 56 L6 30 Z" fill="#D9383A" stroke={STROKE} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M32 11 L51 30 L32 49 L13 30 Z" fill="none" stroke="#FFD66B" strokeWidth={2} strokeLinejoin="round" />
+      <text x={32} y={38.5} textAnchor="middle" fontSize={23} fontWeight={700} fill="#FFD66B" fontFamily="'ZCOOL KuaiLe','PingFang SC',sans-serif">福</text>
+    </g>
+  ),
+  couplets: (
+    <g strokeLinejoin="round" fontFamily="'ZCOOL KuaiLe','PingFang SC',sans-serif" fontWeight={700} fill="#FFD66B" textAnchor="middle">
+      <path d="M12 18 V61 M52 18 V61" stroke="#A0703F" strokeWidth={5} strokeLinecap="round" />
+      <rect x={10} y={4} width={44} height={13} rx={2.5} fill="#D9383A" stroke={STROKE} strokeWidth={2.5} />
+      <rect x={4} y={20} width={16} height={36} rx={2.5} fill="#D9383A" stroke={STROKE} strokeWidth={2.5} />
+      <rect x={44} y={20} width={16} height={36} rx={2.5} fill="#D9383A" stroke={STROKE} strokeWidth={2.5} />
+      <text x={32} y={14} fontSize={9.5}>新年快乐</text>
+      {['春', '风', '到'].map((c, i) => <text key={c} x={52} y={30.5 + i * 11} fontSize={10}>{c}</text>)}
+      {['百', '花', '开'].map((c, i) => <text key={c} x={12} y={30.5 + i * 11} fontSize={10}>{c}</text>)}
+    </g>
+  ),
+  fireworks: (
+    <g strokeLinecap="round" strokeLinejoin="round">
+      {[[32, 16, '#FFD66B'], [14, 22, '#FF9EC0'], [50, 22, '#7CC8F8']].map(([x, y, c], i) => (
+        <g key={i} stroke={c as string} strokeWidth={3}>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+            <path key={a} d={i ? 'M0 -4 V-8' : 'M0 -6 V-12'} transform={`translate(${x} ${y}) rotate(${a})`} />
+          ))}
+        </g>
+      ))}
+      <path d="M32 40 V24" stroke="#FFB84D" strokeWidth={2.5} strokeDasharray="1 5" />
+      <path d="M12 40 H52 V60 H12 Z" fill="#D9383A" stroke={STROKE} strokeWidth={3} />
+      <path d="M10 38 H54 V44 H10 Z" fill="#FFD66B" stroke={STROKE} strokeWidth={2.5} />
+      <Face cx={32} cy={51} s={0.65} />
+    </g>
+  ),
+  'lion-dance': (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path d="M36 26 Q58 22 59 42 L58 54 H36 Z" fill="#F7B733" stroke={STROKE} strokeWidth={2.8} />
+      <path d="M40 34 Q50 30 57 36 M40 43 Q50 39 58 45" fill="none" stroke="#E5484D" strokeWidth={3.5} />
+      <path d="M41 54 V60 M53 54 V60 M16 54 V60 M28 54 V60" stroke={STROKE} strokeWidth={6.5} />
+      <path d="M41 54 V59 M53 54 V59 M16 54 V59 M28 54 V59" stroke="#E5484D" strokeWidth={3} />
+      <circle cx={23} cy={35} r={20} fill="#FFF3DC" stroke={STROKE} strokeWidth={2.5} strokeDasharray="7 4" />
+      <circle cx={23} cy={35} r={16} fill="#E5484D" stroke={STROKE} strokeWidth={2.8} />
+      <circle cx={23} cy={18} r={4.5} fill="#FFD66B" stroke={STROKE} strokeWidth={2.2} />
+      {[16, 30].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={31} r={5.4} fill="#FFF" stroke={STROKE} strokeWidth={2} />
+          <circle cx={x} cy={32} r={2.4} fill={STROKE} />
+        </g>
+      ))}
+      <path d="M13 41 Q23 52 33 41 Z" fill="#FFF3DC" stroke={STROKE} strokeWidth={2.4} />
+      <circle cx={23} cy={38} r={2.6} fill="#FFD66B" stroke={STROKE} strokeWidth={1.8} />
+    </g>
+  ),
   'candy-cane': (
     <g fill="none" strokeLinecap="round">
       <path d="M26 58 V22 A11 11 0 0 1 48 22 V26" stroke={STROKE} strokeWidth={15} />

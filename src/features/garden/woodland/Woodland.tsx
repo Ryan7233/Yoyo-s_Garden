@@ -15,11 +15,13 @@ import { dropAt } from '../../decorate/actions'
 import { toast } from '../../../ui/Toast'
 import { play } from '../../../ui/sfx'
 import { animal, furniture } from './furniture'
-import { xmasLights } from './festive'
+import { iceGlow, lanternGlow, xmasLights } from './festive'
 import { cottage, harvestTint, mascot, plant } from './models'
 import { stroll } from './stroll'
 import { flowerRounds } from './flights'
 import { ROOM, clearRoute, settleCritters } from './critters'
+import type { Carving } from './carving'
+import { inSeason } from '../../../data/seasons'
 import { thingsOf } from '../../../engine/combos'
 import type { PlantInstance } from '../../../data/types'
 import { bed, createWorld, orchardYard, pit, rainbow, type Stop, type Toy } from './world'
@@ -40,6 +42,14 @@ interface Props {
   /** Something that just happened to a plant: play it out in the garden. */
   fx?: { id: string; kind: 'water' | 'grow' | 'harvest'; plant?: PlantInstance } | null
 }
+/** Shapes that shine after dark, over the painted ones. */
+const GLOWS: Record<string, { light: string; carve: (m: Carving) => void }> = {
+  'out-xmas-tree': { light: '#ffd98a', carve: (m) => xmasLights(m, true) },
+  'out-ice-lantern': { light: '#a8e4ff', carve: iceGlow },
+  'out-red-lantern': { light: '#ff9a6b', carve: lanternGlow },
+}
+/** Garden things big or plain enough to look right with snow on top. */
+const SNOWY = new Set(['out-big-tree', 'out-rock', 'out-fence', 'out-bench', 'out-birdhouse', 'out-tent', 'out-igloo'])
 const forcedHour = Number(new URLSearchParams(location.search).get('hour') ?? NaN)
 /** The hour of the day as a number with fractions, e.g. 17.5 for half past five. */
 function clockHour() {
@@ -77,7 +87,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
     if (action) actions.set(toy.key, action)
   }
   const roof = child?.houseColor ?? '#e995ad'
-  add({ key: 'house', model: 'house' + roof, carve: (m) => cottage(m, roof), x: 1.5, z: 1.5 }, onHouse)
+  add({ key: 'house', model: 'house' + roof, carve: (m) => cottage(m, roof), x: 1.5, z: 1.5, snowy: true }, onHouse)
   const sizedOut = placed
     .filter((p) => p.scene === 'outdoor')
     .map((p) => ({ ...p, w: getCatalogItem(p.catalogId)?.size[0] ?? 1, h: getCatalogItem(p.catalogId)?.size[1] ?? 1 }))
@@ -85,7 +95,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   const gateRow =
     [3, 4, 2, 5, 1, 6, 0].find((y) => [y, y + 1].every((r) => !isOccupied(ORCHARD_RECT.x - 1, r, plots, sizedOut))) ?? 3
   const gateZ = gateRow + 1
-  add({ key: 'orchard', model: 'orchard' + gateZ, carve: (m) => orchardYard(m, gateZ), x: 0, z: 0, hit: false })
+  add({ key: 'orchard', model: 'orchard' + gateZ, carve: (m) => orchardYard(m, gateZ), x: 0, z: 0, hit: false, snowy: true })
   // After dark the cottage windows glow and spill warm light onto the grass.
   add({
     key: 'house-glow',
@@ -121,22 +131,31 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
         z: p.y + h / 2,
         angle: p.flipped ? Math.PI : 0,
         wind: p.catalogId === 'out-big-tree' ? 0.3 : 0,
+        snowy: SNOWY.has(p.catalogId),
       },
-      p.catalogId === POND_ID ? () => onPond(p.id, p.x, p.y) : undefined,
+      p.catalogId === POND_ID
+        ? () => onPond(p.id, p.x, p.y)
+        : p.catalogId === 'out-fireworks'
+          ? () => {
+              play('fanfare')
+              world.current?.firework(p.x + w / 2, p.y + h / 2)
+            }
+          : undefined,
     )
-    // The Christmas tree lights up after dark.
-    if (p.catalogId === 'out-xmas-tree')
+    // The Christmas tree, the ice lantern and the red lantern light up after dark.
+    const glow = GLOWS[p.catalogId]
+    if (glow)
       add({
         key: p.id + '-glow',
-        model: 'xmas-glow',
+        model: p.catalogId + '-glow',
         x: p.x + w / 2,
         z: p.y + h / 2,
         angle: p.flipped ? Math.PI : 0,
         hit: false,
         glow: true,
         night: true,
-        light: '#ffd98a',
-        carve: (m) => xmasLights(m, true),
+        light: glow.light,
+        carve: glow.carve,
       })
     // Lamps come on at night.
     if (/street-lamp|star-lamp/.test(p.catalogId))
@@ -436,6 +455,10 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   useEffect(() => {
     world.current?.setHour(hour, phase)
   }, [hour, phase, failed])
+  const winter = inSeason('winter', today)
+  useEffect(() => {
+    world.current?.setSnow(winter)
+  }, [winter, failed])
   // Her name over the orchard gate.
   const owner = child?.name
   useEffect(() => {
@@ -515,7 +538,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
     if (key && actions.has(key)) {
       // Plants, beds and pits: the camera glides in to them while their card opens.
       const toy = spots.get(key)
-      if (toy && key !== 'house' && !key.startsWith('expand') && !toy.route)
+      if (toy && key !== 'house' && !key.startsWith('expand') && toy.model !== 'out-fireworks' && !toy.route)
         // Look at the middle of a tree's crown, so the whole tree fits above the card.
         world.current?.focus(toy.x, toy.z, undefined, toy.model.includes('-tree3') ? 1.4 * (toy.size ?? 1) : 0.55)
       actions.get(key)!()

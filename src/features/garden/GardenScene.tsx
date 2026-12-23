@@ -14,6 +14,7 @@ import { SeedPicker } from './SeedPicker'
 import { SKY, skyPhase } from './sky'
 import { HOUSE_RECT, ORCHARD_PITS, ORCHARD_RECT, expandCandidates, pitAt, plantRect } from '../../engine/plots'
 import { getCatalogItem } from '../../data/catalog'
+import { inSeason } from '../../data/seasons'
 import { expandPlot } from '../../db/garden'
 import { PlacedView, placedProps } from '../decorate/PlacedView'
 import { PlacementLayer } from '../decorate/PlacementLayer'
@@ -21,7 +22,7 @@ import { AnchoredVisitors, Visitors } from './Visitors'
 import { ComboSparkles, GoalHint } from './GardenGoals'
 import { WishBar } from './WishBar'
 import { FavorChips } from './Favors'
-import { Horizon, GroundDecor } from './Scenery'
+import { Horizon, GroundDecor, Snowfall } from './Scenery'
 import { gridCell } from './grid'
 import { CourageSunflower } from '../courage/CourageSunflower'
 import './garden.css'
@@ -50,6 +51,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
   if (!child) return null
 
   const phase = skyPhase(new Date().getHours())
+  const winter = inSeason('winter', today)
   const outdoorPlants = plants.filter((p) => p.scene === 'outdoor')
   const outdoorPlaced = placed.filter((p) => p.scene === 'outdoor')
   const sized = outdoorPlaced.map((p) => {
@@ -94,19 +96,19 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
       {wood ? <Suspense fallback={<p role="status">正在打开木作花园…</p>}><Woodland onHouse={onEnterHouse} onPlot={tapPlot} onPond={tapPond} candidates={candidates} onExpand={setExpandAt} onExit={()=>switchView(false)} carded={!!plantId || !!emptyPlot} fx={fx} /></Suspense> : <>
       <ScrollHints />
       <div className="scene-scroll">
-        <div className={`garden phase-${phase}`} style={gridStyle}>
+        <div className={`garden phase-${phase}${winter ? ' winter' : ''}`} style={gridStyle}>
           <div className="sky" style={{ background: SKY[phase] }}>
             {phase === 'night' ? <div className="moon" /> : <div className="sun" />}
             {phase === 'night' && <div className="stars" />}
             <div className="cloud" style={{ top: '22%', animationDuration: '110s' }} />
             <div className="cloud small" style={{ top: '48%', animationDuration: '150s', animationDelay: '-70s' }} />
-            <Horizon night={phase === 'night'} />
+            <Horizon night={phase === 'night'} winter={winter} />
           </div>
           <div className="ground-wrap">
-            <GroundDecor />
+            <GroundDecor winter={winter} />
             <div className="ground">
               <button className="house-cell" style={gridCell(HOUSE_RECT.x, HOUSE_RECT.y, HOUSE_RECT.w, HOUSE_RECT.h)} onClick={onEnterHouse} aria-label="进入小屋">
-                <House roof={child.houseColor} fluid />
+                <House roof={child.houseColor} fluid snow={winter} />
               </button>
               {!decorating && <CourageSunflower />}
 
@@ -154,6 +156,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
               ))}
             </div>
           </div>
+          {winter && <Snowfall />}
           <Visitors scene="outdoor" />
         </div>
       </div>

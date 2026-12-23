@@ -513,3 +513,27 @@
   background: radial-gradient(60% 55% at 45% 40%, #b48356, #8a5b3a 75%);
   box-shadow: inset 0 3px 0 rgba(255, 230, 190, 0.25), 0 3px 0 rgba(110, 72, 44, 0.35);
 }
+
+/* ---- 冬天（12–2 月）：草地盖上雪，花丛换成雪堆，慢慢飘雪 ---- */
+.garden.winter {
+  --grass-light: #ffffff;
+  --grass: #f0f6fb;
+  --grass-mid: #dce8f2;
+  --grass-dark: #c3d5e4;
+}
+.winter .ground-wrap { border-top-color: #ffffff; }
+.winter .orchard-yard { background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.7), rgba(205, 222, 236, 0.4)); }
+.snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; container-type: size; }
+.snowfall span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(150, 180, 210, 0.45);
+  animation: snow-fall linear infinite;
+}
+@keyframes snow-fall {
+  50% { transform: translate(22px, 50cqh); }
+  to { transform: translate(-6px, calc(100cqh + 24px)); }
+}
+@media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
