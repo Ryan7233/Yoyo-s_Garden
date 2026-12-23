@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { db } from '../db/schema'
 import type { ExerciseConfig } from '../db/schema'
 import { syncProgress } from '../db/progress'
+import { syncFavors } from '../db/favors'
 import { storeMisplaced } from '../db/decorate'
 import { ensureDayPlans } from '../db/plans'
 import { topUpSpellWords } from '../db/spelling'
@@ -48,6 +49,8 @@ interface State {
   room: RoomId
   decorating: boolean
   parentOpen: boolean
+  /** 打开的小动物心愿卡片（心愿 id） */
+  favorId: string | null
 
   load: () => Promise<void>
   go: (page: Page | null) => void
@@ -55,6 +58,7 @@ interface State {
   setRoom: (room: RoomId) => void
   setDecorating: (on: boolean) => void
   setParentOpen: (open: boolean) => void
+  openFavor: (id: string | null) => void
   tick: () => void
 }
 
@@ -85,12 +89,12 @@ export const useStore = create<State>((set, get) => ({
   room: 'bedroom',
   decorating: false,
   parentOpen: false,
+  favorId: null,
 
   async load() {
     const child = (await db.children.toCollection().first()) ?? null
-    const settings = (await db.settings.get('settings')) ?? null
     if (!child) {
-      set({ loaded: true, child: null, settings })
+      set({ loaded: true, child: null, settings: (await db.settings.get('settings')) ?? null })
       return
     }
     const id = child.id
@@ -99,11 +103,14 @@ export const useStore = create<State>((set, get) => ({
       await ensureDayPlans(id)
       await storeMisplaced(id)
       await syncProgress(id)
+      await syncFavors(id)
       // 上学日自动补够今天的 3 个拼写新词
       await topUpSpellWords(id, toTaskDay(new Date()))
     } catch (e) {
       console.error(e)
     }
+    // 同步会更新 settings.favors，所以在同步之后读
+    const settings = (await db.settings.get('settings')) ?? null
     const [tasks, dayPlans, records, exercises, exerciseRecords, ledger, plots, plants, placed, inventory, unlocks, wish, spellWords, spellSessions, handRaises, drawings] = await Promise.all([
       db.tasks.where('childId').equals(id).sortBy('order'),
       db.dayPlans.where('childId').equals(id).toArray(),
@@ -143,6 +150,9 @@ export const useStore = create<State>((set, get) => ({
   },
   setParentOpen(open) {
     set({ parentOpen: open })
+  },
+  openFavor(id) {
+    set({ favorId: id })
   },
   /** 跨过 00:00 时刷新“今天” */
   tick() {

@@ -20,6 +20,7 @@ import { PlacementLayer } from '../decorate/PlacementLayer'
 import { AnchoredVisitors, Visitors } from './Visitors'
 import { ComboSparkles, GoalHint } from './GardenGoals'
 import { WishBar } from './WishBar'
+import { FavorChips } from './Favors'
 import { Horizon, GroundDecor } from './Scenery'
 import { gridCell } from './grid'
 import { CourageSunflower } from '../courage/CourageSunflower'
@@ -163,6 +164,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
       {!decorating && (
         <div className="scene-overlay top">
           {!expanding && <WishBar />}
+          {!expanding && <FavorChips />}
           {!expanding && <GoalHint />}
           <span className="spacer" />
           {expanding ? (

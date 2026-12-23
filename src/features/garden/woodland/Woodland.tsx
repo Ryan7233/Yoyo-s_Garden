@@ -7,6 +7,7 @@ import { canHarvest, fruitLevel, isThirsty } from '../../../engine/growth'
 import { buildSceneState, canPlace, footprintOf, slotFor } from '../../../engine/placement'
 import { sunflowerLevel } from '../../../engine/courage'
 import { useHere } from '../Visitors'
+import { useFavorOf } from '../Favors'
 import { CourageSheet } from '../../courage/CourageSunflower'
 import { useDecorate, canvasCells } from '../../decorate/useDecorate'
 import { startPress } from '../../decorate/drag'
@@ -61,6 +62,8 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   // The garden keeps the real time of day. `?hour=21` previews another hour.
   const [hour, setHour] = useState(clockHour)
   const phase = skyPhase(Math.floor(hour))
+  const favorOf = useFavorOf(),
+    openFavor = useStore((s) => s.openFavor)
   const { holding, hover } = useDecorate()
   const visitors = useHere('outdoor', 'wood')
   const level = sunflowerLevel(settings?.courageWeeks?.length ?? 0)
@@ -298,7 +301,9 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
         },
         () => {
           play('visitor')
-          toast(v.name + '：' + v.line)
+          const favor = favorOf(v.id)
+          if (favor) openFavor(favor)
+          else toast(v.name + '：' + v.line)
         },
       )
     }

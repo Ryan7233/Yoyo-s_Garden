@@ -1,0 +1,40 @@
+/* 小动物的心愿 */
+.favor-chip {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  border: var(--bw) solid var(--cream-edge);
+  background: linear-gradient(180deg, #fff, var(--cream));
+  box-shadow: var(--hl), 0 4px 0 var(--cream-edge), var(--sh-1);
+}
+.favor-face { font-size: 36px; line-height: 1; }
+.favor-dot { position: absolute; right: -6px; bottom: -6px; font-size: 24px; line-height: 1; }
+.favor-chip.ready { border-color: var(--coin-dark); box-shadow: var(--hl), 0 4px 0 var(--coin-dark), 0 0 0 4px rgba(255, 214, 107, 0.5); }
+.favor-chip.ready .favor-dot { animation: combo-twinkle 1.6s ease-in-out infinite; }
+
+.visitor-favor { position: absolute; right: -4px; top: -10px; font-size: 24px; pointer-events: none; }
+
+.favor-big { font-size: 76px; line-height: 1.1; }
+.favor-say { margin: 0 0 var(--sp-3); font-size: 22px; line-height: 1.5; }
+.favor-how {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 auto var(--sp-2);
+  padding: 12px 20px;
+  border-radius: var(--r-l);
+  border: 2px dashed var(--mist);
+  background: var(--cream);
+  font-size: var(--fs-l);
+}
+.favor-how.ready { border: 2px solid var(--mint); }
+.favor-icon { font-size: 36px; line-height: 1; }
+.hearts { display: inline-flex; gap: 4px; font-size: 26px; line-height: 1.2; }
+.codex-card.friend { background: linear-gradient(180deg, #fff, var(--cream)); border: var(--bw) solid var(--cream-edge); }
+@media (prefers-reduced-motion: reduce) {
+  .favor-chip.ready .favor-dot { animation: none; }
+}

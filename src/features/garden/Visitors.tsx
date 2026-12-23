@@ -3,6 +3,7 @@ import { useStore } from '../../app/store'
 import { VISITORS, type VisitorDef } from '../../data/visitors'
 import { closestFlower, presentVisitors, snapshotOf, visitorAnchors } from '../../engine/visitors'
 import { thingsOf } from '../../engine/combos'
+import { useFavorOf } from './Favors'
 import { gridCell } from './grid'
 import { visitorPerches } from './visitorLayout'
 import './visitors.css'
@@ -89,6 +90,8 @@ export function AnchoredVisitors() {
 
 function Visitor({ v, fly, style, delay, talking, onTap }: { v: VisitorDef; fly?: boolean; style: CSSProperties; delay: number; talking: boolean; onTap: () => void }) {
   const [hop, setHop] = useState(0)
+  const favor = useFavorOf()(v.id)
+  const openFavor = useStore((s) => s.openFavor)
   return (
     <button
       className="visitor"
@@ -97,12 +100,15 @@ function Visitor({ v, fly, style, delay, talking, onTap }: { v: VisitorDef; fly?
       onClick={() => {
         setHop((n) => n + 1)
         play('visitor')
-        onTap()
+        // 有心愿就打开心愿卡片，没有就说一句话
+        if (favor) openFavor(favor)
+        else onTap()
       }}
     >
       <span className={`visitor-move${fly ? ' fly' : ''}`}>
         <span key={hop} className={`visitor-body${hop ? ' hop' : ''}`}>{v.icon}</span>
       </span>
+      {favor && <span className="visitor-favor" aria-hidden>💭</span>}
       {talking && <span className="visitor-say pop">{v.name}：{v.line}</span>}
     </button>
   )
