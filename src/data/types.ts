@@ -177,7 +177,7 @@ export interface Plot { childId: string; x: number; y: number; kind: 'soil' | 'p
 export interface Unlock {
   id: string
   childId: string
-  kind: 'item' | 'visitor' | 'badge' | 'codex' | 'combo'
+  kind: 'item' | 'visitor' | 'badge' | 'codex' | 'combo' | 'favor'
   refId: string
   at: string
   /** 孩子看过这条解锁提示的时间 */
@@ -202,6 +202,16 @@ export interface Settings {
   courageWeeks?: string[]
   /** 上次问“要不要挑战每周 3 次”是哪一周（周一的日期） */
   raiseChallengeAt?: string
+  /** 小动物的心愿：现在显示的几个，和换掉过的 */
+  favors?: FavorState
+}
+
+/** 小动物心愿的状态（data/favors 的 id）。完成记录在 unlocks 里（kind: favor） */
+export interface FavorState {
+  /** 正在显示的，不会自己变 */
+  active: string[]
+  /** 点过“换一个”的，按先后排，以后还会出现 */
+  skipped: string[]
 }
 
 /** 拼写本里的一个词。phonics：符合拼读规律；sight：高频词；other：认识会说就够了，家长坚持要拼 */

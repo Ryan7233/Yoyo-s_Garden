@@ -20,8 +20,12 @@ test('三朵向日葵同时吸引蝴蝶和小鸟，访客可以分别点到', as
   const a = (await butterfly.boundingBox())!
   const b = (await bird.boundingBox())!
   expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true)
-  await butterfly.tap()
-  await expect(butterfly.locator('.visitor-say')).toContainText('蝴蝶')
-  await bird.tap()
-  await expect(bird.locator('.visitor-say')).toContainText('小鸟')
+  // 第一次来的小动物有心愿：点到谁，就打开谁的心愿卡片
+  for (const [animal, name] of [[butterfly, '蝴蝶'], [bird, '小鸟']] as const) {
+    await animal.tap()
+    const card = page.getByRole('dialog')
+    await expect(card.getByRole('heading', { name: `${name}的心愿` })).toBeVisible()
+    await card.getByRole('button', { name: '知道啦' }).click()
+    await expect(card).toHaveCount(0)
+  }
 })

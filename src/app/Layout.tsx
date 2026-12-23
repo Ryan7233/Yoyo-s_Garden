@@ -4,6 +4,7 @@ import { useStore, act, type Page } from './store'
 import { BalanceBar } from '../ui/BalanceBar'
 import { GardenScene } from '../features/garden/GardenScene'
 import { HouseScene } from '../features/house/HouseScene'
+import { FavorSheet } from '../features/garden/Favors'
 import { TodayTasks } from '../features/tasks/TodayTasks'
 import { ParentMode } from '../features/parent/ParentMode'
 import { Bag } from '../features/shop/Bag'
@@ -112,6 +113,7 @@ export function Layout() {
       )}
 
       {!parentOpen && <RewardNotices showUnlocks={!decorating} />}
+      {!decorating && !parentOpen && <FavorSheet />}
       <CoinFly />
       <ToastHost />
       {parentOpen && <ParentMode onClose={() => setParentOpen(false)} />}

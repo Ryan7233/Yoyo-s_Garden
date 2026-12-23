@@ -3,6 +3,9 @@ import { useStore } from '../../app/store'
 import { SEEDS, SPECIAL_SEEDS } from '../../data/plants'
 import { VISITORS } from '../../data/visitors'
 import { COMBOS } from '../../data/combos'
+import { FAVORS } from '../../data/favors'
+import { doneFavors, heartsOf } from '../../engine/favors'
+import { Hearts } from '../garden/Favors'
 import { BADGES } from '../../data/badges'
 import { Icon } from '../../ui/Icon'
 import { allDoneDays, monthGrid, shiftMonth } from '../../engine/stats'
@@ -11,16 +14,17 @@ import { formatDay, toTaskDay } from '../../engine/taskDay'
 import '../shop/shop.css'
 import './codex.css'
 
-type Tab = 'plants' | 'visitors' | 'combos' | 'badges' | 'calendar'
+type Tab = 'plants' | 'visitors' | 'favors' | 'combos' | 'badges' | 'calendar'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'plants', label: '🌷 植物' },
   { id: 'visitors', label: '🐾 访客' },
+  { id: 'favors', label: '💗 心愿' },
   { id: 'combos', label: '✨ 组合' },
   { id: 'badges', label: '🏅 徽章' },
   { id: 'calendar', label: '⭐ 全勤日历' },
 ]
 
-/** 图鉴四页（植物、访客、组合、徽章）和全勤日历 */
+/** 图鉴五页（植物、访客、心愿、组合、徽章）和全勤日历 */
 export function Codex() {
   const [tab, setTab] = useState<Tab>('plants')
   return (
@@ -33,6 +37,7 @@ export function Codex() {
       </nav>
       {tab === 'plants' && <PlantsPage />}
       {tab === 'visitors' && <VisitorsPage />}
+      {tab === 'favors' && <FavorsPage />}
       {tab === 'combos' && <CombosPage />}
       {tab === 'badges' && <BadgesPage />}
       {tab === 'calendar' && <CalendarPage />}
@@ -91,6 +96,37 @@ function VisitorsPage() {
               <span className="codex-pic emoji-pic">{v.icon}</span>
               <span className="title">{at ? v.name : '？？？'}</span>
               <span className="codex-sub">{at ? `第一次来：${formatDay(toTaskDay(new Date(at)), today)}` : `怎样才会来：${v.hint}`}</span>
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}
+
+/** 小动物的心愿：和每位小动物的友情爱心，正在许的点一下能打开 */
+function FavorsPage() {
+  const { unlocks, settings, go, openFavor } = useStore()
+  const met = useSeen('visitor')
+  const done = doneFavors(unlocks)
+  const active = settings?.favors?.active ?? []
+  return (
+    <>
+      <Count label="实现的心愿" n={FAVORS.filter((f) => done.has(f.id)).length} total={FAVORS.length} />
+      <div className="codex-grid wide">
+        {VISITORS.map((v) => {
+          const { have, total } = heartsOf(v.id, FAVORS, done)
+          const now = FAVORS.find((f) => f.visitor === v.id && active.includes(f.id))
+          return (
+            <div key={v.id} className={`codex-card${!met.has(v.id) ? ' unknown' : have === total ? ' got' : ' friend'}`}>
+              <span className="codex-pic emoji-pic">{v.icon}</span>
+              <span className="title">{met.has(v.id) ? v.name : '？？？'}</span>
+              <Hearts have={have} total={total} />
+              {now ? (
+                <button className="btn btn-soft" onClick={() => { go(null); openFavor(now.id) }}>💭 看看心愿</button>
+              ) : (
+                <span className="codex-sub">{!met.has(v.id) ? '来做客以后会许愿' : have === total ? '你们是最好的朋友啦' : '还没想好下一个心愿'}</span>
+              )}
             </div>
           )
         })}

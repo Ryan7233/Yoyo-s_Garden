@@ -101,14 +101,14 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
   plots: { key: ['childId', 'x', 'y'], fields: { childId: 's', x: 'n', y: 'n', kind: ['soil', 'pond'] } },
   unlocks: {
     key: ['id'],
-    fields: { id: 's', childId: 's', kind: ['item', 'visitor', 'badge', 'codex', 'combo'], refId: 's', at: 's' },
+    fields: { id: 's', childId: 's', kind: ['item', 'visitor', 'badge', 'codex', 'combo', 'favor'], refId: 's', at: 's' },
     optional: { seenAt: 's' },
   },
   wishes: { key: ['childId'], fields: { childId: 's', catalogId: 's', setAt: 's' } },
   settings: {
     key: ['id'],
     fields: { id: ['settings'], schemaVersion: 'n', sound: 'b', pinHash: 's', pinSalt: 's', requiredCap: 'n', backfillDays: 'n' },
-    optional: { lastBackupAt: 's', lastSeenAt: 's', clockWentBack: 'b', raiseGoal: 'n', courageWeeks: 'a', raiseChallengeAt: 's' },
+    optional: { lastBackupAt: 's', lastSeenAt: 's', clockWentBack: 'b', raiseGoal: 'n', courageWeeks: 'a', raiseChallengeAt: 's', favors: 'o' },
   },
   dayPlans: { key: ['childId', 'date'], fields: { childId: 's', date: 's', required: 'a', more: 'a' } },
   spellWords: {

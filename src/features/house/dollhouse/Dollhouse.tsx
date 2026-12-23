@@ -8,6 +8,7 @@ import { canvasCells, useDecorate } from '../../decorate/useDecorate'
 import { startPress } from '../../decorate/drag'
 import { dropAt } from '../../decorate/actions'
 import { useHere } from '../../garden/Visitors'
+import { useFavorOf } from '../../garden/Favors'
 import { skyPhase } from '../../garden/sky'
 import { play } from '../../../ui/sfx'
 import { toast } from '../../../ui/Toast'
@@ -50,6 +51,8 @@ export default function Dollhouse({ onTap, onDoor, onExit }: Props) {
   const [hour, setHour] = useState(hourNow)
   const [minute, setMinute] = useState(() => new Date().getMinutes())
   const { child, placed, plants, decorating, room, drawings } = useStore()
+  const favorOf = useFavorOf()
+  const openFavor = useStore((s) => s.openFavor)
   const { holding, hover } = useDecorate()
   const cats = useHere('indoor').filter(({ v }) => v.id === 'cat')
   const phase = skyPhase(hour)
@@ -204,7 +207,9 @@ export default function Dollhouse({ onTap, onDoor, onExit }: Props) {
       w.poke('cat', 'hop')
       play('visitor')
       const c = cats[0]?.v
-      if (c) toast(c.name + '：' + c.line)
+      const favor = favorOf('cat')
+      if (favor) openFavor(favor)
+      else if (c) toast(c.name + '：' + c.line)
       return
     }
     const toy = byKey.get(key)
