@@ -39,6 +39,8 @@ export type Toy = {
   light?: string
   /** Turns to follow the sun across the sky instead of facing the camera. */
   sunward?: boolean
+  /** Snow settles on it in winter: the house, fences, trees. */
+  snowy?: boolean
   /** Stands this far behind the garden as seen from the camera (the rainbow). */
   behind?: number
 }
@@ -261,7 +263,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   sun.shadow.normalBias = 0.025
   sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
-  const { material: mat, noise, wind, land } = carvedMaterial()
+  const { material: mat, outdoors, noise, wind, land, snow, snowTint } = carvedMaterial()
   land.flatMin.value.copy(FLAT_MIN)
   land.flatMax.value.copy(FLAT_MAX)
   /** For things that shine with their own light. */
@@ -278,7 +280,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   const ray = new T.Raycaster()
   // The meadow and the woods round the garden. They are scenery: never tapped, never posed.
   const meadowGeo = meadow()
-  const ground = new T.Mesh(meadowGeo, mat)
+  const ground = new T.Mesh(meadowGeo, outdoors)
   ground.receiveShadow = true
   scene.add(ground)
   const scenery = (carve: (m: Carving) => void) => {
@@ -286,7 +288,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
     carve(m)
     const geo = m.finish()
     geo.setAttribute('sway', new T.BufferAttribute(new Float32Array(geo.getAttribute('position').count), 1))
-    const mesh = new T.Mesh(geo, mat)
+    const mesh = new T.Mesh(geo, outdoors)
     mesh.position.set(W / 2, 0, H / 2)
     mesh.receiveShadow = true
     scene.add(mesh)
@@ -294,7 +296,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   }
   const flowers = scenery(wildflowers)
   const woods = Array.from({ length: SLICES }, (_, i) => ({ mesh: scenery(outskirts(i)), dir: sliceDir(i), sink: 0 }))
-  const fixed: Toy = { key: 'land', model: 'land', carve: landscape, x: 0, z: 0, hit: false }
+  const fixed: Toy = { key: 'land', model: 'land', carve: landscape, x: 0, z: 0, hit: false, snowy: true }
   let yaw = 0.54,
     destYaw = 0.54,
     /** How steeply the camera looks down, in radians: low is nearly side-on, high is nearly straight down. */
@@ -349,7 +351,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       let obj = objects.get(t.key)
       const fresh = !obj
       if (!obj) {
-        obj = new T.Mesh(geo, t.glow ? (glowMat as unknown as T.MeshStandardMaterial) : mat)
+        obj = new T.Mesh(geo, t.glow ? (glowMat as unknown as T.MeshStandardMaterial) : t.snowy ? outdoors : mat)
         obj.castShadow = !t.glow
         obj.receiveShadow = !t.glow
         obj.rotation.order = 'YXZ'
@@ -429,6 +431,59 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   const fireflies = reduced
     ? []
     : Array.from({ length: 16 }, () => prop('firefly', (m) => m.ball('#fff3a0', [0, 0, 0], [0.055, 0.055, 0.055]), scene, glowMat))
+  /** Snowflakes falling over the garden in winter, drawn as one cloud of points. */
+  const FLAKES = 150
+  const dot = document.createElement('canvas')
+  dot.width = dot.height = 32
+  const brush = dot.getContext('2d')!
+  brush.fillStyle = '#fff'
+  brush.arc(16, 16, 14, 0, Math.PI * 2)
+  brush.fill()
+  const dotMap = new T.CanvasTexture(dot)
+  const flakeMat = new T.PointsMaterial({ map: dotMap, size: 4 * renderer.getPixelRatio(), sizeAttenuation: false, transparent: true, opacity: 0.9, depthWrite: false })
+  const flakeGeo = new T.BufferGeometry()
+  flakeGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(FLAKES * 3), 3))
+  const flakes = new T.Points(flakeGeo, flakeMat)
+  flakes.frustumCulled = false
+  flakes.visible = false
+  scene.add(flakes)
+  const snowfall = (at: number) => {
+    const p = flakeGeo.getAttribute('position')
+    for (let i = 0; i < FLAKES; i++) {
+      const fall = (at / (9000 + (i % 7) * 900) + i * 0.618) % 1,
+        t = at / 1300 + i
+      p.setXYZ(i, ((i * 3.17) % (W + 6)) - 3 + Math.sin(t) * 0.35, 6.5 * (1 - fall), ((i * 5.71) % (H + 6)) - 3 + Math.cos(t * 0.8) * 0.3)
+    }
+    p.needsUpdate = true
+  }
+  /** A firework goes up from its box and opens over the garden: three rockets, one after another. */
+  function firework(x: number, z: number) {
+    if (reduced) return
+    const now = performance.now()
+    ;['#ffd34d', '#ff8fb3', '#7fd0ff'].forEach((color, r) => {
+      const [dx, dz] = beside((r - 1) * 0.95, 0)
+      const top = 2.5 + (r % 2) * 0.55
+      const sparks = Array.from({ length: 30 }, () => prop('fx-spark' + color, (m) => m.ball(color, [0, 0, 0], [0.085, 0.085, 0.085]), stage, glowMat))
+      play(now + r * 420, 1900, sparks, (t) => {
+        const up = Math.min(1, t / 500),
+          open = Math.max(0, (t - 500) / 1400)
+        sparks.forEach((s, i) => {
+          s.visible = open > 0 || i < 3
+          // Points spread evenly over a ball, so it is round from every side.
+          const h = 1 - (2 * (i + 0.5)) / sparks.length,
+            a = i * 2.4,
+            wide = Math.sqrt(1 - h * h),
+            out = 1.5 * ease(open)
+          s.position.set(
+            x + dx * ease(up) + Math.cos(a) * wide * out,
+            0.5 + (top - 0.5) * ease(up) - (open ? 0 : i * 0.12) + h * out - 0.7 * open * open,
+            z + dz * ease(up) + Math.sin(a) * wide * out,
+          )
+          s.scale.setScalar(open ? 1.35 * (1 - open ** 3) : 1.1 - i * 0.25)
+        })
+      })
+    })
+  }
   /** Scale that pops in over the first `inMs` and shrinks away over the last 160 ms of `life`. */
   const blip = (t: number, life: number, inMs = 180) =>
     t < inMs ? ease(t / inMs) * 1.12 - 0.12 * ease(t / inMs) ** 2 : t > life - 160 ? Math.max(0, (life - t) / 160) : 1
@@ -670,8 +725,9 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       w.mesh.visible = w.sink < 0.98
     }
     fireflies.forEach((f, i) => {
-      f.visible = night
-      if (!night) return
+      // No fireflies in the snow.
+      f.visible = night && !snow.value
+      if (!f.visible) return
       const t = at / 1000 + i * 3.1
       f.position.set(
         ((i * 2.9) % W) + Math.sin(t * 0.5 + i) * 0.7,
@@ -702,6 +758,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
         p.scale.setScalar(fall < 0.06 ? fall / 0.06 : fall > 0.9 ? (1 - fall) / 0.1 : 1)
       })
     }
+    if (flakes.visible) snowfall(at)
     effects = effects.filter((run) => run(at))
     layout()
     renderer.clear()
@@ -724,6 +781,12 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
     update,
     water,
     harvest,
+    firework,
+    /** Winter: snow on the ground and roofs, and flakes in the air. */
+    setSnow(on: boolean) {
+      snow.value = on ? 1 : 0
+      flakes.visible = on && !reduced
+    },
     /** The time of day by the clock: moves the sun, changes the light, and after dark turns the lamps on. */
     setHour(hour: number, phase: Phase) {
       const l = LIGHT[phase]
@@ -734,6 +797,8 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       sun.color.set(l.sun)
       sun.intensity = l.power
       land.haze.value.set(l.haze)
+      if (night) snowTint.value.set(0.76, 0.79, 0.84)
+      else snowTint.value.set(0.62, 0.8, phase === 'afternoon' ? 1.05 : 1.25)
       // East in the morning, high at noon, west by evening; at night the moon stands in for it.
       const a = night ? 2.2 : (T.MathUtils.clamp(hour, 6, 19) - 6) / 13 * Math.PI
       sun.position.set(8 + Math.cos(a) * 11, 5 + Math.sin(a) * 9, 4 + 8)
@@ -863,6 +928,10 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       for (const g of cache.values()) g.dispose()
       noise.dispose()
       mat.dispose()
+      outdoors.dispose()
+      flakeGeo.dispose()
+      flakeMat.dispose()
+      dotMap.dispose()
       glowMat.dispose()
       meadowGeo.dispose()
       flowers.geometry.dispose()

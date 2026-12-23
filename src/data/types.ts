@@ -124,7 +124,7 @@ export interface PlantSpec {
 }
 export type CatalogKind = 'seed' | 'outdoor' | 'indoor' | 'wall' | 'wallStyle' | 'floorStyle' | 'special' | 'room'
 /** 季节和节日（data/seasons） */
-export type SeasonId = 'christmas'
+export type SeasonId = 'winter' | 'christmas' | 'spring-festival'
 export interface CatalogItem {
   id: string
   kind: CatalogKind

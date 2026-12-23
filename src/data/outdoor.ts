@@ -35,6 +35,21 @@ const CHRISTMAS: Row[] = [
   ['xmas-tree', '🎄', '圣诞树', 2, 2, 60, '木作花园里，天黑了会亮灯'],
 ]
 
+const WINTER: Row[] = [
+  ['plum-pot', 'svg:plum-pot', '梅花盆栽', 1, 1, 30],
+  ['snowman', '⛄', '雪人', 1, 1, 40],
+  ['sled', '🛷', '雪橇', 2, 1, 60],
+  ['ice-lantern', 'svg:ice-lantern', '冰灯', 1, 1, 80, '木作花园里，天黑了会亮'],
+  ['igloo', 'svg:igloo', '小雪屋', 2, 2, 180],
+]
+const SPRING_FESTIVAL: Row[] = [
+  ['fu', 'svg:fu', '福字', 1, 1, 15],
+  ['couplets', 'svg:couplets', '春联', 2, 1, 20],
+  ['red-lantern', '🏮', '红灯笼', 1, 1, 30, '木作花园里，天黑了会亮'],
+  ['fireworks', 'svg:fireworks', '烟花盒', 1, 1, 60, '木作花园里，点一下放烟花'],
+  ['lion-dance', 'svg:lion-dance', '舞狮', 2, 1, 120],
+]
+
 const toItem = ([id, icon, name, w, h, price, note]: Row): CatalogItem => ({
   id: `out-${id}`,
   kind: 'outdoor',
@@ -46,7 +61,11 @@ const toItem = ([id, icon, name, w, h, price, note]: Row): CatalogItem => ({
 })
 
 export const OUTDOOR: CatalogItem[] = ROWS.map(toItem)
-export const SEASONAL: CatalogItem[] = CHRISTMAS.map((r) => ({ ...toItem(r), season: 'christmas' }))
+export const SEASONAL: CatalogItem[] = [
+  ...SPRING_FESTIVAL.map((r) => ({ ...toItem(r), season: 'spring-festival' as const })),
+  ...CHRISTMAS.map((r) => ({ ...toItem(r), season: 'christmas' as const })),
+  ...WINTER.map((r) => ({ ...toItem(r), season: 'winter' as const })),
+]
 
 export const OUTDOOR_SPECIAL: CatalogItem[] = [
   { id: 'out-golden-swing', kind: 'special', name: '金色秋千', icon: 'svg:golden-swing', price: 0, size: [2, 2], unlock: UNLOCKS['golden-swing'] },

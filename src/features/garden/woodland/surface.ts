@@ -15,6 +15,11 @@ export function carvedMaterial() {
   noise.generateMipmaps = true
   noise.needsUpdate = true
   const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
+  /** The same wood, but snow settles on whatever faces up: the land, the woods, roofs and fences. 0 none, 1 deep winter. */
+  const outdoors = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.86 })
+  const snow = { value: 0 }
+  /** Daylight here is honey-coloured, so snow is painted bluish by day to come out white. */
+  const snowTint = { value: new T.Vector3(0.62, 0.8, 1.2) }
   /** Seconds of wind so far; the world advances it every frame. */
   const wind = { value: 0 }
   /**
@@ -32,17 +37,19 @@ export function carvedMaterial() {
     hazeFar: { value: 39 },
     hazeMost: { value: 0.75 },
   }
-  material.onBeforeCompile = (shader) => {
+  const dress = (settled: { value: number }) => (shader: T.WebGLProgramParametersWithUniforms) => {
+    shader.uniforms.snow = settled
+    shader.uniforms.snowTint = snowTint
     shader.uniforms.carvingNoise = { value: noise }
     shader.uniforms.windTime = wind
     Object.assign(shader.uniforms, land)
     shader.vertexShader =
-      'attribute float sway;\nattribute vec2 anchor;\nuniform float windTime;\nuniform vec2 flatMin;\nuniform vec2 flatMax;\nuniform float bend;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\n' +
+      'attribute float sway;\nattribute vec2 anchor;\nuniform float windTime;\nuniform vec2 flatMin;\nuniform vec2 flatMax;\nuniform float bend;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\nvarying float toyUp;\n' +
       shader.vertexShader
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-      toyPos=position; toyNormal=normal;
+      toyPos=position; toyNormal=normal; toyUp=normalize(mat3(modelMatrix)*normal).y;
       // Wind: things that sway bend more the higher up they are, each with its own timing.
       float lean = sway * pow(clamp(position.y, 0.0, 2.4), 1.5);
       float gust = modelMatrix[3].x * 1.3 + modelMatrix[3].z * 0.9;
@@ -61,7 +68,7 @@ export function carvedMaterial() {
       gl_Position = projectionMatrix * mvPosition;`,
     )
     shader.fragmentShader =
-      'uniform sampler2D carvingNoise;\nuniform vec3 haze;\nuniform float hazeNear;\nuniform float hazeFar;\nuniform float hazeMost;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\n' +
+      'uniform sampler2D carvingNoise;\nuniform vec3 haze;\nuniform float hazeNear;\nuniform float hazeFar;\nuniform float hazeMost;\nvarying vec3 toyPos;\nvarying vec3 toyNormal;\nvarying float toyFar;\nvarying float toyDepth;\nvarying float toyUp;\nuniform float snow;\nuniform vec3 snowTint;\n' +
       shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <color_fragment>',
@@ -72,6 +79,9 @@ export function carvedMaterial() {
       float mottle = texture2D(carvingNoise, uv*.095).r-.5;
       float fibre = texture2D(carvingNoise, uv*vec2(.046,.49)).r-.5;
       diffuseColor.rgb *= 1.0 + .23*fleck + .15*mottle + .14*fibre;
+      // Snow lies thick on flat things, thins out on slopes with a ragged edge, and frosts the rest a little.
+      float lying = max(smoothstep(.12, .5, toyUp + .5*mottle), .22);
+      diffuseColor.rgb = mix(diffuseColor.rgb, snowTint*(1.0 + .05*fleck + .12*mottle), snow*lying);
     `,
     )
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -80,5 +90,7 @@ export function carvedMaterial() {
       gl_FragColor.rgb = mix(gl_FragColor.rgb, haze, hazeMost * max(smoothstep(hazeNear, hazeFar, toyDepth), 0.6 * smoothstep(4.0, 11.0, toyFar)) * step(0.001, toyFar));`,
     )
   }
-  return { material, noise, wind, land }
+  material.onBeforeCompile = dress({ value: 0 })
+  outdoors.onBeforeCompile = dress(snow)
+  return { material, outdoors, noise, wind, land, snow, snowTint }
 }
