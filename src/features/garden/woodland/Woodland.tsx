@@ -17,6 +17,8 @@ import { animal, furniture } from './furniture'
 import { cottage, harvestTint, mascot, plant } from './models'
 import { stroll } from './stroll'
 import { flowerRounds } from './flights'
+import { ROOM, clearRoute, settleCritters } from './critters'
+import { thingsOf } from '../../../engine/combos'
 import type { PlantInstance } from '../../../data/types'
 import { bed, createWorld, orchardYard, pit, rainbow, type Stop, type Toy } from './world'
 import { skyPhase } from '../sky'
@@ -218,30 +220,67 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   }
   const rounds = (x: number, z: number) =>
     flowerRounds(blooms, hive ? { x: hive.x + 0.5, z: hive.y + 0.7 } : null, hive ? flyerAt('bee') : { x, z }, flyerAt('butterfly'))
+  // The mascot lives here too: she strolls the grass, and stops beside any plant that is thirsty.
+  // Worked out first, so the animals leave her resting spots free.
+  const needy = plants.filter((p) => {
+    const spec = getCatalogItem(p.catalogId)?.plant
+    return p.scene === 'outdoor' && !p.pondId && !!spec && isThirsty(p, today, spec)
+  })
+  const strolled = decorating ? [] : stroll(plots, outdoors, needy)
+  // Where each visitor would like to be: beside the thing it came for, or a default spot on the grass.
+  const wanted = visitors.map(({ v, anchor, offset }) => {
+    const fly = ['butterfly', 'bee'].includes(v.id),
+      bird = v.id === 'bird'
+    return {
+      v,
+      anchor,
+      fly,
+      bird,
+      x: (anchor ? anchor.x + anchor.w / 2 : 9.4) + offset * 0.42 + (fly ? 0.34 : 0.04),
+      z: (anchor ? anchor.y + anchor.h / 2 : 6.2) + (fly ? -0.24 : bird ? 0.05 : 0.47),
+      y: fly ? 1.36 : bird ? (anchor?.catalogId === 'out-birdhouse' ? 1.78 : 1.27) : 0.18,
+    }
+  })
+  // The ones on the ground each get their own patch: no two in one spot, and the loose ones not on a flower or a basket.
+  const grounded = wanted.filter((w) => !w.fly && !w.bird)
+  const settled = settleCritters(
+    grounded.map((w) => ({ id: w.v.id, x: w.x, z: w.z, loose: !w.anchor })),
+    thingsOf(plants, placed),
+    { w: BALANCE.gridWidth, h: BALANCE.gridHeight },
+    strolled.filter((s) => s.stay > 0),
+  )
+  // She doesn't stop right on top of an animal that stayed put (the frog in its pond): she just walks on by.
+  const walk = strolled.map((s) =>
+    s.stay > 0 && [...settled.values()].some((p) => Math.hypot(p.x - s.x, p.z - s.z) < ROOM) ? { ...s, stay: 0 } : s,
+  )
   if (!decorating)
-    for (const { v, anchor, offset } of visitors) {
-      const fly = ['butterfly', 'bee'].includes(v.id),
-        bird = v.id === 'bird'
-      const x = (anchor ? anchor.x + anchor.w / 2 : 9.4) + offset * 0.42 + (fly ? 0.34 : 0.04),
-        z = (anchor ? anchor.y + anchor.h / 2 : 6.2) + (fly ? -0.24 : bird ? 0.05 : 0.47),
-        y = fly ? 1.36 : bird ? (anchor?.catalogId === 'out-birdhouse' ? 1.78 : 1.27) : 0.18
+    for (const { v, anchor, fly, bird, ...at } of wanted) {
+      const { x, z } = settled.get(v.id) ?? at,
+        y = at.y
+      const others = [...[...settled].filter(([id]) => id !== v.id).map(([, p]) => p), ...walk.filter((s) => s.stay > 0)]
       // Each kind has its own little round: the bee works the flowers nearest its hive and flies home,
       // the butterfly wanders further, the bird comes down to the grass, the rabbit hops about.
       let route: Stop[] | undefined
       if (v.id === 'bee') route = rounds(x, z).bee
       else if (v.id === 'butterfly') route = rounds(x, z).butterfly
       else if (bird)
-        route = [
-          { x, y, z, stay: 3.5 },
-          { x: x + 0.9, y: 0.03, z: z + 0.75, stay: 2.6 },
-          { x: x + 0.45, y: 0.03, z: z + 1.05, stay: 1.2 },
-        ]
+        route = clearRoute(
+          [
+            { x, y, z, stay: 3.5 },
+            { x: x + 0.9, y: 0.03, z: z + 0.75, stay: 2.6 },
+            { x: x + 0.45, y: 0.03, z: z + 1.05, stay: 1.2 },
+          ],
+          others,
+        )
       else if (v.id === 'rabbit')
-        route = [
-          { x, y: 0.02, z, stay: 3 },
-          { x: x + 0.5, y: 0.02, z: z + 0.12, stay: 2.2 },
-          { x: x + 0.2, y: 0.02, z: z + 0.4, stay: 1.5 },
-        ]
+        route = clearRoute(
+          [
+            { x, y: 0.02, z, stay: 3 },
+            { x: x + 0.5, y: 0.02, z: z + 0.12, stay: 2.2 },
+            { x: x + 0.2, y: 0.02, z: z + 0.4, stay: 1.5 },
+          ],
+          others,
+        )
       add(
         {
           key: v.id,
@@ -263,12 +302,6 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
         },
       )
     }
-  // The mascot lives here too: she strolls the grass, and stops beside any plant that is thirsty.
-  const needy = plants.filter((p) => {
-    const spec = getCatalogItem(p.catalogId)?.plant
-    return p.scene === 'outdoor' && !p.pondId && !!spec && isThirsty(p, today, spec)
-  })
-  const walk = decorating ? [] : stroll(plots, outdoors, needy)
   if (walk.length) {
     const tint = { sakura: '#ff9ec0', lavender: '#b79ced', mint: '#7ed7b5' }[child?.theme ?? 'sakura']
     add(
