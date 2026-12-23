@@ -26,7 +26,16 @@ const ROWS: Row[] = [
   ['fountain', '⛲', '喷泉', 2, 2, 200],
 ]
 
-export const OUTDOOR: CatalogItem[] = ROWS.map(([id, icon, name, w, h, price, note]) => ({
+// 节日限定（SPEC 5.10）：只在当季上架，日期在 data/seasons
+const CHRISTMAS: Row[] = [
+  ['candy-cane', 'svg:candy-cane', '拐杖糖', 1, 1, 10],
+  ['xmas-gifts', '🎁', '礼物堆', 1, 1, 15],
+  ['gingerbread', 'svg:gingerbread', '姜饼人', 1, 1, 20],
+  ['reindeer', '🦌', '驯鹿', 1, 1, 40],
+  ['xmas-tree', '🎄', '圣诞树', 2, 2, 60, '木作花园里，天黑了会亮灯'],
+]
+
+const toItem = ([id, icon, name, w, h, price, note]: Row): CatalogItem => ({
   id: `out-${id}`,
   kind: 'outdoor',
   name,
@@ -34,7 +43,10 @@ export const OUTDOOR: CatalogItem[] = ROWS.map(([id, icon, name, w, h, price, no
   price,
   size: [w, h],
   note,
-}))
+})
+
+export const OUTDOOR: CatalogItem[] = ROWS.map(toItem)
+export const SEASONAL: CatalogItem[] = CHRISTMAS.map((r) => ({ ...toItem(r), season: 'christmas' }))
 
 export const OUTDOOR_SPECIAL: CatalogItem[] = [
   { id: 'out-golden-swing', kind: 'special', name: '金色秋千', icon: 'svg:golden-swing', price: 0, size: [2, 2], unlock: UNLOCKS['golden-swing'] },

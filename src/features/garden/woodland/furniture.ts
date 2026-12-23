@@ -1,12 +1,14 @@
 import { Carving, oak, honey, dark, leaf, lime, type Point } from './carving'
 import { frog, hedgehog, squirrel } from './visitors'
 import { tree } from './models'
+import { festive } from './festive'
 const teal = '#669fa0',
   rose = '#e38c8f',
   straw = '#e8bc72',
   stone = '#aba896'
 
 export function furniture(m: Carving, id: string) {
+  if (festive(m, id)) return
   switch (id.replace('out-', '')) {
     case 'big-tree':
       tree(m, id)

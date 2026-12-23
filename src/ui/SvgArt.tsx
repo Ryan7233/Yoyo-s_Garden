@@ -205,6 +205,30 @@ const ART: Record<string, ReactNode> = {
       <rect x={20} y={42} width={24} height={6} rx={3} fill="#FFD66B" stroke={STROKE} strokeWidth={2.5} />
     </g>
   ),
+  'candy-cane': (
+    <g fill="none" strokeLinecap="round">
+      <path d="M26 58 V22 A11 11 0 0 1 48 22 V26" stroke={STROKE} strokeWidth={15} />
+      <path d="M26 58 V22 A11 11 0 0 1 48 22 V26" stroke="#FFF8F0" strokeWidth={10} />
+      <path d="M26 58 V22 A11 11 0 0 1 48 22 V26" stroke="#E5484D" strokeWidth={10} strokeDasharray="7 8" strokeLinecap="butt" />
+      <path d="M26 44 L14 38 M26 44 L16 52" stroke={STROKE} strokeWidth={10} />
+      <path d="M26 44 L14 38 M26 44 L16 52" stroke="#5DB075" strokeWidth={5.5} />
+      <circle cx={26} cy={44} r={5} fill="#FFD66B" stroke={STROKE} strokeWidth={2.5} />
+    </g>
+  ),
+  gingerbread: (
+    <g>
+      <path d="M22 40 L18 56 M42 40 L46 56 M20 36 L8 30 M44 36 L56 30" stroke={STROKE} strokeWidth={15} strokeLinecap="round" />
+      <ellipse cx={32} cy={40} rx={14} ry={13} fill="#D08A4E" stroke={STROKE} strokeWidth={2.5} />
+      <path d="M22 40 L18 56 M42 40 L46 56 M20 36 L8 30 M44 36 L56 30" stroke="#D08A4E" strokeWidth={10} strokeLinecap="round" />
+      <circle cx={32} cy={17} r={14} fill="#D08A4E" stroke={STROKE} strokeWidth={2.5} />
+      <path d="M22 10 Q26 6 31 6" fill="none" stroke="#FFF" strokeOpacity={0.6} strokeWidth={3} strokeLinecap="round" />
+      <Face cx={32} cy={17} s={0.8} />
+      <path d="M28 22 Q32 26 36 22" fill="none" stroke={STROKE} strokeWidth={2} strokeLinecap="round" />
+      <path d="M10 27 L7 34 M54 27 L57 34 M14 53 L22 55 M50 53 L42 55" stroke="#FFF8F0" strokeWidth={3} strokeLinecap="round" />
+      <circle cx={32} cy={36} r={2.8} fill="#E5484D" />
+      <circle cx={32} cy={45} r={2.8} fill="#5DB075" />
+    </g>
+  ),
   'star-lamp': (
     <g>
       <path d="M32 60 V24" stroke={STROKE} strokeWidth={4} strokeLinecap="round" />

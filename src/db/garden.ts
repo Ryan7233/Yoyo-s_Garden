@@ -5,6 +5,7 @@ import { loadPlanOf } from './plans'
 import { addInventory, takeInventory } from './inventory'
 import type { LedgerEntry, PlantInstance } from '../data/types'
 import { getCatalogItem } from '../data/catalog'
+import { onSale } from '../data/seasons'
 import { harvestInfo, plantableInOrchard, plantableInPond, plantableOutdoors, POND_ID } from '../data/plants'
 import { BALANCE } from '../data/balance'
 import { balanceOf } from '../engine/ledger'
@@ -51,12 +52,14 @@ export async function progressStats(childId: string): Promise<ProgressStats> {
   }
 }
 
-export type BuyResult = { ok: true; wishDone: boolean } | { ok: false; reason: 'coins' | 'locked' | 'unknown' | 'owned' }
+export type BuyResult = { ok: true; wishDone: boolean } | { ok: false; reason: 'coins' | 'locked' | 'unknown' | 'owned' | 'season' }
 
 export async function buyItem(childId: string, catalogId: string, now = new Date()): Promise<BuyResult> {
   const item = getCatalogItem(catalogId)
   // 免费的特殊装饰只能靠解锁获得
   if (!item || item.starter || item.price <= 0) return { ok: false, reason: 'unknown' }
+  // 季节物品只在当季卖（设成心愿的留着）
+  if (!onSale(item, toTaskDay(now), (await db.wishes.get(childId))?.catalogId)) return { ok: false, reason: 'season' }
   const unlocks = await db.unlocks.where('childId').equals(childId).toArray()
   if (!itemUnlocked(item, item.unlock ? await progressStats(childId) : null, unlocks)) return { ok: false, reason: 'locked' }
   return db.transaction('rw', [db.ledger, db.inventory, db.wishes], async () => {
