@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { GardenDB, db, useDatabase } from './schema'
 import { giveBonus, setupChild } from './actions'
 import { buyItem, digUp, expandPlot, harvestPlant, plantSeed, progressStats, sellHarvest, waterPlant } from './garden'
+import { setWish } from './progress'
 import { balanceOf } from '../engine/ledger'
 
 const day = (d: number) => new Date(2026, 9, d, 18)
@@ -33,6 +34,14 @@ describe('商店', () => {
   it('未解锁的特殊种子不能买', async () => {
     await giveBonus(childId, '测试', 50, day(1))
     expect(await buyItem(childId, 'seed-rainbow-flower', day(1))).toEqual({ ok: false, reason: 'locked' })
+  })
+  it('圣诞物品只在圣诞季卖；设成心愿的过了季还能买', async () => {
+    await giveBonus(childId, '测试', 50, day(1))
+    expect(await buyItem(childId, 'out-candy-cane', day(1))).toEqual({ ok: false, reason: 'season' })
+    expect(await buyItem(childId, 'out-candy-cane', new Date(2026, 11, 24, 18))).toEqual({ ok: true, wishDone: false })
+    await setWish(childId, 'out-gingerbread')
+    expect(await buyItem(childId, 'out-gingerbread', new Date(2027, 2, 1, 18))).toEqual({ ok: true, wishDone: true })
+    expect(await count('out-gingerbread')).toBe(1)
   })
 })
 

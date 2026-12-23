@@ -123,6 +123,8 @@ export interface PlantSpec {
   needs: 'soil' | 'pond' | 'indoor'
 }
 export type CatalogKind = 'seed' | 'outdoor' | 'indoor' | 'wall' | 'wallStyle' | 'floorStyle' | 'special' | 'room'
+/** 季节和节日（data/seasons） */
+export type SeasonId = 'christmas'
 export interface CatalogItem {
   id: string
   kind: CatalogKind
@@ -138,6 +140,8 @@ export interface CatalogItem {
   starter?: boolean
   /** 这个房间的成套家具：房间解锁了才能买；kind 为 'room' 时是解锁哪个房间 */
   room?: RoomId
+  /** 只在这个季节上架；买到的一直归她，全年都能摆 */
+  season?: SeasonId
 }
 
 export interface InventoryItem { id: string; childId: string; catalogId: string; count: number }

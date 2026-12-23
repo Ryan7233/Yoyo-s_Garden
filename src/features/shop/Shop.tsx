@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useStore, act } from '../../app/store'
 import { POND_ID, SEEDS, SPECIAL_SEEDS } from '../../data/plants'
-import { OUTDOOR, OUTDOOR_SPECIAL } from '../../data/outdoor'
+import { OUTDOOR, OUTDOOR_SPECIAL, SEASONAL } from '../../data/outdoor'
 import { INDOOR, ROOM_ITEMS, STYLES } from '../../data/indoor'
 import { ownsRoom, roomInfo } from '../../data/rooms'
 import { describeUnlock } from '../../data/unlocks'
-import type { CatalogItem } from '../../data/types'
+import { SEASONS, onSale } from '../../data/seasons'
+import type { CatalogItem, SeasonId } from '../../data/types'
 import { buyItem, progressStats } from '../../db/garden'
 import { ruleProgress, type ProgressStats } from '../../engine/unlocks'
 import { itemUnlocked } from '../../engine/progress'
@@ -44,10 +45,10 @@ const isStyle = (item: CatalogItem) => item.kind === 'wallStyle' || item.kind ==
 const isRoom = (item: CatalogItem) => item.kind === 'room'
 
 export function Shop() {
-  const { child, balance, inventory, unlocks, wish, placed, go, setScene, setRoom } = useStore()
+  const { child, balance, inventory, unlocks, wish, placed, today, go, setScene, setRoom } = useStore()
   const hasPond = placed.some((p) => p.catalogId === POND_ID) || inventory.some((i) => i.catalogId === POND_ID)
   const [celebrate, setCelebrate] = useState(0)
-  const [tab, setTab] = useState<Tab>('seed')
+  const [tab, setTab] = useState<Tab | SeasonId>('seed')
   const [stats, setStats] = useState<ProgressStats | null>(null)
   const [buying, setBuying] = useState<CatalogItem | null>(null)
 
@@ -56,18 +57,23 @@ export function Shop() {
   }, [child])
   if (!child) return null
 
+  // 当季的节日排在最前面，过了季整个分类就收起来
+  const festive = SEASONS.map((s) => ({ ...s, items: SEASONAL.filter((i) => i.season === s.id && onSale(i, today, wish?.catalogId)) })).filter((s) => s.items.length)
+  const season = festive.find((s) => s.id === tab)
+  const shown: Tab = tab in ITEMS ? (tab as Tab) : 'seed'
+
   return (
     <div className="shop">
       <h2 className="sheet-title">🛍️ 商店</h2>
       <nav className="shop-tabs">
-        {TABS.map((t) => (
-          <button key={t.id} className={`shop-tab${tab === t.id ? ' active' : ''}`} onClick={() => setTab(t.id)}>
+        {[...festive.map(({ id, icon, name }) => ({ id, icon, label: name })), ...TABS].map((t) => (
+          <button key={t.id} className={`shop-tab${(season?.id ?? shown) === t.id ? ' active' : ''}`} onClick={() => setTab(t.id)}>
             <span aria-hidden>{t.icon}</span> {t.label}
           </button>
         ))}
       </nav>
       <div className="shop-grid">
-        {ITEMS[tab].map((item) => {
+        {(season?.items ?? ITEMS[shown]).map((item) => {
           const locked = !itemUnlocked(item, stats, unlocks)
           // 池塘植物：还没有池塘时提醒一句（不拦着买）
           const pondHint = item.plant?.needs === 'pond' && !hasPond

@@ -15,6 +15,7 @@ import { dropAt } from '../../decorate/actions'
 import { toast } from '../../../ui/Toast'
 import { play } from '../../../ui/sfx'
 import { animal, furniture } from './furniture'
+import { xmasLights } from './festive'
 import { cottage, harvestTint, mascot, plant } from './models'
 import { stroll } from './stroll'
 import { flowerRounds } from './flights'
@@ -123,6 +124,20 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
       },
       p.catalogId === POND_ID ? () => onPond(p.id, p.x, p.y) : undefined,
     )
+    // The Christmas tree lights up after dark.
+    if (p.catalogId === 'out-xmas-tree')
+      add({
+        key: p.id + '-glow',
+        model: 'xmas-glow',
+        x: p.x + w / 2,
+        z: p.y + h / 2,
+        angle: p.flipped ? Math.PI : 0,
+        hit: false,
+        glow: true,
+        night: true,
+        light: '#ffd98a',
+        carve: (m) => xmasLights(m, true),
+      })
     // Lamps come on at night.
     if (/street-lamp|star-lamp/.test(p.catalogId))
       add({
