@@ -198,3 +198,25 @@ describe('12/21 作业', () => {
     expect(recitesFor('2026-12-22').map((x) => x.title)).not.toContain('乌鸦喝水')
   })
 })
+
+describe('12/24 作业', () => {
+  it('拼读是汉语拼音表；数学口头练三个数的加减混合；读书和跳绳用每天都有的任务，不另加', async () => {
+    expect(pinyinCardFor('2026-12-24')?.title).toBe('复习汉语拼音表')
+    expect(mathHomeworkFor('2026-12-24')?.prompts.map((p) => p.kind)).toEqual(['先加后减', '先减后加', '编个小故事', '错的再说'])
+    const { homeworkTaskIds } = await import('./homeworkDays')
+    expect(homeworkTaskIds('2026-12-24')).toEqual(['math', 'pinyin-reading', 'eton-homework'])
+  })
+  it('每道题都是一加一减，每一步都在 0–10 之间', () => {
+    const all = mathHomeworkFor('2026-12-24')!.prompts.flatMap((p) => [...p.shape.matchAll(/(\d+)\s([+−])\s(\d+)\s([+−])\s(\d+)/g)])
+    expect(all).toHaveLength(9)
+    const step = (a: number, op: string, b: number) => (op === '+' ? a + b : a - b)
+    for (const [text, a, op1, b, op2, c] of all) {
+      expect(op1, text).not.toBe(op2)
+      const first = step(+a, op1, +b)
+      for (const x of [first, step(first, op2, +c)]) {
+        expect(x, text).toBeGreaterThanOrEqual(0)
+        expect(x, text).toBeLessThanOrEqual(10)
+      }
+    }
+  })
+})
