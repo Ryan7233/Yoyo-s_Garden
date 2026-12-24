@@ -174,6 +174,13 @@ export const PINYIN_CARDS: PinyinCard[] = [
     tip: '老师还要再默写一次。一共 81 个词，分三次写：第二单元 9 个 → 第三单元 29 个 → 第四单元 43 个，中间歇一歇。今天写不完的周末接着写（周末这张卡不弹出，写完请爸爸妈妈对）。写完点“对答案”，错的圈出来，多读几遍。',
     answers: [...U2, ...U3, ...U4A, ...U4B],
   },
+  {
+    // 老师只说复习拼音表，没有发图：图是照课本的拼音表自己排的（声母 23、韵母 24、整体认读 16）
+    date: '2026-12-24',
+    title: '复习汉语拼音表',
+    image: 'pinyin/pinyin-table.jpg',
+    tip: '用手指着，按顺序读一遍：声母 → 韵母 → 整体认读音节。再请爸爸妈妈随便指，你来读。容易混的多读两遍：b 和 d、p 和 q、ui 和 iu、ie 和 ei、in 和 ing。',
+  },
 ]
 
 export function pinyinCardFor(today: string): PinyinCard | undefined {
