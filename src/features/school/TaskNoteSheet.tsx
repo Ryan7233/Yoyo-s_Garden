@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { TaskNote } from '../../data/taskNotes'
+import type { WriteWord } from '../../data/finalReview'
 import { Modal } from '../../ui/Modal'
 import { cueEnd, cueStart, unlockAudio } from '../../ui/voice'
 import { useSticky } from '../../ui/sticky'
@@ -59,6 +60,36 @@ function StepTimer({ minutes, storeKey, onDone }: { minutes: number; storeKey: s
   )
 }
 
+/** 看拼音写词语：先只有拼音，在本子上写完再点开对汉字；翻开过的存一天 */
+function WordAnswers({ words, storeKey }: { words: WriteWord[]; storeKey: string }) {
+  const [shown, setShown] = useSticky<string[]>(storeKey, () => [])
+  const all = words.every((w) => shown.includes(w.word))
+  return (
+    <section className="word-answers" aria-label="看拼音写词语">
+      <div className="word-answers-head">
+        <span className="hint">写完再点，一个一个翻开对</span>
+        <button className="btn btn-ghost btn-small" onClick={() => setShown(all ? [] : words.map((w) => w.word))}>{all ? '全部盖上' : '全部翻开'}</button>
+      </div>
+      <div className="word-answer-grid">
+        {words.map((w) => {
+          const open = shown.includes(w.word)
+          return (
+            <button
+              key={w.word}
+              className={`word-answer${open ? ' open' : ''}`}
+              aria-pressed={open}
+              onClick={() => setShown((cur) => (cur.includes(w.word) ? cur.filter((x) => x !== w.word) : [...cur, w.word]))}
+            >
+              <span className="word-answer-py">{w.pinyin}</span>
+              <span className="word-answer-word">{open ? w.word : '？'}</span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+
 /** 任务上老师当天留的作业：老师的原话 + 几个步骤，每做完一步打个勾，全勾上再交（onFinish 为空时只是再看一遍） */
 export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: string; name: string; note: TaskNote; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   // 打过勾的步骤按步骤文字存一天：关掉再打开还在；卡片内容改过也只认得上的
@@ -101,6 +132,7 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
                   <p className="hint copy-note">⬚⬚ 每段开头空两格</p>
                 </div>
               )}
+              {it.words && <WordAnswers words={it.words} storeKey={`note-words:${note.taskId}:${note.date}:${i}`} />}
               {it.timer && <StepTimer minutes={it.timer} storeKey={timerKey(note, i)} onDone={() => setDone((d) => d.map((x, k) => (k === i ? true : x)))} />}
             </li>
           ))}

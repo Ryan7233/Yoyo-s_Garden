@@ -1,3 +1,5 @@
+import { FINAL_WRITE_WORDS, type WriteWord } from './finalReview'
+
 /**
  * 老师当天留在某个已有任务上的作业（写字、语文阅读……）：按日期放，只在那一天显示。
  * 在那个任务上点“我完成了”先弹出这张卡，几个步骤都打勾再交。
@@ -12,8 +14,8 @@ export interface TaskNote {
   teacher: string
   /** 不是老师布置的：抬头写谁说的，比如“爸爸妈妈说” */
   by?: string
-  /** timer：这一步带一个几分钟的计时器，时间到自动打勾 */
-  steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText }[]
+  /** timer：这一步带一个几分钟的计时器，时间到自动打勾；words：看拼音写词语，点开一个对一个 */
+  steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText; words?: WriteWord[] }[]
 }
 
 /** 要照着抄的一段话：标题居中，每段首行空两格 */
@@ -22,7 +24,34 @@ export interface CopyText {
   paragraphs: string[]
 }
 
+// 期末复习 1–4 单元的 22 个词：前 3 课识字 12 个，语文园地一到四 10 个
+const UNIT_1_4 = FINAL_WRITE_WORDS[0].lessons
+const LITERACY_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('识字')).flatMap((l) => l.words)
+const GARDEN_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('语文园地')).flatMap((l) => l.words)
+
 export const TASK_NOTES: TaskNote[] = [
+  {
+    // 12/26（周六）发的，管整个周末：周六全写一遍，周日把错的再过一遍
+    date: '2026-12-26',
+    taskId: 'writing',
+    title: '看拼音写词语 · 1–4 单元',
+    teacher: '复习1-4单元的看拼音学习。',
+    steps: [
+      { icon: '✏️', text: '识字二、三、四：看拼音，把 12 个词写在本子上', tip: '全部写完再点开对答案，先别偷看哦', words: LITERACY_WORDS },
+      { icon: '✏️', text: '语文园地一到四：看拼音，再写 10 个词', tip: '写完再点开对答案', words: GARDEN_WORDS },
+      { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '圈出来的明天还要再写一次。全对就给自己画一颗星' },
+    ],
+  },
+  {
+    date: '2026-12-27',
+    taskId: 'writing',
+    title: '看拼音写词语 · 错的再写一遍',
+    teacher: '复习1-4单元的看拼音学习。',
+    steps: [
+      { icon: '🔁', text: '昨天圈出来的词，看拼音再写一遍', tip: '写完在下面点开对答案。昨天全对的话，挑 5 个写一写；昨天没写的，今天写', words: [...LITERACY_WORDS, ...GARDEN_WORDS] },
+      { icon: '👀', text: '还有写错的，照着答案再写两遍', tip: '没有写错的就直接打勾' },
+    ],
+  },
   {
     // 12/17：会背《两件宝》，练习本课听写。会写字按 2024 新版课本第 89 页：和、也、又、才
     date: '2026-12-17',
