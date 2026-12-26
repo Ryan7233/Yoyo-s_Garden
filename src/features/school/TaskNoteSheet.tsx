@@ -60,14 +60,14 @@ function StepTimer({ minutes, storeKey, onDone }: { minutes: number; storeKey: s
   )
 }
 
-/** 看拼音写词语：先只有拼音，在本子上写完再点开对汉字；翻开过的存一天 */
-function WordAnswers({ words, storeKey }: { words: WriteWord[]; storeKey: string }) {
+/** 一格一个词，盖住汉字（看拼音写词语）或拼音（看词说拼音），点开对答案；翻开过的存一天 */
+function WordAnswers({ words, hide = 'word', storeKey }: { words: WriteWord[]; hide?: 'word' | 'pinyin'; storeKey: string }) {
   const [shown, setShown] = useSticky<string[]>(storeKey, () => [])
   const all = words.every((w) => shown.includes(w.word))
   return (
-    <section className="word-answers" aria-label="看拼音写词语">
+    <section className="word-answers" aria-label={hide === 'word' ? '看拼音写词语' : '看词说拼音'}>
       <div className="word-answers-head">
-        <span className="hint">写完再点，一个一个翻开对</span>
+        <span className="hint">{hide === 'word' ? '写完' : '说完'}再点，一个一个翻开对</span>
         <button className="btn btn-ghost btn-small" onClick={() => setShown(all ? [] : words.map((w) => w.word))}>{all ? '全部盖上' : '全部翻开'}</button>
       </div>
       <div className="word-answer-grid">
@@ -80,8 +80,8 @@ function WordAnswers({ words, storeKey }: { words: WriteWord[]; storeKey: string
               aria-pressed={open}
               onClick={() => setShown((cur) => (cur.includes(w.word) ? cur.filter((x) => x !== w.word) : [...cur, w.word]))}
             >
-              <span className="word-answer-py">{w.pinyin}</span>
-              <span className="word-answer-word">{open ? w.word : '？'}</span>
+              <span className="word-answer-py">{open || hide !== 'pinyin' ? w.pinyin : '？'}</span>
+              <span className="word-answer-word">{open || hide !== 'word' ? w.word : '？'}</span>
             </button>
           )
         })}
@@ -132,7 +132,7 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
                   <p className="hint copy-note">⬚⬚ 每段开头空两格</p>
                 </div>
               )}
-              {it.words && <WordAnswers words={it.words} storeKey={`note-words:${note.taskId}:${note.date}:${i}`} />}
+              {it.words && <WordAnswers words={it.words} hide={it.hide} storeKey={`note-words:${note.taskId}:${note.date}:${it.text}`} />}
               {it.timer && <StepTimer minutes={it.timer} storeKey={timerKey(note, i)} onDone={() => setDone((d) => d.map((x, k) => (k === i ? true : x)))} />}
             </li>
           ))}

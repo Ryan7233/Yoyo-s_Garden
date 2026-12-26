@@ -14,7 +14,7 @@ export interface PinyinCard {
 }
 
 /** 一年级上册词语拼音过关 · 第二单元（9 个） */
-const U2: NonNullable<PinyinCard['answers']> = [
+export const U2: NonNullable<PinyinCard['answers']> = [
   { word: '爸爸', pinyin: 'bà ba' },
   { word: '妈妈', pinyin: 'mā ma' },
   { word: '大地', pinyin: 'dà dì' },
@@ -27,7 +27,7 @@ const U2: NonNullable<PinyinCard['answers']> = [
 ]
 
 /** 第三单元（29 个，按练习纸的顺序） */
-const U3: NonNullable<PinyinCard['answers']> = [
+export const U3: NonNullable<PinyinCard['answers']> = [
   { word: '哥哥', pinyin: 'gē ge' },
   { word: '弟弟', pinyin: 'dì di' },
   { word: '画画', pinyin: 'huà huà' },
@@ -60,7 +60,7 @@ const U3: NonNullable<PinyinCard['answers']> = [
 ]
 
 /** 第四单元第一页（26 个） */
-const U4A: NonNullable<PinyinCard['answers']> = [
+export const U4A: NonNullable<PinyinCard['answers']> = [
   { word: '白菜', pinyin: 'bái cài' },
   { word: '蔬菜', pinyin: 'shū cài' },
   { word: '鸭梨', pinyin: 'yā lí' },
@@ -90,7 +90,7 @@ const U4A: NonNullable<PinyinCard['answers']> = [
 ]
 
 /** 第四单元第二页（17 个） */
-const U4B: NonNullable<PinyinCard['answers']> = [
+export const U4B: NonNullable<PinyinCard['answers']> = [
   { word: '这个', pinyin: 'zhè ge' },
   { word: '去年', pinyin: 'qù nián' },
   { word: '写字', pinyin: 'xiě zì' },

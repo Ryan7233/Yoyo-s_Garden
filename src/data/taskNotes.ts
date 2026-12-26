@@ -1,4 +1,5 @@
 import { FINAL_WRITE_WORDS, type WriteWord } from './finalReview'
+import { U2, U3, U4A, U4B } from './pinyinCards'
 
 /**
  * 老师当天留在某个已有任务上的作业（写字、语文阅读……）：按日期放，只在那一天显示。
@@ -14,8 +15,8 @@ export interface TaskNote {
   teacher: string
   /** 不是老师布置的：抬头写谁说的，比如“爸爸妈妈说” */
   by?: string
-  /** timer：这一步带一个几分钟的计时器，时间到自动打勾；words：看拼音写词语，点开一个对一个 */
-  steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText; words?: WriteWord[] }[]
+  /** timer：这一步带一个几分钟的计时器，时间到自动打勾；words：一格一个词，点开对答案；hide 是盖住哪个（默认盖汉字，'pinyin' 盖拼音） */
+  steps: { icon: string; text: string; tip?: string; timer?: number; head?: string; copy?: CopyText; words?: WriteWord[]; hide?: 'word' | 'pinyin' }[]
 }
 
 /** 要照着抄的一段话：标题居中，每段首行空两格 */
@@ -31,12 +32,15 @@ const GARDEN_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('语文园地')).
 
 export const TASK_NOTES: TaskNote[] = [
   {
-    // 12/26（周六）发的，管整个周末：周六全写一遍，周日把错的再过一遍
+    // 12/26（周六）发的，管整个周末。“1–4 单元”两份资料都用上：
+    // 期末练习纸“1–4 单元”看拼音写 22 个词；拼音单元（二、三、四单元）的 81 个词看词说拼音，周六二、三单元，周日四单元
     date: '2026-12-26',
     taskId: 'writing',
-    title: '看拼音写词语 · 1–4 单元',
+    title: '1–4 单元复习 · 拼音和词语',
     teacher: '复习1-4单元的看拼音学习。',
     steps: [
+      { icon: '🔤', text: '第二单元拼音：看词说拼音，9 个', tip: '说出声母、韵母和声调，再点开对。说错的在本子上写一遍', words: U2, hide: 'pinyin' },
+      { icon: '🔤', text: '第三单元拼音：看词说拼音，29 个', tip: '说错的、想很久的，在本子上写一遍', words: U3, hide: 'pinyin' },
       { icon: '✏️', text: '识字二、三、四：看拼音，把 12 个词写在本子上', tip: '全部写完再点开对答案，先别偷看哦', words: LITERACY_WORDS },
       { icon: '✏️', text: '语文园地一到四：看拼音，再写 10 个词', tip: '写完再点开对答案', words: GARDEN_WORDS },
       { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '圈出来的明天还要再写一次。全对就给自己画一颗星' },
@@ -45,11 +49,12 @@ export const TASK_NOTES: TaskNote[] = [
   {
     date: '2026-12-27',
     taskId: 'writing',
-    title: '看拼音写词语 · 错的再写一遍',
+    title: '1–4 单元复习 · 第四单元拼音和错词',
     teacher: '复习1-4单元的看拼音学习。',
     steps: [
-      { icon: '🔁', text: '昨天圈出来的词，看拼音再写一遍', tip: '写完在下面点开对答案。昨天全对的话，挑 5 个写一写；昨天没写的，今天写', words: [...LITERACY_WORDS, ...GARDEN_WORDS] },
-      { icon: '👀', text: '还有写错的，照着答案再写两遍', tip: '没有写错的就直接打勾' },
+      { icon: '🔤', text: '第四单元拼音第一页：看词说拼音，26 个', tip: '说出声母、韵母和声调，再点开对。说错的在本子上写一遍', words: U4A, hide: 'pinyin' },
+      { icon: '🔤', text: '第四单元拼音第二页：看词说拼音，17 个', tip: '说错的、想很久的，在本子上写一遍', words: U4B, hide: 'pinyin' },
+      { icon: '🔁', text: '昨天圈出来的错词，请爸爸妈妈报，再写一遍', tip: '昨天全对的话，直接打勾' },
     ],
   },
   {
