@@ -224,14 +224,19 @@ describe('12/24 作业', () => {
 })
 
 describe('12/26 作业（周末两天）', () => {
-  it('写字：周六 1–4 单元 22 个词全写，周日错的再写；下周一不显示', () => {
-    const words = (d: string) => datedTaskNoteFor('writing', d)?.steps.flatMap((s) => s.words ?? []).map((w) => w.word)
+  it('写字：周六二、三单元拼音 + 1–4 单元 22 个词，周日四单元拼音；拼音正好 81 个；下周一不显示', () => {
+    const steps = ['2026-12-26', '2026-12-27'].flatMap((d) => datedTaskNoteFor('writing', d)!.steps)
+    const words = (hide?: 'pinyin') => steps.filter((s) => s.words && s.hide === hide).flatMap((s) => s.words!.map((w) => w.word))
     const all = FINAL_WRITE_WORDS[0].lessons.flatMap((l) => l.words.map((w) => w.word))
     expect(all).toHaveLength(22)
-    expect(new Set(all).size).toBe(22)
-    expect(datedTaskNoteFor('writing', '2026-12-26')?.steps.map((s) => s.words?.length)).toEqual([12, 10, undefined])
-    expect(words('2026-12-26')).toEqual(all)
-    expect(words('2026-12-27')).toEqual(all)
+    expect(words()).toEqual(all)
+    expect(words('pinyin')).toEqual(pinyinCardFor('2026-12-04')!.answers!.map((a) => a.word))
+    expect(words('pinyin')).toHaveLength(81)
+    // 一格的 key 是汉字：同一步里不能有重复的词，步骤里写的个数要对
+    for (const s of steps) if (s.words) {
+      expect(new Set(s.words.map((w) => w.word)).size, s.text).toBe(s.words.length)
+      expect(s.text).toContain(`${s.words.length} 个`)
+    }
     expect(datedTaskNoteFor('writing', '2026-12-28')).toBeUndefined()
   })
   it('数学：周六算式和解决问题，周日图形和钟表；读书和跳绳不另加', () => {

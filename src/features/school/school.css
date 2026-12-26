@@ -66,4 +66,3 @@
 .word-answer.open { border-style: solid; border-color: var(--mint, #7ed7b5); background: var(--mint-light); }
 .word-answer-py { font-size: var(--fs-m); font-weight: 700; color: var(--text); }
 .word-answer-word { font-size: var(--fs-l); font-weight: 700; color: var(--text); }
-.word-answer:not(.open) .word-answer-word { color: var(--text-soft); }
