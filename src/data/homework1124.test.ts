@@ -3,6 +3,8 @@ import { recitesFor } from './reciteTexts'
 import { pinyinCardFor } from './pinyinCards'
 import { mathHomeworkFor } from './mathHomework'
 import { datedTaskNoteFor } from './taskNotes'
+import { FINAL_WRITE_WORDS } from './finalReview'
+import { homeworkTaskIds } from './homeworkDays'
 
 describe('11/24 作业', () => {
   it('《江南》11/23 读熟，11/24 起背诵到下周一', () => {
@@ -218,5 +220,24 @@ describe('12/24 作业', () => {
         expect(x, text).toBeLessThanOrEqual(10)
       }
     }
+  })
+})
+
+describe('12/26 作业（周末两天）', () => {
+  it('写字：周六 1–4 单元 22 个词全写，周日错的再写；下周一不显示', () => {
+    const words = (d: string) => datedTaskNoteFor('writing', d)?.steps.flatMap((s) => s.words ?? []).map((w) => w.word)
+    const all = FINAL_WRITE_WORDS[0].lessons.flatMap((l) => l.words.map((w) => w.word))
+    expect(all).toHaveLength(22)
+    expect(new Set(all).size).toBe(22)
+    expect(datedTaskNoteFor('writing', '2026-12-26')?.steps.map((s) => s.words?.length)).toEqual([12, 10, undefined])
+    expect(words('2026-12-26')).toEqual(all)
+    expect(words('2026-12-27')).toEqual(all)
+    expect(datedTaskNoteFor('writing', '2026-12-28')).toBeUndefined()
+  })
+  it('数学：周六算式和解决问题，周日图形和钟表；读书和跳绳不另加', () => {
+    expect(mathHomeworkFor('2026-12-26')?.prompts.map((p) => p.kind)).toEqual(['看一看错题', '方框里填几', '比一比', '解决问题'])
+    expect(mathHomeworkFor('2026-12-27')?.prompts.map((p) => p.kind)).toEqual(['认图形', '考考我', '我来当老师'])
+    expect(mathHomeworkFor('2026-12-28')).toBeUndefined()
+    for (const d of ['2026-12-26', '2026-12-27']) expect(homeworkTaskIds(d)).toEqual(['math', 'writing', 'eton-homework'])
   })
 })
