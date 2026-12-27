@@ -60,14 +60,14 @@ function StepTimer({ minutes, storeKey, onDone }: { minutes: number; storeKey: s
   )
 }
 
-/** 一格一个词，盖住汉字（看拼音写词语）或拼音（看词说拼音），点开对答案；翻开过的存一天 */
+/** 一格一个词，盖住汉字（看拼音写词语）或拼音（看词写拼音），点开对答案；翻开过的存一天 */
 function WordAnswers({ words, hide = 'word', storeKey }: { words: WriteWord[]; hide?: 'word' | 'pinyin'; storeKey: string }) {
   const [shown, setShown] = useSticky<string[]>(storeKey, () => [])
   const all = words.every((w) => shown.includes(w.word))
   return (
-    <section className="word-answers" aria-label={hide === 'word' ? '看拼音写词语' : '看词说拼音'}>
+    <section className="word-answers" aria-label={hide === 'word' ? '看拼音写词语' : '看词写拼音'}>
       <div className="word-answers-head">
-        <span className="hint">{hide === 'word' ? '写完' : '说完'}再点，一个一个翻开对</span>
+        <span className="hint">写完再点，一个一个翻开对</span>
         <button className="btn btn-ghost btn-small" onClick={() => setShown(all ? [] : words.map((w) => w.word))}>{all ? '全部盖上' : '全部翻开'}</button>
       </div>
       <div className="word-answer-grid">
