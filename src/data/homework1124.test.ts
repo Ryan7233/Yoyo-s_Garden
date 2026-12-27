@@ -3,7 +3,6 @@ import { recitesFor } from './reciteTexts'
 import { pinyinCardFor } from './pinyinCards'
 import { mathHomeworkFor } from './mathHomework'
 import { datedTaskNoteFor } from './taskNotes'
-import { FINAL_WRITE_WORDS } from './finalReview'
 import { homeworkTaskIds } from './homeworkDays'
 
 describe('11/24 作业', () => {
@@ -224,20 +223,18 @@ describe('12/24 作业', () => {
 })
 
 describe('12/26 作业（周末两天）', () => {
-  it('写字：周六二、三单元拼音 + 1–4 单元 22 个词，周日四单元拼音；拼音正好 81 个；下周一不显示', () => {
-    const steps = ['2026-12-26', '2026-12-27'].flatMap((d) => datedTaskNoteFor('writing', d)!.steps)
-    const words = (hide?: 'pinyin') => steps.filter((s) => s.words && s.hide === hide).flatMap((s) => s.words!.map((w) => w.word))
-    const all = FINAL_WRITE_WORDS[0].lessons.flatMap((l) => l.words.map((w) => w.word))
-    expect(all).toHaveLength(22)
-    expect(words()).toEqual(all)
-    expect(words('pinyin')).toEqual(pinyinCardFor('2026-12-04')!.answers!.map((a) => a.word))
-    expect(words('pinyin')).toHaveLength(81)
-    // 一格的 key 是汉字：同一步里不能有重复的词，步骤里写的个数要对
-    for (const s of steps) if (s.words) {
+  it('写字：周日只写拼音，二、三、四单元正好 81 个，不写汉字；下周一不显示', () => {
+    const steps = datedTaskNoteFor('writing', '2026-12-27')!.steps
+    const lists = steps.filter((s) => s.words)
+    expect(lists.every((s) => s.hide === 'pinyin')).toBe(true)
+    expect(lists.flatMap((s) => s.words!.map((w) => w.word))).toEqual(pinyinCardFor('2026-12-04')!.answers!.map((a) => a.word))
+    expect(datedTaskNoteFor('writing', '2026-12-28')).toBeUndefined()
+  })
+  it('一格的 key 是汉字：同一步里没有重复的词，步骤里写的个数对', () => {
+    for (const d of ['2026-12-26', '2026-12-27']) for (const s of datedTaskNoteFor('writing', d)!.steps) if (s.words) {
       expect(new Set(s.words.map((w) => w.word)).size, s.text).toBe(s.words.length)
       expect(s.text).toContain(`${s.words.length} 个`)
     }
-    expect(datedTaskNoteFor('writing', '2026-12-28')).toBeUndefined()
   })
   it('数学：周六算式和解决问题，周日图形和钟表；读书和跳绳不另加', () => {
     expect(mathHomeworkFor('2026-12-26')?.prompts.map((p) => p.kind)).toEqual(['看一看错题', '方框里填几', '比一比', '解决问题'])
