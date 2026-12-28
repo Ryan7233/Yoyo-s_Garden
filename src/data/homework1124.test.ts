@@ -228,7 +228,7 @@ describe('12/26 作业（周末两天）', () => {
     const lists = steps.filter((s) => s.words)
     expect(lists.every((s) => s.hide === 'pinyin')).toBe(true)
     expect(lists.flatMap((s) => s.words!.map((w) => w.word))).toEqual(pinyinCardFor('2026-12-04')!.answers!.map((a) => a.word))
-    expect(datedTaskNoteFor('writing', '2026-12-28')).toBeUndefined()
+    expect(datedTaskNoteFor('writing', '2026-12-28')?.title).not.toContain('写拼音')
   })
   it('一格的 key 是汉字：同一步里没有重复的词，步骤里写的个数对', () => {
     for (const d of ['2026-12-26', '2026-12-27']) for (const s of datedTaskNoteFor('writing', d)!.steps) if (s.words) {
@@ -239,7 +239,26 @@ describe('12/26 作业（周末两天）', () => {
   it('数学：周六算式和解决问题，周日图形和钟表；读书和跳绳不另加', () => {
     expect(mathHomeworkFor('2026-12-26')?.prompts.map((p) => p.kind)).toEqual(['看一看错题', '方框里填几', '比一比', '解决问题'])
     expect(mathHomeworkFor('2026-12-27')?.prompts.map((p) => p.kind)).toEqual(['认图形', '考考我', '我来当老师'])
-    expect(mathHomeworkFor('2026-12-28')).toBeUndefined()
     for (const d of ['2026-12-26', '2026-12-27']) expect(homeworkTaskIds(d)).toEqual(['math', 'writing', 'eton-homework'])
+  })
+})
+
+describe('12/28 作业', () => {
+  it('写字：7、8 单元看拼音写词语（盖汉字），14 + 18 个，和练习纸一致；第二天不显示', () => {
+    const lists = datedTaskNoteFor('writing', '2026-12-28')!.steps.filter((s) => s.words)
+    expect(lists.map((s) => s.words!.length)).toEqual([14, 18])
+    for (const s of lists) {
+      expect(s.hide).toBeUndefined()
+      expect(s.text).toContain(`${s.words!.length} 个`)
+      expect(new Set(s.words!.map((w) => w.word)).size).toBe(s.words!.length)
+    }
+    expect(lists[0].words![0].word).toBe('日月')
+    expect(lists[1].words!.at(-1)!.word).toBe('白天')
+    expect(datedTaskNoteFor('writing', '2026-12-29')).toBeUndefined()
+  })
+  it('数学：讲错题、说思路；读书和跳绳用每天都有的任务，不另加', () => {
+    expect(mathHomeworkFor('2026-12-28')?.prompts.map((p) => p.kind)).toEqual(['找一找', '错在哪儿', '讲思路', '再试一道'])
+    expect(mathHomeworkFor('2026-12-29')).toBeUndefined()
+    expect(homeworkTaskIds('2026-12-28').filter((id) => id !== 'eton-homework')).toEqual(['math', 'writing'])
   })
 })
