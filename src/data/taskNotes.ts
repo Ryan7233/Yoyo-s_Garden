@@ -30,7 +30,21 @@ const UNIT_1_4 = FINAL_WRITE_WORDS[0].lessons
 const LITERACY_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('识字')).flatMap((l) => l.words)
 const GARDEN_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('语文园地')).flatMap((l) => l.words)
 
+const unitWords = (unit: string) => FINAL_WRITE_WORDS.find((u) => u.unit === unit)!.lessons.flatMap((l) => l.words)
+
 export const TASK_NOTES: TaskNote[] = [
+  {
+    // 期末练习纸《看拼音写词语》7、8 单元：看拼音写汉字（5、6 单元当天课上写过了）
+    date: '2026-12-28',
+    taskId: 'writing',
+    title: '看拼音写词语 · 7、8 单元',
+    teacher: '复习7、8单元看拼音写词。',
+    steps: [
+      { icon: '✏️', text: '第七单元：看拼音，把 14 个词写在本子上', tip: '全部写完再点开对答案，先别偷看哦', words: unitWords('7 单元') },
+      { icon: '✏️', text: '第八单元：看拼音，再写 18 个词', tip: '先歇一会儿再写，写完再点开对', words: unitWords('8 单元') },
+      { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '全对就直接打勾' },
+    ],
+  },
   {
     // 12/26（周六）发的，管整个周末。“1–4 单元”两份资料都用上：
     // 期末练习纸“1–4 单元”看拼音写 22 个词；拼音单元（二、三、四单元）的 81 个词看词说拼音，周六二、三单元，周日四单元
