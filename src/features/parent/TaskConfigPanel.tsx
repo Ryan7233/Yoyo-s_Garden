@@ -27,7 +27,7 @@ export function TaskConfigPanel() {
   return (
     <div className="panel">
       {exceedsRequiredCap(tasks, cap) && (
-        <div className="parent-alert">必做任务超过了 {cap} 项。必做太多容易让孩子觉得做不完，建议精简一些。</div>
+        <div className="parent-alert">“今天来浇水”的任务超过了 {cap} 项。太多容易让孩子觉得做不完，建议精简一些。</div>
       )}
       <button className="btn btn-primary" onClick={() => setEditing('new')}>＋ 新增任务</button>
       {tasks.map((t, i) => (
@@ -38,7 +38,7 @@ export function TaskConfigPanel() {
           </div>
           <span className="row-icon">{t.icon}</span>
           <div className="row-main">
-            <div className="row-title">{t.name}{t.required && <span className="tag">必做</span>}</div>
+            <div className="row-title">{t.name}{t.required && <span className="tag">浇水</span>}</div>
             <div className="row-sub">
               {CATEGORY_LABEL[t.category]} · {CONFIRM_LABEL[t.confirmMode]} · {describeSchedule(t.schedule)}
               {t.id !== EXERCISE_TASK_ID && ` · 🪙${t.coins} 💧${t.drops}`}
@@ -125,7 +125,7 @@ function TaskEditor({ task, onClose, childId }: { task: TaskDef | null; onClose:
           </div>
         </label>}
         {!isSport && !weekly && (
-          <label className="check"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} /> 今日必做（计入全勤）</label>
+          <label className="check"><input type="checkbox" checked={required} onChange={(e) => setRequired(e.target.checked)} /> 放进“今天来浇水”（计入全勤）</label>
         )}
         {task && <label className="check"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> 启用</label>}
         <label>达标说明（给家长看）<input className="input" value={hint} maxLength={40} onChange={(e) => setHint(e.target.value)} /></label>

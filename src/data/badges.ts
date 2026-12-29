@@ -24,5 +24,5 @@ export const BADGES: BadgeDef[] = [
   { id: 'first-visitor', icon: '🐾', name: '第一位客人', desc: '迎来第一位小动物访客', rule: { kind: 'visitorsMet', count: 1 } },
   { id: 'cozy-house', icon: '🏡', name: '温暖小屋', desc: '小屋里摆满 10 件家具', rule: { kind: 'indoorPlaced', count: 10 } },
   { id: 'first-record', icon: '🏆', name: '纪录挑战者', desc: '第一次刷新运动纪录', rule: { kind: 'personalBests', count: 1 } },
-  { id: 'first-all-done', icon: '⭐', name: '第一颗星', desc: '第一次完成当天全部必做任务', rule: { kind: 'allDoneDays', count: 1 } },
+  { id: 'first-all-done', icon: '⭐', name: '第一颗星', desc: '第一次做完“今天来浇水”的全部任务', rule: { kind: 'allDoneDays', count: 1 } },
 ]

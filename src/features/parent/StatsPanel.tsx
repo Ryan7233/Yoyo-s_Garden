@@ -51,7 +51,7 @@ export function StatsPanel() {
       </div>
 
       <div className="stat-tiles">
-        <Tile label="必做完成率" value={pct(requiredAvg)} />
+        <Tile label="浇水任务完成率" value={pct(requiredAvg)} />
         <Tile label="老师的作业交了" value={hwTotal ? `${hwDone}/${hwTotal}` : '—'} />
         <Tile label="全勤天数" value={`${stars} 天`} />
         <Tile label="金币收入" value={`+${coins.income}`} />
@@ -59,7 +59,7 @@ export function StatsPanel() {
       </div>
 
       <section className="stats-card">
-        <h3 className="panel-day">每天必做完成情况</h3>
+        <h3 className="panel-day">每天浇水任务完成情况</h3>
         <div className="heat" style={{ gridTemplateColumns: `repeat(${range === 7 ? 7 : 10}, minmax(0, 1fr))` }}>
           {completion.map((c) => (
             <button
@@ -67,7 +67,7 @@ export function StatsPanel() {
               className={`heat-cell${c.noData ? ' no-data' : ''}${picked?.day === c.day ? ' picked' : ''}`}
               style={{ background: heatColor(c.requiredRate), color: c.requiredRate !== null && heatStep(c.requiredRate) === HEAT.length - 1 ? '#fff' : undefined }}
               onClick={() => setPicked(picked?.day === c.day ? null : c)}
-              aria-label={c.noData ? `${formatDay(c.day, today)} 无数据` : `${formatDay(c.day, today)} 必做 ${c.requiredDone}/${c.requiredTotal}`}
+              aria-label={c.noData ? `${formatDay(c.day, today)} 无数据` : `${formatDay(c.day, today)} 浇水任务 ${c.requiredDone}/${c.requiredTotal}`}
             >
               <span className="heat-day">{Number(c.day.slice(8))}</span>
               {c.noData && range === 7 && <span className="heat-nodata">无数据</span>}
@@ -80,7 +80,7 @@ export function StatsPanel() {
             {picked?.noData
               ? `${formatDay(picked.day, today)}：无数据（那天还没有花园）`
               : picked
-                ? `${formatDay(picked.day, today)}：必做 ${picked.requiredDone}/${picked.requiredTotal}${picked.allDone ? ' ⭐' : ''}`
+                ? `${formatDay(picked.day, today)}：浇水任务 ${picked.requiredDone}/${picked.requiredTotal}${picked.allDone ? ' ⭐' : ''}`
                   + (picked.homeworkTotal ? ` · 老师的作业交了 ${picked.homeworkDone}/${picked.homeworkTotal}` : ' · 没有老师的作业')
                   + ` · 选做做了 ${picked.optionalDone} 项`
                 : '点一个格子看当天详情'}
