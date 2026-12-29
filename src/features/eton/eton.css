@@ -182,3 +182,7 @@
 
 /* 复习卡词下面的中文词义 */
 .eton-zh { display: block; margin-top: 2px; font-size: var(--fs-s); font-weight: 400; opacity: .7; }
+
+/* 小短文：和下面的问题分开，字大一点 */
+.eton-story { padding: var(--sp-3); border-radius: var(--r-l); background: var(--sky-light); }
+.eton-story .eton-say { font-size: var(--fs-l); }
