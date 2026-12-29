@@ -1,10 +1,11 @@
 import { FINAL_WRITE_WORDS, type WriteWord } from './finalReview'
 import { U2, U3, U4A, U4B } from './pinyinCards'
+import { PINYIN_TASK_ID } from './tasks'
 
 /**
  * 老师当天留在某个已有任务上的作业（写字、语文阅读……）：按日期放，只在那一天显示。
  * 在那个任务上点“我完成了”先弹出这张卡，几个步骤都打勾再交。
- * 拼读、数学、背课文、伊顿英语各有自己的卡，不放这里。
+ * 数学、背课文、伊顿英语各有自己的卡，不放这里。拼读当天没有拼读卡时，看拼音写词语也可以挂在这里。
  */
 export interface TaskNote {
   date: string
@@ -33,6 +34,18 @@ const GARDEN_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('语文园地')).
 const unitWords = (unit: string) => FINAL_WRITE_WORDS.find((u) => u.unit === unit)!.lessons.flatMap((l) => l.words)
 
 export const TASK_NOTES: TaskNote[] = [
+  {
+    // 12/28 的“7、8 单元”挂在“写字”上，Ryan 说没找到：补一天，挂到名字更像的“每日拼读”上
+    date: '2026-12-29',
+    taskId: PINYIN_TASK_ID,
+    title: '看拼音写词语 · 7、8 单元（补昨天的）',
+    teacher: '复习7、8单元看拼音写词。',
+    steps: [
+      { icon: '✏️', text: '第七单元：看拼音，把 14 个词写在本子上', tip: '昨天已经写过的，直接打勾。全部写完再点开对答案', words: unitWords('7 单元') },
+      { icon: '✏️', text: '第八单元：看拼音，再写 18 个词', tip: '先歇一会儿再写，写完再点开对', words: unitWords('8 单元') },
+      { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '全对就直接打勾' },
+    ],
+  },
   {
     // 期末练习纸《看拼音写词语》7、8 单元：看拼音写汉字（5、6 单元当天课上写过了）
     date: '2026-12-28',

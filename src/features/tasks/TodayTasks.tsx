@@ -217,15 +217,16 @@ export function TodayTasks() {
         <div className="all-done waiting pop">🎉 必做都交齐啦！等爸爸妈妈盖章，就是今天的全勤</div>
       )}
 
-      <h3 className="section-title">⭐ 今日必做</h3>
-      <div className="task-grid">{required.map(card)}</div>
-
+      {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
       {homeworkMore.length > 0 && (
         <>
           <h3 className="section-title">📌 今天老师的作业</h3>
           <div className="task-grid">{homeworkMore.map(card)}</div>
         </>
       )}
+
+      <h3 className="section-title">⭐ 今日必做</h3>
+      <div className="task-grid">{required.map(card)}</div>
 
       {brainMore.length > 0 && (
         <>

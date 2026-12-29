@@ -262,3 +262,14 @@ describe('12/28 作业', () => {
     expect(homeworkTaskIds('2026-12-28').filter((id) => id !== 'eton-homework')).toEqual(['math', 'writing'])
   })
 })
+
+describe('12/29 补 7、8 单元看拼音写词语', () => {
+  it('挂在“每日拼读”上，词和 12/28 的一样，算老师的作业；只显示一天，当天没有拼读卡挡住它', () => {
+    const words = (id: string, d: string) => datedTaskNoteFor(id, d)?.steps.flatMap((s) => s.words ?? [])
+    expect(words('pinyin-reading', '2026-12-29')).toHaveLength(32)
+    expect(words('pinyin-reading', '2026-12-29')).toEqual(words('writing', '2026-12-28'))
+    expect(pinyinCardFor('2026-12-29')).toBeUndefined()
+    expect(homeworkTaskIds('2026-12-29')).toContain('pinyin-reading')
+    expect(datedTaskNoteFor('pinyin-reading', '2026-12-30')).toBeUndefined()
+  })
+})
