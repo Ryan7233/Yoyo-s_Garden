@@ -261,26 +261,20 @@ describe('12/28 作业', () => {
   })
 })
 
-describe('12/29 补 7、8 单元看拼音写词语', () => {
-  it('词和 12/28 的一样，算老师的作业；只显示一天', () => {
-    const words = (id: string, d: string) => datedTaskNoteFor(id, d)?.steps.flatMap((s) => s.words ?? [])
-    expect(words('writing', '2026-12-29')).toHaveLength(32)
-    expect(words('writing', '2026-12-29')).toEqual(words('writing', '2026-12-28'))
-    expect(homeworkTaskIds('2026-12-29')).toContain('writing')
-    expect(datedTaskNoteFor('writing', '2026-12-30')).toBeUndefined()
-  })
+describe('任务牌的大字', () => {
   it('任务牌的大字是作业本身，范围写小字；几份合在一起的不拆', () => {
-    expect(splitTitle(datedTaskNoteFor('writing', '2026-12-29')!.title)).toEqual({ main: '7、8 单元看拼音写词语', range: '补昨天的' })
+    expect(splitTitle(datedTaskNoteFor('writing', '2026-12-28')!.title)).toEqual({ main: '看拼音写词语', range: '7、8 单元' })
     expect(splitTitle('《江南》听写')).toEqual({ main: '《江南》听写' })
     expect(splitTitle('写拼音 · 第二单元；《江南》听写')).toEqual({ main: '写拼音 · 第二单元；《江南》听写' })
   })
 })
 
 describe('12/29 作业', () => {
-  it('5、6 单元看拼音写词语单独一张牌（每日拼读），不和补的 7、8 单元合在一起', () => {
+  it('5、6 单元看拼音写词语挂在“每日拼读”，补的 7、8 单元不再挂', () => {
     const note = datedTaskNoteFor('pinyin-reading', '2026-12-29')!
     expect(pinyinCardFor('2026-12-29')).toBeUndefined()
-    expect(splitTitle(note.title)).toEqual({ main: '5、6 单元看拼音写词语', range: '今天的作业' })
+    expect(splitTitle(note.title)).toEqual({ main: '看拼音写词语', range: '5、6 单元' })
+    expect(datedTaskNoteFor('writing', '2026-12-29')).toBeUndefined()
     const lists = note.steps.filter((s) => s.words)
     expect(lists.map((s) => s.words!.length)).toEqual([22, 24])
     for (const s of lists) {
@@ -295,6 +289,6 @@ describe('12/29 作业', () => {
   it('数学自主复习只显示一天；都算老师的作业', () => {
     expect(mathHomeworkFor('2026-12-29')?.prompts.map((p) => p.kind)).toEqual(['看一看错题', '连着算', '三个数，四道算式', '解决问题'])
     expect(mathHomeworkFor('2026-12-30')).toBeUndefined()
-    expect(homeworkTaskIds('2026-12-29')).toEqual(['math', 'writing', 'pinyin-reading', 'eton-homework'])
+    expect(homeworkTaskIds('2026-12-29')).toEqual(['math', 'pinyin-reading', 'eton-homework'])
   })
 })

@@ -187,9 +187,7 @@ export function TodayTasks() {
   const waiting = required.filter((t) => latest.get(t.id)?.status === 'pending').length
   const handedIn = progress.requiredDone + waiting
   const pctIn = progress.requiredTotal ? handedIn / progress.requiredTotal : 0
-  // 今天的作业在前，补前一天的排到最后
-  const makeUp = (t: TaskDef) => Number(!!homeworkOf(t)?.includes('补昨天的'))
-  const homeworkMore = more.filter((t) => homeworkOf(t)).sort((a, b) => makeUp(a) - makeUp(b))
+  const homeworkMore = more.filter((t) => homeworkOf(t))
   const brainMore = more.filter((t) => brainOf(t))
   const restMore = more.filter((t) => !homeworkOf(t) && !brainOf(t))
   const card = (t: TaskDef) => <TaskCard key={t.id} task={t} record={latest.get(t.id)} sport={sport} spelling={spellingOf(t)} homework={homeworkOf(t) ?? brainOf(t)} brain={!!brainOf(t)} extra={extraOf(t)} onLesson={lessonOf(t)} onPast={pastOf(t)} onReport={() => report(t)} />
