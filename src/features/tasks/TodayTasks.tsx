@@ -9,7 +9,7 @@ import { CHINESE_READING_TASK_ID, ENGLISH_CLASS_TASK_ID, ETON_HOMEWORK_TASK_ID, 
 import { ETON_LESSONS, etonSpellWords, lessonFor, type EtonLesson } from '../../data/etonLessons'
 import { PU_LESSONS, puLessonFor } from '../../data/puLessons'
 import { aheadDate, recentDates } from '../../data/recent'
-import { datedTaskNoteFor, taskNoteFor } from '../../data/taskNotes'
+import { datedTaskNoteFor, splitTitle, taskNoteFor } from '../../data/taskNotes'
 import { recitesFor } from '../../data/reciteTexts'
 import { TaskNoteSheet } from '../school/TaskNoteSheet'
 import { ReciteSheet } from '../school/ReciteSheet'
@@ -39,6 +39,9 @@ const SHEET_OF: Record<string, SheetKind> = {
   [PINYIN_TASK_ID]: 'pinyin',
   [MATH_TASK_ID]: 'math',
 }
+
+/** 有老师作业的日子，任务牌的大字换成作业名的任务 */
+const NAMED_BY_HOMEWORK = ['writing', PINYIN_TASK_ID]
 
 export function TodayTasks() {
   const { child, tasks, records, ledger, today, exercises, exerciseRecords, spellWords } = useStore()
@@ -217,15 +220,16 @@ export function TodayTasks() {
         <div className="all-done waiting pop">🎉 必做都交齐啦！等爸爸妈妈盖章，就是今天的全勤</div>
       )}
 
-      <h3 className="section-title">⭐ 今日必做</h3>
-      <div className="task-grid">{required.map(card)}</div>
-
+      {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
       {homeworkMore.length > 0 && (
         <>
           <h3 className="section-title">📌 今天老师的作业</h3>
           <div className="task-grid">{homeworkMore.map(card)}</div>
         </>
       )}
+
+      <h3 className="section-title">⭐ 今日必做</h3>
+      <div className="task-grid">{required.map(card)}</div>
 
       {brainMore.length > 0 && (
         <>
@@ -297,7 +301,7 @@ export function TodayTasks() {
       {noteOf && taskNoteFor(noteOf.id, today) && (
         <TaskNoteSheet
           icon={noteOf.icon}
-          name={noteOf.name}
+          name={datedTaskNoteFor(noteOf.id, today) && NAMED_BY_HOMEWORK.includes(noteOf.id) ? undefined : noteOf.name}
           note={taskNoteFor(noteOf.id, today)!}
           onFinish={['done', 'pending'].includes(latest.get(noteOf.id)?.status ?? '') ? undefined : () => act(() => childReportTask(child.id, noteOf.id, today))}
           onClose={() => setNoteOf(null)}
@@ -352,17 +356,19 @@ function TaskCard({ task, record, sport, spelling, homework, brain, extra, onLes
   const status = record?.status === 'revoked' ? undefined : record?.status
   // 伊顿作业有课的日子按天算，显示“今天”
   const weekly = countsByWeek(task, today)
+  // “写字”“每日拼读”看不出今天做什么：有作业的日子，大字直接写作业，小字写范围
+  const clear = homework && NAMED_BY_HOMEWORK.includes(task.id) ? splitTitle(homework) : undefined
   return (
     <div className={`task-card ${status ?? 'todo'}`}>
       <span className="task-icon" aria-hidden>{task.icon}</span>
       <div className="task-body">
-        <div className="task-name">{task.name}</div>
+        <div className="task-name">{clear?.main ?? task.name}</div>
         <div className="task-meta">
           <Reward coins={task.coins} drops={task.drops} size="s" />
           {status && <span className={`badge ${status}`}>{weekly && status === 'done' ? '✓ 这周完成了' : STATUS_TEXT[status]}</span>}
           {weekly && !status && <span className="hint">这周哪天做都行</span>}
         </div>
-        {homework && <div className="task-today">📌 今天：{homework}</div>}
+        {clear ? clear.range && <div className="task-today">📌 {clear.range}</div> : homework && <div className="task-today">📌 今天：{homework}</div>}
         {spelling && !status && <div className="spell-count">{spelling.count}</div>}
         {status === 'rejected' && record?.note && <div className="task-note">💬 {record.note}</div>}
         {/* 放在牌子中间的小按钮：右边已经有一个大按钮，两个并排在横屏双列时会挤 */}

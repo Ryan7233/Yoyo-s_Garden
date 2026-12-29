@@ -10,6 +10,7 @@ export interface TaskNote {
   date: string
   /** 挂在哪个任务上（data/tasks.ts 里的 id） */
   taskId: string
+  /** “做什么 · 范围”，比如“看拼音写词语 · 7、8 单元”：“写字”的任务牌用前半句当大字，孩子一看就知道做什么 */
   title: string
   /** 老师的原话（by 写了时是别人说的） */
   teacher: string
@@ -33,6 +34,18 @@ const GARDEN_WORDS = UNIT_1_4.filter((l) => l.title.startsWith('语文园地')).
 const unitWords = (unit: string) => FINAL_WRITE_WORDS.find((u) => u.unit === unit)!.lessons.flatMap((l) => l.words)
 
 export const TASK_NOTES: TaskNote[] = [
+  {
+    // 12/28 的“7、8 单元”没找到（牌子上的大字只写“写字”）：补一天
+    date: '2026-12-29',
+    taskId: 'writing',
+    title: '看拼音写词语 · 7、8 单元（补昨天的）',
+    teacher: '复习7、8单元看拼音写词。',
+    steps: [
+      { icon: '✏️', text: '第七单元：看拼音，把 14 个词写在本子上', tip: '昨天已经写过的，直接打勾。全部写完再点开对答案', words: unitWords('7 单元') },
+      { icon: '✏️', text: '第八单元：看拼音，再写 18 个词', tip: '先歇一会儿再写，写完再点开对', words: unitWords('8 单元') },
+      { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '全对就直接打勾' },
+    ],
+  },
   {
     // 期末练习纸《看拼音写词语》7、8 单元：看拼音写汉字（5、6 单元当天课上写过了）
     date: '2026-12-28',
@@ -339,6 +352,12 @@ const DAILY_NOTES: Omit<TaskNote, 'date'>[] = [
     ],
   },
 ]
+
+/** 作业标题拆成任务牌上的大字和小字：“看拼音写词语 · 7、8 单元” → 看拼音写词语 + 7、8 单元；几份合在一起的不拆 */
+export function splitTitle(title: string): { main: string; range?: string } {
+  const [main, ...rest] = title.includes('；') ? [title] : title.split(' · ')
+  return rest.length ? { main, range: rest.join(' · ') } : { main }
+}
 
 /** 老师当天在这个任务上留的作业；同一天有好几份时合成一张卡，每份前面带个小标题 */
 export function datedTaskNoteFor(taskId: string, today: string): TaskNote | undefined {

@@ -91,7 +91,7 @@ function WordAnswers({ words, hide = 'word', storeKey }: { words: WriteWord[]; h
 }
 
 /** 任务上老师当天留的作业：老师的原话 + 几个步骤，每做完一步打个勾，全勾上再交（onFinish 为空时只是再看一遍） */
-export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: string; name: string; note: TaskNote; onFinish?: () => Promise<unknown>; onClose: () => void }) {
+export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: string; name?: string; note: TaskNote; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   // 打过勾的步骤按步骤文字存一天：关掉再打开还在；卡片内容改过也只认得上的
   const [doneTexts, setDoneTexts] = useSticky<string[]>(`note:${note.taskId}:${note.date}`, () => [])
   const done = note.steps.map((s) => doneTexts.includes(s.text))
@@ -106,7 +106,7 @@ export function TaskNoteSheet({ icon, name, note, onFinish, onClose }: { icon: s
   return (
     <Modal wide onClose={onClose}>
       <div className="school-hw">
-        <h2 className="modal-title">{icon} {name} · {note.title}</h2>
+        <h2 className="modal-title">{icon} {name && `${name} · `}{note.title}</h2>
         <p className="school-teacher">{note.by ?? '👩‍🏫 老师说'}：{note.teacher}</p>
         <ol className="school-items">
           {note.steps.map((it, i) => (

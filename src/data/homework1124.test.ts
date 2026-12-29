@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { recitesFor } from './reciteTexts'
 import { pinyinCardFor } from './pinyinCards'
 import { mathHomeworkFor } from './mathHomework'
-import { datedTaskNoteFor } from './taskNotes'
+import { datedTaskNoteFor, splitTitle } from './taskNotes'
 import { homeworkTaskIds } from './homeworkDays'
 
 describe('11/24 作业', () => {
@@ -244,7 +244,7 @@ describe('12/26 作业（周末两天）', () => {
 })
 
 describe('12/28 作业', () => {
-  it('写字：7、8 单元看拼音写词语（盖汉字），14 + 18 个，和练习纸一致；第二天不显示', () => {
+  it('写字：7、8 单元看拼音写词语（盖汉字），14 + 18 个，和练习纸一致', () => {
     const lists = datedTaskNoteFor('writing', '2026-12-28')!.steps.filter((s) => s.words)
     expect(lists.map((s) => s.words!.length)).toEqual([14, 18])
     for (const s of lists) {
@@ -254,11 +254,25 @@ describe('12/28 作业', () => {
     }
     expect(lists[0].words![0].word).toBe('日月')
     expect(lists[1].words!.at(-1)!.word).toBe('白天')
-    expect(datedTaskNoteFor('writing', '2026-12-29')).toBeUndefined()
   })
   it('数学：讲错题、说思路；读书和跳绳用每天都有的任务，不另加', () => {
     expect(mathHomeworkFor('2026-12-28')?.prompts.map((p) => p.kind)).toEqual(['找一找', '错在哪儿', '讲思路', '再试一道'])
     expect(mathHomeworkFor('2026-12-29')).toBeUndefined()
     expect(homeworkTaskIds('2026-12-28').filter((id) => id !== 'eton-homework')).toEqual(['math', 'writing'])
+  })
+})
+
+describe('12/29 补 7、8 单元看拼音写词语', () => {
+  it('词和 12/28 的一样，算老师的作业；只显示一天', () => {
+    const words = (id: string, d: string) => datedTaskNoteFor(id, d)?.steps.flatMap((s) => s.words ?? [])
+    expect(words('writing', '2026-12-29')).toHaveLength(32)
+    expect(words('writing', '2026-12-29')).toEqual(words('writing', '2026-12-28'))
+    expect(homeworkTaskIds('2026-12-29')).toContain('writing')
+    expect(datedTaskNoteFor('writing', '2026-12-30')).toBeUndefined()
+  })
+  it('任务牌的大字是作业本身，范围写小字；几份合在一起的不拆', () => {
+    expect(splitTitle(datedTaskNoteFor('writing', '2026-12-29')!.title)).toEqual({ main: '看拼音写词语', range: '7、8 单元（补昨天的）' })
+    expect(splitTitle('《江南》听写')).toEqual({ main: '《江南》听写' })
+    expect(splitTitle('写拼音 · 第二单元；《江南》听写')).toEqual({ main: '写拼音 · 第二单元；《江南》听写' })
   })
 })
