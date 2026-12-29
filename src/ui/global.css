@@ -179,6 +179,8 @@ h3,
 .modal-title { font-size: var(--fs-xl); margin: var(--sp-2) 0 var(--sp-3); }
 .modal-text { color: var(--text-soft); margin: 0 0 var(--sp-4); }
 .section-title { font-size: var(--fs-l); margin: var(--sp-5) 0 var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); }
+.section-title.with-note { margin-bottom: 0; }
+.section-note { margin: 0 0 var(--sp-3); }
 .hint { color: var(--text-soft); font-size: var(--fs-s); }
 
 /* 小胶囊：统计数字、提示 */

@@ -39,7 +39,7 @@ export function RecordsPanel() {
           <div key={t.id} className="row">
             <span className="row-icon">{t.icon}</span>
             <div className="row-main">
-              <div className="row-title">{t.name}{requiredIds.has(t.id) && <span className="tag">必做</span>}</div>
+              <div className="row-title">{t.name}{requiredIds.has(t.id) && <span className="tag">浇水</span>}</div>
               <div className="row-sub">{r ? STATUS[r.status] : '未开始'}{r?.note ? ` · ${r.note}` : ''}</div>
             </div>
             {r?.status === 'done' ? (

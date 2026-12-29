@@ -59,7 +59,7 @@ export function PuzzleSheet({ date, puzzles, onFinish, onClose }: { date: string
             <button className={`btn btn-big ${finished(p, done[p.id]) ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setAt(at + 1)}>下一题 →</button>
           ) : onFinish ? (
             <button className="btn btn-primary btn-big" disabled={!all} onClick={async () => { await onFinish(); onClose() }}>
-              {all ? '✋ 都做完了，交给爸爸妈妈' : `还有 ${required.filter((q) => !finished(q, done[q.id])).length} 道没做完`}
+              {all ? '✋ 都做完了，交给爸爸妈妈' : `再做 ${required.filter((q) => !finished(q, done[q.id])).length} 道就能交啦`}
             </button>
           ) : (
             <button className="btn btn-primary btn-big" onClick={onClose}>做完了</button>

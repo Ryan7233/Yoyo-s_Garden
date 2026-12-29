@@ -196,7 +196,7 @@ export function TodayTasks() {
       <div className="today-summary card">
         <div className="today-progress">
           <div className="today-progress-label">
-            <span className="title">必做任务</span>
+            <span className="title">浇水进度</span>
             <span className="num today-count">{progress.requiredDone} / {progress.requiredTotal}</span>
           </div>
           <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={progress.requiredTotal} aria-valuenow={progress.requiredDone}>
@@ -215,9 +215,9 @@ export function TodayTasks() {
         </div>
       </div>
 
-      {progress.allDone && <div className="all-done pop">🌟 今天的必做任务全部完成啦！</div>}
+      {progress.allDone && <div className="all-done pop">🌟 “今天来浇水”的任务都完成啦！</div>}
       {!progress.allDone && waiting > 0 && handedIn === progress.requiredTotal && (
-        <div className="all-done waiting pop">🎉 必做都交齐啦！等爸爸妈妈盖章，就是今天的全勤</div>
+        <div className="all-done waiting pop">🎉 都交齐啦！等爸爸妈妈盖章，就是今天的全勤</div>
       )}
 
       {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
@@ -228,7 +228,9 @@ export function TodayTasks() {
         </>
       )}
 
-      <h3 className="section-title">⭐ 今日必做</h3>
+      {/* 不叫“必做”：家里不强迫，能多做就多做（Ryan 2026-12-29）。小字说明这是学习任务，做完得水滴 */}
+      <h3 className="section-title with-note">💧 今天来浇水</h3>
+      <p className="section-note hint">完成一个小任务，就能得到水滴。做一个，算一个，慢慢来</p>
       <div className="task-grid">{required.map(card)}</div>
 
       {brainMore.length > 0 && (
