@@ -61,6 +61,8 @@ export interface TalkCard {
   title: string
   tag: string
   tip?: string
+  /** 两三句话的小短文，放在问题上面：先自己读，再回答（练 there、it、but 这些词指什么） */
+  story?: string[]
   talk: { q: string; a: string }[]
 }
 
@@ -852,9 +854,10 @@ const U5_BE_TEACHER: TalkCard = {
 
 // ---- 12/29–1/3：主教材 Unit 6 A World of Animals + Sight Word Key Unit 6 I Go Up and Down ----
 // 这周周一、周二各上一次课。这里先按周一（12/28）的课排：课文、词表、练习按 2、3 号视频里拍到的书页录入。
-// 老师说下节课要复述动物课文，所以周二先练复述；周二课的内容收到后，再加进周三到周日。
+// 周二课（12/29）加了三样：昆虫（A World of Insects）、have / has、拼写 round、go、have、has，排在周三到周日。
+// 昆虫课文没有完整书页，小短文都是自己编的，只用两次课讲过的知识。
 // 主线：先回答一个大问题，把会的词连成两三句，再连成一段（提示一天比一天少）。
-// 每天：周二到周五各学两个高频词（就是当天拼写的新词）+ 一点动物；周六、周日没有新词，练复述和总复习。
+// 每天：两个高频词（就是当天拼写的新词，老师周二拼过的 have / has、round / go 排前面）+ 一段两三句话的小短文 + 一样动物或昆虫；周日总复习、默写。
 const AT6 = 'American Textbook · Unit 6'
 const U6 = 'Sight Word Key · Unit 6'
 
@@ -920,7 +923,7 @@ const animalsRetell = (title: string, tip: string): TalkCard => ({
   ],
 })
 
-/** Sight Word Key Unit 6 的 8 个词 */
+/** Sight Word Key Unit 6 的 8 个词，加上周二课拼写的 have、has */
 const U6_WORDS: { word: string; sentence: string }[] = [
   { word: 'in', sentence: 'I go in.' },
   { word: 'out', sentence: 'I go out.' },
@@ -930,6 +933,8 @@ const U6_WORDS: { word: string; sentence: string }[] = [
   { word: 'low', sentence: 'It is too low.' },
   { word: 'round', sentence: 'The balls are round.' },
   { word: 'go', sentence: 'Let’s go!' },
+  { word: 'have', sentence: 'Bees have wings.' },
+  { word: 'has', sentence: 'A bee has six legs.' },
 ]
 
 const U6_CARD: Record<string, WordCard> = {
@@ -1019,6 +1024,48 @@ const OPPOSITES: MatchCard = {
     who: `The opposite of ${a} is`, answer: b, sentences: [`The opposite of ${a} is ${b}.`, `The opposite of ${a} is ${b}.`],
   })),
 }
+
+const SPELL_HAVE = 'Tuesday’s class · Spelling'
+
+const HAVE_CARD: WordCard = {
+  kind: 'word', word: 'have', tag: SPELL_HAVE, meaning: '有', spell: ['H', 'A', 'V', 'E'],
+  tip: 'I / you / we / they 用 have，很多只（bees）也用 have。最后的 e 不出声 🤫 写的时候别忘了。',
+  sentences: ['I have a book.', 'They have two books.', 'Bees have wings.'],
+  remember: { say: 'Bees have wings.', not: 'Bees has wings.' },
+}
+const HAS_CARD: WordCard = {
+  kind: 'word', word: 'has', tag: SPELL_HAVE, meaning: '有', spell: ['H', 'A', 'S'],
+  tip: 'he / she / it 用 has，一只（a bee）也用 has。',
+  sentences: ['She has a pencil.', 'It has wings.', 'A bee has six legs.'],
+  remember: { say: 'A bee has wings.', not: 'A bee have wings.' },
+}
+
+/** 一只用 has，很多只用 have */
+const HAVE_OR_HAS: MatchCard = {
+  kind: 'match',
+  title: 'have or has?',
+  tag: `${AT6} · Grammar game`,
+  tip: 'I / you / we / they 和很多只：have。he / she / it 和一只：has。',
+  choices: ['have', 'has'],
+  items: [
+    { who: 'I', answer: 'have', sentences: ['I have a book.', 'I have two hands.'] },
+    { who: 'She', answer: 'has', sentences: ['She has a pencil.', 'She has a dog.'] },
+    { who: 'They', answer: 'have', sentences: ['They have two books.', 'They have a ball.'] },
+    { who: 'It', answer: 'has', sentences: ['It has wings.', 'It has six legs.'] },
+    { who: 'A bee', answer: 'has', sentences: ['A bee has six legs.', 'A bee has wings.'] },
+    { who: 'Bees', answer: 'have', sentences: ['Bees have six legs.', 'Bees have wings.'] },
+  ],
+}
+
+/** 每天一段小短文：自己读 → 回答 → 说出 there / it / they 指什么 */
+const shortRead = (title: string, story: string[], talk: TalkCard['talk'], extra = ''): TalkCard => ({
+  kind: 'talk',
+  title: `Read and Think · ${title}`,
+  tag: 'Short story · Read by yourself',
+  tip: `先自己读，不点听。读完用手指着故事找答案，再说出来。读不出来的句子，再点一下听。${extra}`,
+  story,
+  talk,
+})
 
 export const ETON_LESSONS: EtonLesson[] = [
   {
@@ -2721,86 +2768,145 @@ export const ETON_LESSONS: EtonLesson[] = [
     ],
   },
   {
+    // 周二课刚讲的先练：昆虫的身体、have / has
     date: '2026-12-30',
     title: '12 月 30 日 · 周三',
-    today: '动物住在哪里 + up、down',
+    today: '昆虫的身体 + have、has',
     cards: [
-      U6_CARD.up,
-      U6_CARD.down,
-      u6Activity([['up', ['I go up.', 'The squirrel runs up the tree.']], ['down', ['I go down.', 'I sit down.']]]),
+      HAVE_CARD,
+      HAS_CARD,
+      HAVE_OR_HAS,
       {
-        kind: 'vocab',
-        title: 'Animals and Their Homes',
-        tag: `${AT6} · Key Words`,
-        tip: '先“学一学”听一遍，再换“看图说”：看图说出是什么、住在哪里。',
-        words: ANIMAL_WORDS,
+        kind: 'poster',
+        title: 'Parts of an Insect',
+        tag: 'A World of Insects · Body parts',
+        image: 'eton/u6-insect-body.jpg',
+        lines: ['An insect has a head, a thorax and an abdomen.', 'The antennae are on the head.', 'The legs are on the thorax.', 'The wings are on the thorax, too.', 'An insect has six legs.'],
+        tip: '看着图，指一指、说一说。腿和翅膀都长在 thorax（胸部）上！说完把图遮住，在自己身上比划：head、thorax、abdomen。',
       },
       {
-        kind: 'talk',
-        title: 'Where Do They Live?',
-        tag: `${AT6} · Ask and answer`,
-        tip: '前三题：说出动物的家。后三题反过来：想一想那里住着谁，说得越多越好！用整句回答。',
-        talk: [
-          { q: 'Where do giraffes live?', a: 'They live in grasslands.' },
-          { q: 'Where do polar bears live?', a: 'They live at the North Pole.' },
-          { q: 'Where do whales live?', a: 'They live in the ocean.' },
-          { q: 'What animals live in forests?', a: 'Bears, squirrels, and deer live in forests.' },
-          { q: 'What animals live in deserts?', a: 'Some snakes and lizards live in deserts.' },
-          { q: 'What animals live in the ocean?', a: 'Sharks, whales, and dolphins live in the ocean.' },
+        kind: 'review',
+        title: 'Insect Words',
+        tag: 'A World of Insects · Read the words',
+        tip: '先不点听，自己读。长的词拆开读：ab-do-men，an-ten-nae。请爸爸妈妈打乱顺序指，看能读出几个。',
+        words: [
+          { word: 'insect', zh: '昆虫', sentence: 'A bee is an insect.' },
+          { word: 'thorax', zh: '胸部', sentence: 'The legs are on the thorax.' },
+          { word: 'abdomen', zh: '腹部', sentence: 'The abdomen is very big.' },
+          { word: 'antennae', zh: '触角', sentence: 'The antennae are on the head.' },
+          { word: 'queen', zh: '女王，蚁后', sentence: 'A queen ant has wings.' },
+          { word: 'male', zh: '雄的', sentence: 'A male ant has wings, too.' },
         ],
       },
+      shortRead('The Beetle', ['A beetle has six legs on its thorax.', 'It has wings there, too.', 'So it can fly.'], [
+        { q: 'Where are its legs?', a: 'Its legs are on its thorax.' },
+        { q: 'Where are its wings?', a: 'Its wings are on its thorax, too.' },
+        { q: 'What does “there” mean?', a: 'It means on its thorax.' },
+        { q: 'Why can it fly?', a: 'It can fly because it has wings.' },
+      ], '看到 there，往前一句找一找！'),
     ],
   },
   {
     date: '2026-12-31',
     title: '12 月 31 日 · 周四',
-    today: '动物怎么呼吸 + high、low',
+    today: '蜘蛛是昆虫吗？ + round、go',
     cards: [
-      U6_CARD.high,
-      U6_CARD.low,
-      u6Activity([['high', ['I can jump high.', 'The bird flies high.']], ['low', ['It is too low.', 'The ball is low.']]]),
+      U6_CARD.round,
+      U6_CARD.go,
+      u6Activity([['round', ['The balls are round.', 'The clock is round.']], ['go', ['Let’s go!', 'I go to school.']]]),
       {
-        kind: 'verbs',
-        title: 'Power Verbs',
-        tag: `${AT6} · Verbs`,
-        verbs: [
-          { word: 'need', icon: '💧', meaning: '需要', sentence: 'Animals need food and water.' },
-          { word: 'breathe', icon: '🐶', meaning: '呼吸', sentence: 'Land animals breathe air.' },
-        ],
-        talkTitle: 'Shark or whale?',
+        kind: 'talk',
+        title: 'One Bee, Two Bees',
+        tag: `${AT6} · have and has`,
+        tip: '看左边是一只还是很多只，自己说一句完整的话：它有几条腿、有翅膀、有肺还是有鳃？说得和答案不一样也可以。',
         talk: [
-          { q: 'What do animals need to live?', a: 'They need food, water, air and places to live.' },
-          { q: 'How do sharks breathe?', a: 'Sharks use gills. They breathe in water.' },
-          { q: 'How do whales breathe?', a: 'Whales use lungs. They come up for air.' },
-          { q: 'Is a whale a fish?', a: 'No. A whale is not a fish. It has lungs.' },
+          { q: 'A bee…', a: 'A bee has six legs.' },
+          { q: 'Two bees…', a: 'Two bees have six legs each.' },
+          { q: 'A spider…', a: 'A spider has eight legs.' },
+          { q: 'Three ants…', a: 'Three ants have six legs each.' },
+          { q: 'A whale…', a: 'A whale has lungs.' },
+          { q: 'Two sharks…', a: 'Two sharks have gills.' },
+          { q: 'A polar bear…', a: 'A polar bear has four legs.' },
+          { q: 'Polar bears…', a: 'Polar bears have four legs.' },
         ],
-        remember: { say: 'A fish has gills.', not: 'A fish have gills.' },
       },
-      LUNGS_OR_GILLS,
+      {
+        kind: 'talk',
+        title: 'Is a Spider an Insect?',
+        tag: 'A World of Insects · Say why',
+        tip: '老师上课问过！用 because 说出原因。最后两题说说你自己的想法。',
+        talk: [
+          { q: 'How many legs does a spider have?', a: 'A spider has eight legs.' },
+          { q: 'Is a spider an insect? Why?', a: 'No. A spider is not an insect because it has eight legs. Insects have six legs.' },
+          { q: 'Is a beetle an insect? Why?', a: 'Yes. A beetle is an insect because it has six legs.' },
+          { q: 'Do you like bees? Why?', a: 'I don’t like bees because they can sting me.' },
+          { q: 'A bug is on your skin. How does it feel?', a: 'It is itchy. I am careful.' },
+        ],
+      },
+      shortRead('The Box', ['Dad puts a ball in a box.', 'Mia puts a toy there, too.', 'She gives the box to Leo.'], [
+        { q: 'Where is the toy?', a: 'The toy is in the box.' },
+        { q: 'What does “there” mean?', a: 'It means in the box.' },
+        { q: 'Who gives the box to Leo?', a: 'Mia gives the box to Leo.' },
+        { q: 'What is in the box?', a: 'A ball and a toy are in the box.' },
+      ]),
     ],
   },
   {
     date: '2027-01-01',
     title: '1 月 1 日 · 周五',
-    today: '给动物找家 + round、go',
+    today: '给动物找家 + up、down',
     cards: [
-      U6_CARD.round,
-      U6_CARD.go,
-      u6Activity([['round', ['The balls are round.', 'The clock is round.']], ['go', ['Let’s go!', 'I go to school.']]], '写完今天这两个，8 个词就都写完啦！'),
+      U6_CARD.up,
+      U6_CARD.down,
+      u6Activity([['up', ['I go up.', 'The squirrel runs up the tree.']], ['down', ['I go down.', 'I sit down.']]]),
       { kind: 'sort', title: 'Where Do They Live?', tag: `${AT6} · Game`, words: ANIMAL_WORDS },
+      LUNGS_OR_GILLS,
+      shortRead('Shark and Whale', ['A shark lives in the ocean.', 'A whale lives there, too.', 'But a whale uses lungs to breathe.'], [
+        { q: 'Where does a whale live?', a: 'A whale lives in the ocean.' },
+        { q: 'What does a whale use to breathe?', a: 'A whale uses lungs.' },
+        { q: 'Do sharks and whales breathe in the same way?', a: 'No. Sharks use gills, but whales use lungs.' },
+      ], 'but 是“但是”，后面说的和前面不一样！'),
+    ],
+  },
+  {
+    date: '2027-01-02',
+    title: '1 月 2 日 · 周六',
+    today: '介绍一种动物 + high、low',
+    cards: [
+      U6_CARD.high,
+      U6_CARD.low,
+      u6Activity([['high', ['I can jump high.', 'The bird flies high.']], ['low', ['It is too low.', 'The ball is low.']]], '写完这两个，8 个词就都写完啦！'),
       {
         kind: 'talk',
-        title: 'Listen Carefully!',
-        tag: `${AT5} · ${AT6} · Mixed`,
-        tip: '请爸爸妈妈打乱顺序问。听清楚问的是 Where（哪里）、What（什么）还是 How（怎么），再用整句回答。',
+        title: 'Tell Me About One Animal',
+        tag: `${AT6} · Retell`,
+        tip: '选一种动物，先只看第一题，自己连着说三到五句。说不下去了，再看下面的小问题。右边是北极熊的例子，换成你选的动物！',
         talk: [
-          { q: 'Where does a cactus live?', a: 'It lives in the desert.' },
-          { q: 'What can a cactus live without for a long time?', a: 'It can live without water for a long time.' },
-          { q: 'What do plants need?', a: 'Plants need air, light and water.' },
-          { q: 'Where does a giraffe live?', a: 'It lives in grasslands.' },
-          { q: 'What does a giraffe eat?', a: 'It eats leaves.' },
-          { q: 'How does a giraffe breathe?', a: 'It uses its lungs.' },
-          { q: 'Is a giraffe tiny or huge?', a: 'It is huge.' },
+          { q: 'Tell me about one animal!', a: 'Polar bears are land animals. They have four legs. They live at the North Pole. They can swim very well, too.' },
+          { q: 'Where does it live?', a: 'It lives at the North Pole.' },
+          { q: 'What does it have?', a: 'It has four legs and white fur.' },
+          { q: 'What does it need?', a: 'It needs food, water and air.' },
+          { q: 'How does it breathe?', a: 'It uses its lungs to breathe.' },
+        ],
+      },
+      shortRead('Bees and Ants', ['Bees have wings.', 'So they can fly.', 'Most ants do not have wings.', 'Only queen ants and male ants have wings.'], [
+        { q: 'Who are “they”?', a: 'They are the bees.' },
+        { q: 'Why can bees fly?', a: 'Bees can fly because they have wings.' },
+        { q: 'Do all ants have wings?', a: 'No. Most ants do not have wings.' },
+        { q: 'Which ants have wings?', a: 'Only queen ants and male ants have wings.' },
+      ], 'most 是“大多数”，only 是“只有”。'),
+      {
+        kind: 'talk',
+        title: 'Be the Teacher! 爸爸说错了',
+        tag: `${AT5} · ${AT6} · Review`,
+        tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。有的是知识错了，有的是 have / has 用错了！',
+        talk: [
+          { q: 'Daddy says: “A spider has six legs.”', a: 'No. A spider has eight legs.' },
+          { q: 'Daddy says: “A bee have wings.”', a: 'No. A bee has wings.' },
+          { q: 'Daddy says: “Whales have gills.”', a: 'No. Whales have lungs.' },
+          { q: 'Daddy says: “A bee’s wings are on its abdomen.”', a: 'No. A bee’s wings are on its thorax.' },
+          { q: 'Daddy says: “Two bear live in the forest.”', a: 'No. Two bears live in the forest.' },
+          { q: 'Daddy says: “Plants don’t need water.”', a: 'No. Plants need water.' },
         ],
       },
       {
@@ -2822,79 +2928,35 @@ export const ETON_LESSONS: EtonLesson[] = [
     ],
   },
   {
-    // 周末没有新词：自己读课文、复述、单数复数、反义词
-    date: '2027-01-02',
-    title: '1 月 2 日 · 周六',
-    today: '自己读动物课文，再讲一遍',
+    // 周日把两次课串起来：自己读一小段没读过的昆虫短文、当小老师讲、反义词、默写
+    date: '2027-01-03',
+    title: '1 月 3 日 · 周日',
+    today: '读昆虫短文、当小老师 + 默写 10 个词',
     cards: [
-      animalsText('今天自己读，先不点听，卡住了再点。读完合上书，做下一张。'),
-      animalsRetell('Tell Me More!', '还是先回答第一个大问题，一口气能说几句？数一数！说到停下来了，再看下一个小问题。'),
-      {
-        kind: 'talk',
-        title: 'One or More?',
-        tag: `${AT5} · ${AT6} · Say it right`,
-        tip: '一个，还是很多个？看清楚再改成很多个，用整句说。',
-        talk: [
-          { q: 'A lion lives in grasslands. And lions?', a: 'Lions live in grasslands.' },
-          { q: 'A shark has gills. And sharks?', a: 'Sharks have gills.' },
-          { q: 'A flower is a plant. And flowers?', a: 'Flowers are plants.' },
-          { q: 'One leaf. And many?', a: 'Many leaves.' },
-          { q: 'One strawberry. And many?', a: 'Many strawberries.' },
-          { q: 'One tomato. And many?', a: 'Many tomatoes.' },
-          { q: 'One radish. And many?', a: 'Many radishes.' },
-        ],
-      },
+      shortRead('Meet the Insects', ['Insects are small animals.', 'They have six legs.', 'Their legs are on their thoraxes.', 'Bees have wings there, too.', 'So bees can fly.', 'But most ants do not have wings.', 'A spider has eight legs.', 'It is not an insect.'], [
+        { q: 'What is this story about?', a: 'It is about insects.' },
+        { q: 'How many legs do insects have?', a: 'Insects have six legs.' },
+        { q: 'Where are the bees’ wings?', a: 'Their wings are on their thoraxes.' },
+        { q: 'Can most ants fly? Why?', a: 'No. Most ants do not have wings.' },
+        { q: 'Why is a spider not an insect?', a: 'Because it has eight legs.' },
+      ], '这篇长一点，全是这周学过的词，你能行！读完先用中文或英文告诉爸爸妈妈：它讲了什么？'),
+      animalsRetell('Animal Show 小老师开讲', '今天你是老师！站起来，把动物的世界讲给全家听，先不看下面的问题。讲完再看有没有漏掉的。最后反过来考爸爸妈妈三个问题：Where…? What…? How…?'),
       OPPOSITES,
       {
         kind: 'review',
-        title: 'Animal Words',
+        title: 'Animal and Insect Words',
         tag: `${AT6} · Spelling`,
-        tip: '这周学的动物词。下周的拼写会从这几个里出，先点着听、说说意思。',
+        tip: '下周的拼写会从这几个里出。先自己读，再点着听、说说意思。',
         words: [
+          { word: 'bee', zh: '蜜蜂', sentence: 'A bee has wings.' },
+          { word: 'ant', zh: '蚂蚁', sentence: 'An ant has six legs.' },
           { word: 'tiny', zh: '很小的', sentence: 'Ants are tiny.' },
           { word: 'huge', zh: '巨大的', sentence: 'Elephants are huge.' },
           { word: 'need', zh: '需要', sentence: 'Animals need food and water.' },
           { word: 'live', zh: '生活，住', sentence: 'Bears live in forests.' },
-          { word: 'food', zh: '食物', sentence: 'Animals need food.' },
-          { word: 'air', zh: '空气', sentence: 'Animals need air, too.' },
         ],
       },
-    ],
-  },
-  {
-    // 周日当小老师：完整讲一遍、反过来考爸爸妈妈、改错、默写 8 个词
-    date: '2027-01-03',
-    title: '1 月 3 日 · 周日',
-    today: '当小老师讲动物 + 默写 8 个词',
-    cards: [
-      animalsRetell('Animal Show 小老师开讲', '今天你是老师！站起来，把动物的世界从头讲到尾，讲给全家听。先不看下面的问题，讲完再看有没有漏掉的。最后说说你最喜欢的动物和为什么。'),
-      {
-        kind: 'talk',
-        title: 'Your Turn to Ask!',
-        tag: `${AT6} · Ask Daddy or Mommy`,
-        tip: '换你来考爸爸妈妈！想一种动物，至少问三个问题。他们答错了，你要帮他们改哦。',
-        talk: [
-          { q: 'Where…?', a: 'Where does a penguin live?' },
-          { q: 'What…?', a: 'What does a lion eat?' },
-          { q: 'How…?', a: 'How does a dolphin breathe?' },
-          { q: 'Is it…?', a: 'Is it tiny or huge?' },
-        ],
-      },
-      {
-        kind: 'talk',
-        title: 'Be the Teacher! 爸爸说错了',
-        tag: `${AT5} · ${AT6} · Review`,
-        tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。',
-        talk: [
-          { q: 'Daddy says: “Elephants are tiny.”', a: 'No. Elephants are huge.' },
-          { q: 'Daddy says: “Penguins live in deserts.”', a: 'No. Penguins live at the South Pole.' },
-          { q: 'Daddy says: “Whales use gills.”', a: 'No. Whales use lungs.' },
-          { q: 'Daddy says: “Animals don’t need air.”', a: 'No. Animals need air.' },
-          { q: 'Daddy says: “All animals eat plants.”', a: 'No. Some animals eat plants. Some animals eat other animals.' },
-          { q: 'Daddy says: “A cactus lives in the ocean.”', a: 'No. A cactus lives in the desert.' },
-        ],
-      },
-      { kind: 'review', title: 'My 8 Words', tag: 'Unit 6 · Dictation', tip: '先不点听，打乱顺序自己读一遍，每个词说一句话。再请爸爸妈妈报，写在本子上，写完对答案。', words: U6_WORDS },
+      { kind: 'review', title: 'My 10 Words', tag: 'Unit 6 · Dictation', tip: '先不点听，打乱顺序自己读一遍，每个词说一句话。再请爸爸妈妈报，写在本子上，写完对答案。', words: U6_WORDS },
     ],
   },
 ]

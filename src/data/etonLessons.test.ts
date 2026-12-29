@@ -288,36 +288,49 @@ describe('Unit 5 植物 + Yes, I Can!（12/22–12/27）', () => {
   })
 })
 
-describe('Unit 6 动物 + I Go Up and Down（12/29–1/3）', () => {
+describe('Unit 6 动物、昆虫 + I Go Up and Down（12/29–1/3）', () => {
   const kinds = (d: string) => lessonFor(d)!.cards.map((c) => (c.kind === 'word' ? c.word : c.kind))
-  it('周二到周日每天都有；周二到周五每天两个新词，周末没有新词', () => {
+  const days = ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']
+  it('周二到周日每天都有，任务牌写清楚今天做什么', () => {
     expect(kinds('2026-12-29')).toEqual(['read', 'talk', 'in', 'out', 'paper'])
-    expect(kinds('2026-12-30')).toEqual(['up', 'down', 'paper', 'vocab', 'talk'])
-    expect(kinds('2026-12-31')).toEqual(['high', 'low', 'paper', 'verbs', 'match'])
-    expect(kinds('2027-01-01')).toEqual(['round', 'go', 'paper', 'sort', 'talk', 'paper'])
-    expect(kinds('2027-01-02')).toEqual(['read', 'talk', 'talk', 'match', 'review'])
-    expect(kinds('2027-01-03')).toEqual(['talk', 'talk', 'talk', 'review'])
+    expect(kinds('2026-12-30')).toEqual(['have', 'has', 'match', 'poster', 'review', 'talk'])
+    expect(kinds('2026-12-31')).toEqual(['round', 'go', 'paper', 'talk', 'talk', 'talk'])
+    expect(kinds('2027-01-01')).toEqual(['up', 'down', 'paper', 'sort', 'match', 'talk'])
+    expect(kinds('2027-01-02')).toEqual(['high', 'low', 'paper', 'talk', 'talk', 'talk', 'paper'])
+    expect(kinds('2027-01-03')).toEqual(['talk', 'talk', 'match', 'review', 'review'])
+    for (const d of days) expect(lessonFor(d)!.today, d).toBeTruthy()
   })
-  it('拼写：单词卡当天的两个词就是当天的新词（跨年也接得上），动物词周六起排进下周', () => {
+  it('周三到周日每天正好一段小短文，前四天不超过四句', () => {
+    for (const d of days.slice(1)) {
+      const stories = lessonFor(d)!.cards.flatMap((c) => (c.kind === 'talk' && c.story ? [c.story] : []))
+      expect(stories, d).toHaveLength(1)
+      if (d !== '2027-01-03') expect(stories[0].length, d).toBeLessThanOrEqual(4)
+    }
+  })
+  it('拼写：单词卡当天的两个词就是当天的新词（跨年也接得上），周日的词排进下周', () => {
     expect(etonTodayWords('2026-12-29')).toEqual(['in', 'out'])
-    expect(etonTodayWords('2026-12-30')).toEqual(['up', 'down'])
-    expect(etonTodayWords('2026-12-31')).toEqual(['high', 'low'])
-    expect(etonTodayWords('2027-01-01')).toEqual(['round', 'go'])
+    expect(etonTodayWords('2026-12-30').sort()).toEqual(['has', 'have'])
+    expect(etonTodayWords('2026-12-31')).toEqual(['round', 'go'])
+    expect(etonTodayWords('2027-01-01')).toEqual(['up', 'down'])
+    expect(etonTodayWords('2027-01-02')).toEqual(['high', 'low'])
     expect(etonSpellWords('2027-01-01').map((w) => w.word)).not.toContain('huge')
-    expect(etonSpellWords('2027-01-04').map((w) => w.word)).toEqual(expect.arrayContaining(['tiny', 'huge', 'need', 'live', 'food', 'air']))
+    expect(etonSpellWords('2027-01-04').map((w) => w.word)).toEqual(expect.arrayContaining(['bee', 'ant', 'tiny', 'huge', 'need', 'live']))
   })
   it('分类游戏：五个家，每个至少两种动物', () => {
     const sort = lessonFor('2027-01-01')!.cards.find((c) => c.kind === 'sort')
     if (sort?.kind !== 'sort') throw new Error('no sort')
     for (const g of ['forest', 'grassland', 'desert', 'cold', 'ocean']) expect(sort.words.filter((w) => w.group === g).length, g).toBeGreaterThanOrEqual(2)
   })
-  it('配对游戏：每句都以“题目 + 答案”开头，答案在选项里', () => {
-    for (const d of ['2026-12-31', '2027-01-02'])
-      for (const c of lessonFor(d)!.cards)
+  it('配对游戏：每句都以“题目 + 答案”开头，答案在选项里；图片都在', async () => {
+    const { existsSync } = await import('node:fs')
+    for (const d of days)
+      for (const c of lessonFor(d)!.cards) {
+        if (c.kind === 'poster') expect(existsSync(`public/${c.image}`), c.image).toBe(true)
         if (c.kind === 'match')
           for (const i of c.items) {
             expect(c.choices).toContain(i.answer)
-            for (const s of i.sentences) expect(s.startsWith(`${i.who} ${i.answer}`), s).toBe(true)
+            for (const x of i.sentences) expect(x.startsWith(`${i.who} ${i.answer}`), x).toBe(true)
           }
+      }
   })
 })

@@ -303,6 +303,13 @@ function TalkView({ card }: { card: TalkCard }) {
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
       {card.tip && <p className="eton-tip">{card.tip}</p>}
+      {card.story && (
+        <section className="eton-block eton-story">
+          <div className="eton-lines">
+            {card.story.map((l) => <Say key={l} text={l} />)}
+          </div>
+        </section>
+      )}
       <Talk talk={card.talk} />
     </div>
   )
