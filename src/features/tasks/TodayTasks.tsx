@@ -89,6 +89,8 @@ export function TodayTasks() {
   const pastOf = (task: TaskDef) => {
     const kind = SHEET_OF[task.id]
     if (!kind || recent[kind][0] === today) return undefined
+    // 今天在这张牌上留了别的作业（比如“每日拼读”上写词语）：不放回看，免得点错
+    if (datedTaskNoteFor(task.id, today)) return undefined
     const last = recent[kind][0]
     return last ? () => setSheet({ kind, date: last }) : undefined
   }
@@ -185,7 +187,9 @@ export function TodayTasks() {
   const waiting = required.filter((t) => latest.get(t.id)?.status === 'pending').length
   const handedIn = progress.requiredDone + waiting
   const pctIn = progress.requiredTotal ? handedIn / progress.requiredTotal : 0
-  const homeworkMore = more.filter((t) => homeworkOf(t))
+  // 今天的作业在前，补前一天的排到最后
+  const makeUp = (t: TaskDef) => Number(!!homeworkOf(t)?.includes('补昨天的'))
+  const homeworkMore = more.filter((t) => homeworkOf(t)).sort((a, b) => makeUp(a) - makeUp(b))
   const brainMore = more.filter((t) => brainOf(t))
   const restMore = more.filter((t) => !homeworkOf(t) && !brainOf(t))
   const card = (t: TaskDef) => <TaskCard key={t.id} task={t} record={latest.get(t.id)} sport={sport} spelling={spellingOf(t)} homework={homeworkOf(t) ?? brainOf(t)} brain={!!brainOf(t)} extra={extraOf(t)} onLesson={lessonOf(t)} onPast={pastOf(t)} onReport={() => report(t)} />
@@ -389,7 +393,7 @@ function TaskCard({ task, record, sport, spelling, homework, brain, extra, onLes
       )}
       {/* 当天的课 / 拼读卡交过以后，同一个位置换成“再做一遍”：小游戏重新开始，不会再交一次、不会重复发奖励 */}
       {onLesson && (status === 'done' || status === 'pending') && (
-        <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? (brain ? '↺ 再做一遍' : '↺ 再看一遍') : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
+        <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID && pinyinCardFor(today) ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? (brain ? '↺ 再做一遍' : '↺ 再看一遍') : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
       )}
     </div>
   )
