@@ -1,4 +1,5 @@
 import { FINAL_WRITE_WORDS, type WriteWord } from './finalReview'
+import { PINYIN_TASK_ID } from './tasks'
 import { U2, U3, U4A, U4B } from './pinyinCards'
 
 /**
@@ -35,14 +36,15 @@ const unitWords = (unit: string) => FINAL_WRITE_WORDS.find((u) => u.unit === uni
 
 export const TASK_NOTES: TaskNote[] = [
   {
-    // 12/28 的“7、8 单元”没找到（牌子上的大字只写“写字”）：补一天
+    // 12/29 的作业：5、6 单元。“写字”白天挂过补的 7、8 单元（老师说课上已完成，撤掉了），可能已经交了，所以这份挂在“每日拼读”上
     date: '2026-12-29',
-    taskId: 'writing',
-    title: '看拼音写词语 · 7、8 单元（补昨天的）',
-    teacher: '复习7、8单元看拼音写词。',
+    taskId: PINYIN_TASK_ID,
+    title: '看拼音写词语 · 5、6 单元',
+    teacher: '复习5、6单元看拼音写词。',
     steps: [
-      { icon: '✏️', text: '第七单元：看拼音，把 14 个词写在本子上', tip: '昨天已经写过的，直接打勾。全部写完再点开对答案', words: unitWords('7 单元') },
-      { icon: '✏️', text: '第八单元：看拼音，再写 18 个词', tip: '先歇一会儿再写，写完再点开对', words: unitWords('8 单元') },
+      { icon: '👀', text: '找出 5、6 单元改过的练习纸，看看哪些词写错过', tip: '写错过的词先看清楚，再读一遍。练习纸没带回家就跳过这一步，直接打勾' },
+      { icon: '✏️', text: '第五单元：看拼音，把 22 个词写在本子上', tip: '写完再点开对答案，先别偷看哦', words: unitWords('5 单元') },
+      { icon: '✏️', text: '第六单元：看拼音，再写 24 个词', tip: '先歇一会儿再写，写完再点开对', words: unitWords('6 单元') },
       { icon: '🔁', text: '写错的、想不起来的圈出来，每个再写两遍', tip: '全对就直接打勾' },
     ],
   },
