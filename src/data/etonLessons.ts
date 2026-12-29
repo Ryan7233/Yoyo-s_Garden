@@ -191,6 +191,8 @@ export type LessonCard = WordCard | TopicCard | VerbsCard | BookCard | CompareCa
 export interface EtonLesson {
   date: string
   title: string
+  /** 任务牌上写的“今天：……”，让孩子一看就知道做什么；不写就用第一张卡的名字 */
+  today?: string
   cards: LessonCard[]
 }
 
@@ -2709,6 +2711,7 @@ export const ETON_LESSONS: EtonLesson[] = [
     // 老师说下节课要复述动物课文：晚上上课前先读一遍、合上书讲一遍；高频词开始学
     date: '2026-12-29',
     title: '12 月 29 日 · 周二',
+    today: '读动物课文，合上书讲一讲 + in、out',
     cards: [
       animalsText('新单元：动物的世界。老师说下节课要讲这篇课文！先点着听一遍，再自己指着读一遍。'),
       animalsRetell('Tell Me About Animals', '合上书讲给爸爸妈妈听。先只看第一个大问题，想五秒，能讲几句就讲几句。讲不下去了，再看后面的小问题。最后才点开提示。'),
@@ -2720,6 +2723,7 @@ export const ETON_LESSONS: EtonLesson[] = [
   {
     date: '2026-12-30',
     title: '12 月 30 日 · 周三',
+    today: '动物住在哪里 + up、down',
     cards: [
       U6_CARD.up,
       U6_CARD.down,
@@ -2750,6 +2754,7 @@ export const ETON_LESSONS: EtonLesson[] = [
   {
     date: '2026-12-31',
     title: '12 月 31 日 · 周四',
+    today: '动物怎么呼吸 + high、low',
     cards: [
       U6_CARD.high,
       U6_CARD.low,
@@ -2777,6 +2782,7 @@ export const ETON_LESSONS: EtonLesson[] = [
   {
     date: '2027-01-01',
     title: '1 月 1 日 · 周五',
+    today: '给动物找家 + round、go',
     cards: [
       U6_CARD.round,
       U6_CARD.go,
@@ -2819,6 +2825,7 @@ export const ETON_LESSONS: EtonLesson[] = [
     // 周末没有新词：自己读课文、复述、单数复数、反义词
     date: '2027-01-02',
     title: '1 月 2 日 · 周六',
+    today: '自己读动物课文，再讲一遍',
     cards: [
       animalsText('今天自己读，先不点听，卡住了再点。读完合上书，做下一张。'),
       animalsRetell('Tell Me More!', '还是先回答第一个大问题，一口气能说几句？数一数！说到停下来了，再看下一个小问题。'),
@@ -2858,6 +2865,7 @@ export const ETON_LESSONS: EtonLesson[] = [
     // 周日当小老师：完整讲一遍、反过来考爸爸妈妈、改错、默写 8 个词
     date: '2027-01-03',
     title: '1 月 3 日 · 周日',
+    today: '当小老师讲动物 + 默写 8 个词',
     cards: [
       animalsRetell('Animal Show 小老师开讲', '今天你是老师！站起来，把动物的世界从头讲到尾，讲给全家听。先不看下面的问题，讲完再看有没有漏掉的。最后说说你最喜欢的动物和为什么。'),
       {
