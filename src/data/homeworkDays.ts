@@ -13,7 +13,7 @@ export function homeworkTaskIds(day: string): string[] {
   if (math && math.kind !== 'thinking') ids.push(MATH_TASK_ID)
   if (datedTaskNoteFor('writing', day)) ids.push('writing')
   if (recitesFor(day).length) ids.push(RECITE_TASK_ID)
-  if (pinyinCardFor(day) || datedTaskNoteFor(PINYIN_TASK_ID, day)) ids.push(PINYIN_TASK_ID)
+  if (pinyinCardFor(day)) ids.push(PINYIN_TASK_ID)
   if (lessonFor(day)) ids.push(ETON_HOMEWORK_TASK_ID)
   return ids
 }

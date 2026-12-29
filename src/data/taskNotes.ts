@@ -1,16 +1,16 @@
 import { FINAL_WRITE_WORDS, type WriteWord } from './finalReview'
 import { U2, U3, U4A, U4B } from './pinyinCards'
-import { PINYIN_TASK_ID } from './tasks'
 
 /**
  * 老师当天留在某个已有任务上的作业（写字、语文阅读……）：按日期放，只在那一天显示。
  * 在那个任务上点“我完成了”先弹出这张卡，几个步骤都打勾再交。
- * 数学、背课文、伊顿英语各有自己的卡，不放这里。拼读当天没有拼读卡时，看拼音写词语也可以挂在这里。
+ * 拼读、数学、背课文、伊顿英语各有自己的卡，不放这里。
  */
 export interface TaskNote {
   date: string
   /** 挂在哪个任务上（data/tasks.ts 里的 id） */
   taskId: string
+  /** “做什么 · 范围”，比如“看拼音写词语 · 7、8 单元”：“写字”的任务牌用前半句当大字，孩子一看就知道做什么 */
   title: string
   /** 老师的原话（by 写了时是别人说的） */
   teacher: string
@@ -35,9 +35,9 @@ const unitWords = (unit: string) => FINAL_WRITE_WORDS.find((u) => u.unit === uni
 
 export const TASK_NOTES: TaskNote[] = [
   {
-    // 12/28 的“7、8 单元”挂在“写字”上，Ryan 说没找到：补一天，挂到名字更像的“每日拼读”上
+    // 12/28 的“7、8 单元”没找到（牌子上的大字只写“写字”）：补一天
     date: '2026-12-29',
-    taskId: PINYIN_TASK_ID,
+    taskId: 'writing',
     title: '看拼音写词语 · 7、8 单元（补昨天的）',
     teacher: '复习7、8单元看拼音写词。',
     steps: [
@@ -352,6 +352,12 @@ const DAILY_NOTES: Omit<TaskNote, 'date'>[] = [
     ],
   },
 ]
+
+/** 作业标题拆成任务牌上的大字和小字：“看拼音写词语 · 7、8 单元” → 看拼音写词语 + 7、8 单元；几份合在一起的不拆 */
+export function splitTitle(title: string): { main: string; range?: string } {
+  const [main, ...rest] = title.includes('；') ? [title] : title.split(' · ')
+  return rest.length ? { main, range: rest.join(' · ') } : { main }
+}
 
 /** 老师当天在这个任务上留的作业；同一天有好几份时合成一张卡，每份前面带个小标题 */
 export function datedTaskNoteFor(taskId: string, today: string): TaskNote | undefined {
