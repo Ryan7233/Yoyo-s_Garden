@@ -33,4 +33,18 @@ describe('英文录音', () => {
       }
     expect(clipKeys('am', have)).not.toBeNull()
   })
+
+  it('12/29 起伊顿课里每一句英文都有录音，不会变成 iPad 自带的声音', () => {
+    const have = new Set(manifest.keys)
+    const skip = new Set(['kind', 'icon', 'image', 'date', 'title', 'tag', 'tip', 'label', 'group', 'spell', 'answers', 'n', 'head', 'tail', 'talkTitle'])
+    const missing: string[] = []
+    const walk = (v: unknown, key = '') => {
+      if (typeof v === 'string') {
+        if (!skip.has(key) && !/[㐀-鿿]/.test(v) && !clipKeys(v.replace(/_{2,}/g, ' blank '), have)) missing.push(v)
+      } else if (Array.isArray(v)) v.forEach((x) => walk(x, key))
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!skip.has(k)) walk(x, k)
+    }
+    for (const l of ETON_LESSONS) if (l.date >= '2026-12-29') l.cards.forEach((c) => walk(c))
+    expect(missing).toEqual([])
+  })
 })

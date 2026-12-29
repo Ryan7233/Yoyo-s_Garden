@@ -73,7 +73,7 @@ export interface ReviewCard {
   words: { word: string; sentence: string; zh?: string }[]
 }
 
-/** 一组新词带图：点一下听“词 + 句子”，按组分（陆地 / 天空 / 水；植物的种类 / 部位；吃的是哪个部位） */
+/** 一组新词带图：点一下听“词 + 句子”，按组分（陆地 / 天空 / 水；植物的种类 / 部位；吃的是哪个部位；动物的家） */
 export interface LandWord {
   word: string
   icon: string
@@ -93,6 +93,12 @@ const PLACE_GROUPS = [
   { id: 'flower', en: 'Flowers', icon: '🌼', zh: '花' },
   { id: 'fruit', en: 'Fruits', icon: '🍎', zh: '果实' },
   { id: 'seed', en: 'Seeds', icon: '🌰', zh: '种子' },
+  // Unit 6 A World of Animals
+  { id: 'forest', en: 'Forest', icon: '🌲', zh: '森林' },
+  { id: 'grassland', en: 'Grassland', icon: '🌾', zh: '草原' },
+  { id: 'desert', en: 'Desert', icon: '🏜️', zh: '沙漠' },
+  { id: 'cold', en: 'Cold Places', icon: '🧊', zh: '很冷的地方' },
+  { id: 'ocean', en: 'Ocean', icon: '🌊', zh: '海洋' },
 ] as const
 
 /** 这组词用到的分组，按上面的顺序 */
@@ -185,6 +191,8 @@ export type LessonCard = WordCard | TopicCard | VerbsCard | BookCard | CompareCa
 export interface EtonLesson {
   date: string
   title: string
+  /** 任务牌上写的“今天：……”，让孩子一看就知道做什么；不写就用第一张卡的名字 */
+  today?: string
   cards: LessonCard[]
 }
 
@@ -840,6 +848,176 @@ const U5_BE_TEACHER: TalkCard = {
     { q: 'Daddy says: “A penguin can fly.”', a: 'No. A penguin can’t fly.' },
     { q: 'Daddy says: “She can rides a bike.”', a: 'No. She can ride a bike.' },
   ],
+}
+
+// ---- 12/29–1/3：主教材 Unit 6 A World of Animals + Sight Word Key Unit 6 I Go Up and Down ----
+// 这周周一、周二各上一次课。这里先按周一（12/28）的课排：课文、词表、练习按 2、3 号视频里拍到的书页录入。
+// 老师说下节课要复述动物课文，所以周二先练复述；周二课的内容收到后，再加进周三到周日。
+// 主线：先回答一个大问题，把会的词连成两三句，再连成一段（提示一天比一天少）。
+// 每天：周二到周五各学两个高频词（就是当天拼写的新词）+ 一点动物；周六、周日没有新词，练复述和总复习。
+const AT6 = 'American Textbook · Unit 6'
+const U6 = 'Sight Word Key · Unit 6'
+
+/** 课文 A World of Animals，按课本分段 */
+const ANIMALS_TEXT: ReadCard['sections'] = [
+  {
+    label: '1 Many kinds of animals',
+    lines: ['What’s your favorite animal?', 'Do you like dogs?', 'Do you like cats?', 'There are many different kinds of animals.', 'Some animals are tiny like ants.', 'Some animals are huge like elephants.'],
+    words: [{ word: 'favorite', note: '最喜欢的' }, { word: 'different', note: '不同的' }, { word: 'tiny', note: '很小的' }, { word: 'huge', note: '巨大的' }],
+  },
+  {
+    label: '2 What do animals need?',
+    lines: ['Animals need food and water to live.', 'Some animals eat plants.', 'Some animals eat other animals.', 'Animals need air, too.', 'Lungs help animals breathe air.', 'Gills help fish breathe in water.'],
+    words: [{ word: 'need', note: '需要' }, { word: 'breathe', note: '呼吸' }, { word: 'lung', note: '肺' }, { word: 'gill', note: '鳃' }],
+  },
+  {
+    label: '3 Where do animals live?',
+    lines: [
+      'All animals need places to live, too.', 'Animals live in different places.',
+      'Many animals live in forests.', 'Bears, squirrels, and deer live in forests.',
+      'Other animals live in grasslands.', 'Giraffes, elephants, and lions live in grasslands.',
+      'Some animals, like snakes and lizards, live in deserts.',
+    ],
+    words: [{ word: 'forest', note: '森林' }, { word: 'grassland', note: '草原' }, { word: 'desert', note: '沙漠' }],
+  },
+  {
+    label: '4 Cold places and water',
+    lines: ['A few animals live in very cold places.', 'Polar bears live at the North Pole.', 'Penguins live at the South Pole.', 'And fish live in water.', 'Sharks, whales, and dolphins live in the ocean.'],
+    words: [{ word: 'North Pole', note: '北极' }, { word: 'South Pole', note: '南极' }, { word: 'ocean', note: '海洋' }],
+  },
+]
+const animalsText = (tip: string): ReadCard => ({ kind: 'read', title: 'A World of Animals', tag: `${AT6} · Reading`, tip, sections: ANIMALS_TEXT })
+
+/** 课本 Key Words 里的动物，按住在哪里分 */
+const ANIMAL_WORDS: LandWord[] = [
+  { word: 'bear', icon: '🐻', sentence: 'Bears live in forests.', group: 'forest' },
+  { word: 'squirrel', icon: '🐿️', sentence: 'Squirrels live in forests.', group: 'forest' },
+  { word: 'deer', icon: '🦌', sentence: 'Deer live in forests.', group: 'forest' },
+  { word: 'giraffe', icon: '🦒', sentence: 'Giraffes live in grasslands.', group: 'grassland' },
+  { word: 'elephant', icon: '🐘', sentence: 'Elephants live in grasslands.', group: 'grassland' },
+  { word: 'lion', icon: '🦁', sentence: 'Lions live in grasslands.', group: 'grassland' },
+  { word: 'snake', icon: '🐍', sentence: 'Some snakes live in deserts.', group: 'desert' },
+  { word: 'lizard', icon: '🦎', sentence: 'Some lizards live in deserts.', group: 'desert' },
+  { word: 'polar bear', icon: '🐻‍❄️', sentence: 'Polar bears live at the North Pole.', group: 'cold' },
+  { word: 'penguin', icon: '🐧', sentence: 'Penguins live at the South Pole.', group: 'cold' },
+  { word: 'shark', icon: '🦈', sentence: 'Sharks live in the ocean.', group: 'ocean' },
+  { word: 'whale', icon: '🐋', sentence: 'Whales live in the ocean.', group: 'ocean' },
+  { word: 'dolphin', icon: '🐬', sentence: 'Dolphins live in the ocean.', group: 'ocean' },
+]
+
+/** 复述的四步，每步一个问题；提示句点开才看得到 */
+const animalsRetell = (title: string, tip: string): TalkCard => ({
+  kind: 'talk',
+  title,
+  tag: `${AT6} · Retell`,
+  tip,
+  talk: [
+    { q: 'What can you tell me about animals?', a: 'There are many different kinds of animals. Some are tiny like ants. Some are huge like elephants.' },
+    { q: 'What do animals need?', a: 'Animals need food, water and air. They need places to live, too.' },
+    { q: 'How do animals breathe?', a: 'Lungs help animals breathe air. Gills help fish breathe in water.' },
+    { q: 'Where do animals live?', a: 'Bears live in forests. Lions live in grasslands. Dolphins live in the ocean.' },
+    { q: 'What is your favorite animal? Why?', a: 'My favorite animal is ___. I like it because ___.' },
+  ],
+})
+
+/** Sight Word Key Unit 6 的 8 个词 */
+const U6_WORDS: { word: string; sentence: string }[] = [
+  { word: 'in', sentence: 'I go in.' },
+  { word: 'out', sentence: 'I go out.' },
+  { word: 'up', sentence: 'I go up.' },
+  { word: 'down', sentence: 'I go down.' },
+  { word: 'high', sentence: 'I can jump high.' },
+  { word: 'low', sentence: 'It is too low.' },
+  { word: 'round', sentence: 'The balls are round.' },
+  { word: 'go', sentence: 'Let’s go!' },
+]
+
+const U6_CARD: Record<string, WordCard> = {
+  in: {
+    kind: 'word', word: 'in', tag: U6, meaning: '在里面，进', spell: ['I', 'N'],
+    tip: 'in ↔ out 是一对反义词。走进房间说一次：I go in!',
+    family: [{ head: '', tail: 'in' }, { head: 'p', tail: 'in' }, { head: 'w', tail: 'in' }, { head: 'b', tail: 'in' }],
+    sentences: ['I go in.', 'The cat is in the box.', 'Fish live in water.'],
+  },
+  out: {
+    kind: 'word', word: 'out', tag: U6, meaning: '在外面，出', spell: ['O', 'U', 'T'],
+    tip: 'out ↔ in。走出房间说一次：I go out!',
+    family: [{ head: '', tail: 'out' }, { head: 'sh', tail: 'out' }, { head: 'ab', tail: 'out' }],
+    sentences: ['I go out.', 'Let’s go out and play.', 'The dog runs out.'],
+  },
+  up: {
+    kind: 'word', word: 'up', tag: U6, meaning: '向上', spell: ['U', 'P'],
+    tip: 'up ↔ down 👆 站起来说：I stand up!',
+    family: [{ head: '', tail: 'up' }, { head: 'c', tail: 'up' }, { head: 'p', tail: 'up' }],
+    sentences: ['I go up.', 'Look up!', 'The squirrel runs up the tree.'],
+  },
+  down: {
+    kind: 'word', word: 'down', tag: U6, meaning: '向下', spell: ['D', 'O', 'W', 'N'],
+    tip: 'down ↔ up 👇 坐下来说：I sit down! 这里的 ow 和 brown 里的一样。',
+    family: [{ head: 'd', tail: 'own' }, { head: 't', tail: 'own' }, { head: 'br', tail: 'own' }, { head: 'cl', tail: 'own' }],
+    sentences: ['I go down.', 'Sit down, please.', 'The bear comes down the tree.'],
+  },
+  high: {
+    kind: 'word', word: 'high', tag: U6, meaning: '高，高高地', spell: ['H', 'I', 'G', 'H'],
+    tip: 'high ↔ low。最后的 gh 不出声 🤫 读起来和 hi 一样，写的时候别忘了 gh。',
+    sentences: ['I can jump high.', 'The bird flies high.', 'The kite is high in the sky.'],
+  },
+  low: {
+    kind: 'word', word: 'low', tag: U6, meaning: '低，矮', spell: ['L', 'O', 'W'],
+    tip: 'low ↔ high。都是 ow，但 low 和 snow 一样读，down 和 brown 一样读。',
+    family: [{ head: 'l', tail: 'ow' }, { head: 'sn', tail: 'ow' }, { head: 'sl', tail: 'ow' }, { head: 'gr', tail: 'ow' }],
+    sentences: ['It is too low.', 'The ball is low.', 'The plane flies low.'],
+  },
+  round: {
+    kind: 'word', word: 'round', tag: U6, meaning: '圆的', spell: ['R', 'O', 'U', 'N', 'D'],
+    tip: '⚽ 找找家里圆的东西：The clock is round!',
+    family: [{ head: 'r', tail: 'ound' }, { head: 's', tail: 'ound' }, { head: 'f', tail: 'ound' }, { head: 'gr', tail: 'ound' }],
+    sentences: ['The balls are round.', 'The clock is round.', 'An orange is round.'],
+  },
+  go: {
+    kind: 'word', word: 'go', tag: U6, meaning: '去，走', spell: ['G', 'O'],
+    tip: 'go 可以和前面的词连起来：go in, go out, go up, go down.',
+    family: [{ head: 'g', tail: 'o' }, { head: 'n', tail: 'o' }, { head: 's', tail: 'o' }],
+    sentences: ['Let’s go!', 'I go up and down.', 'We go to school.'],
+    remember: { say: 'She goes up.', not: 'She go up.' },
+  },
+}
+
+/** 练习册 Unit 6：每天写当天两个词那两页 */
+const u6Activity = (items: [string, string[]][], extra = ''): PaperCard => ({
+  kind: 'paper',
+  title: `Activity Book · ${items.map(([w]) => w).join(' & ')}`,
+  tag: `${U6} · Workbook`,
+  tip: `翻到练习册这两个词的页：描一描、圈一圈、填一填、抄句子，最后自己写一句。课上写过的直接打勾。${extra}下面是例句，写和它们不一样的更棒。`,
+  items: items.map(([w, examples], i) => ({ n: String(i + 1), text: `${w}:`, options: examples })),
+})
+
+/** 鲨鱼用鳃，鲸和海豚用肺：都住在海里，呼吸不一样 */
+const LUNGS_OR_GILLS: MatchCard = {
+  kind: 'match',
+  title: 'lungs or gills?',
+  tag: `${AT6} · Game`,
+  tip: 'lungs 肺：呼吸空气 · gills 鳃：在水里呼吸。小心，住在海里的不一定都是鱼！',
+  choices: ['lungs', 'gills'],
+  items: [
+    { who: 'Sharks use', answer: 'gills', sentences: ['Sharks use gills.', 'Sharks use gills to breathe in water.'] },
+    { who: 'Whales use', answer: 'lungs', sentences: ['Whales use lungs.', 'Whales use lungs to breathe air.'] },
+    { who: 'Dolphins use', answer: 'lungs', sentences: ['Dolphins use lungs.', 'Dolphins use lungs to breathe air.'] },
+    { who: 'Goldfish use', answer: 'gills', sentences: ['Goldfish use gills.', 'Goldfish use gills to breathe in water.'] },
+    { who: 'Lions use', answer: 'lungs', sentences: ['Lions use lungs.', 'Lions use lungs to breathe air.'] },
+  ],
+}
+
+/** 反义词：没有图，只看英文 */
+const OPPOSITES: MatchCard = {
+  kind: 'match',
+  title: 'Opposites',
+  tag: `${U6} · Game`,
+  tip: '找反义词。这次没有图，先自己读出题目，再选。',
+  choices: ['in', 'out', 'up', 'down', 'high', 'low'],
+  items: ([['in', 'out'], ['up', 'down'], ['high', 'low'], ['out', 'in'], ['down', 'up'], ['low', 'high']] as const).map(([a, b]) => ({
+    who: `The opposite of ${a} is`, answer: b, sentences: [`The opposite of ${a} is ${b}.`, `The opposite of ${a} is ${b}.`],
+  })),
 }
 
 export const ETON_LESSONS: EtonLesson[] = [
@@ -2527,6 +2705,196 @@ export const ETON_LESSONS: EtonLesson[] = [
         ],
       },
       { kind: 'review', title: 'My 8 Words', tag: 'Unit 5 · Dictation', tip: '这周 8 个词，请爸爸妈妈报，写在本子上，写完对答案。', words: U5_WORDS },
+    ],
+  },
+  {
+    // 老师说下节课要复述动物课文：晚上上课前先读一遍、合上书讲一遍；高频词开始学
+    date: '2026-12-29',
+    title: '12 月 29 日 · 周二',
+    today: '读动物课文，合上书讲一讲 + in、out',
+    cards: [
+      animalsText('新单元：动物的世界。老师说下节课要讲这篇课文！先点着听一遍，再自己指着读一遍。'),
+      animalsRetell('Tell Me About Animals', '合上书讲给爸爸妈妈听。先只看第一个大问题，想五秒，能讲几句就讲几句。讲不下去了，再看后面的小问题。最后才点开提示。'),
+      U6_CARD.in,
+      U6_CARD.out,
+      u6Activity([['in', ['I go in.', 'The cat is in the box.']], ['out', ['I go out.', 'The dog runs out.']]]),
+    ],
+  },
+  {
+    date: '2026-12-30',
+    title: '12 月 30 日 · 周三',
+    today: '动物住在哪里 + up、down',
+    cards: [
+      U6_CARD.up,
+      U6_CARD.down,
+      u6Activity([['up', ['I go up.', 'The squirrel runs up the tree.']], ['down', ['I go down.', 'I sit down.']]]),
+      {
+        kind: 'vocab',
+        title: 'Animals and Their Homes',
+        tag: `${AT6} · Key Words`,
+        tip: '先“学一学”听一遍，再换“看图说”：看图说出是什么、住在哪里。',
+        words: ANIMAL_WORDS,
+      },
+      {
+        kind: 'talk',
+        title: 'Where Do They Live?',
+        tag: `${AT6} · Ask and answer`,
+        tip: '前三题：说出动物的家。后三题反过来：想一想那里住着谁，说得越多越好！用整句回答。',
+        talk: [
+          { q: 'Where do giraffes live?', a: 'They live in grasslands.' },
+          { q: 'Where do polar bears live?', a: 'They live at the North Pole.' },
+          { q: 'Where do whales live?', a: 'They live in the ocean.' },
+          { q: 'What animals live in forests?', a: 'Bears, squirrels, and deer live in forests.' },
+          { q: 'What animals live in deserts?', a: 'Some snakes and lizards live in deserts.' },
+          { q: 'What animals live in the ocean?', a: 'Sharks, whales, and dolphins live in the ocean.' },
+        ],
+      },
+    ],
+  },
+  {
+    date: '2026-12-31',
+    title: '12 月 31 日 · 周四',
+    today: '动物怎么呼吸 + high、low',
+    cards: [
+      U6_CARD.high,
+      U6_CARD.low,
+      u6Activity([['high', ['I can jump high.', 'The bird flies high.']], ['low', ['It is too low.', 'The ball is low.']]]),
+      {
+        kind: 'verbs',
+        title: 'Power Verbs',
+        tag: `${AT6} · Verbs`,
+        verbs: [
+          { word: 'need', icon: '💧', meaning: '需要', sentence: 'Animals need food and water.' },
+          { word: 'breathe', icon: '🐶', meaning: '呼吸', sentence: 'Land animals breathe air.' },
+        ],
+        talkTitle: 'Shark or whale?',
+        talk: [
+          { q: 'What do animals need to live?', a: 'They need food, water, air and places to live.' },
+          { q: 'How do sharks breathe?', a: 'Sharks use gills. They breathe in water.' },
+          { q: 'How do whales breathe?', a: 'Whales use lungs. They come up for air.' },
+          { q: 'Is a whale a fish?', a: 'No. A whale is not a fish. It has lungs.' },
+        ],
+        remember: { say: 'A fish has gills.', not: 'A fish have gills.' },
+      },
+      LUNGS_OR_GILLS,
+    ],
+  },
+  {
+    date: '2027-01-01',
+    title: '1 月 1 日 · 周五',
+    today: '给动物找家 + round、go',
+    cards: [
+      U6_CARD.round,
+      U6_CARD.go,
+      u6Activity([['round', ['The balls are round.', 'The clock is round.']], ['go', ['Let’s go!', 'I go to school.']]], '写完今天这两个，8 个词就都写完啦！'),
+      { kind: 'sort', title: 'Where Do They Live?', tag: `${AT6} · Game`, words: ANIMAL_WORDS },
+      {
+        kind: 'talk',
+        title: 'Listen Carefully!',
+        tag: `${AT5} · ${AT6} · Mixed`,
+        tip: '请爸爸妈妈打乱顺序问。听清楚问的是 Where（哪里）、What（什么）还是 How（怎么），再用整句回答。',
+        talk: [
+          { q: 'Where does a cactus live?', a: 'It lives in the desert.' },
+          { q: 'What can a cactus live without for a long time?', a: 'It can live without water for a long time.' },
+          { q: 'What do plants need?', a: 'Plants need air, light and water.' },
+          { q: 'Where does a giraffe live?', a: 'It lives in grasslands.' },
+          { q: 'What does a giraffe eat?', a: 'It eats leaves.' },
+          { q: 'How does a giraffe breathe?', a: 'It uses its lungs.' },
+          { q: 'Is a giraffe tiny or huge?', a: 'It is huge.' },
+        ],
+      },
+      {
+        kind: 'paper',
+        title: 'Check Understanding',
+        tag: `${AT6} · Textbook`,
+        tip: '课本课文后面的题。课上写过的，检查一遍就打勾；空着的今天补上。后面练习页的看图填词（用下面这四个词）、圈一圈（Where Do They Live?）也看看写完没有。',
+        bank: ['huge', 'tiny', 'breathe', 'need'],
+        items: [
+          { n: '1', text: 'What place does each picture show?', tip: 'a. 长颈鹿 b. 企鹅' },
+          { n: '2', text: 'What is a tiny animal?', options: ['an elephant', 'an ant', 'a bear'], abc: true },
+          { n: '3', text: 'What lives in a forest?', options: ['a penguin', 'a goldfish', 'a deer'], abc: true },
+          { n: '4', text: 'Fish use ___ to breathe in water.', options: ['gills', 'lungs', 'heart'], abc: true },
+          { n: '5', text: 'Which animals live in grasslands?', tip: '写两种，最后一种 lions 书上已经有了。' },
+          { n: '6', text: 'Where do polar bears live?' },
+        ],
+        answers: ['1. a. grassland　b. South Pole', '2. b. an ant', '3. c. a deer', '4. a. gills', '5. Giraffes, elephants, and lions live in grasslands.', '6. Polar bears live at the North Pole.', '看图填词：1 breathe　2 need　3 huge　4 tiny'],
+      },
+    ],
+  },
+  {
+    // 周末没有新词：自己读课文、复述、单数复数、反义词
+    date: '2027-01-02',
+    title: '1 月 2 日 · 周六',
+    today: '自己读动物课文，再讲一遍',
+    cards: [
+      animalsText('今天自己读，先不点听，卡住了再点。读完合上书，做下一张。'),
+      animalsRetell('Tell Me More!', '还是先回答第一个大问题，一口气能说几句？数一数！说到停下来了，再看下一个小问题。'),
+      {
+        kind: 'talk',
+        title: 'One or More?',
+        tag: `${AT5} · ${AT6} · Say it right`,
+        tip: '一个，还是很多个？看清楚再改成很多个，用整句说。',
+        talk: [
+          { q: 'A lion lives in grasslands. And lions?', a: 'Lions live in grasslands.' },
+          { q: 'A shark has gills. And sharks?', a: 'Sharks have gills.' },
+          { q: 'A flower is a plant. And flowers?', a: 'Flowers are plants.' },
+          { q: 'One leaf. And many?', a: 'Many leaves.' },
+          { q: 'One strawberry. And many?', a: 'Many strawberries.' },
+          { q: 'One tomato. And many?', a: 'Many tomatoes.' },
+          { q: 'One radish. And many?', a: 'Many radishes.' },
+        ],
+      },
+      OPPOSITES,
+      {
+        kind: 'review',
+        title: 'Animal Words',
+        tag: `${AT6} · Spelling`,
+        tip: '这周学的动物词。下周的拼写会从这几个里出，先点着听、说说意思。',
+        words: [
+          { word: 'tiny', zh: '很小的', sentence: 'Ants are tiny.' },
+          { word: 'huge', zh: '巨大的', sentence: 'Elephants are huge.' },
+          { word: 'need', zh: '需要', sentence: 'Animals need food and water.' },
+          { word: 'live', zh: '生活，住', sentence: 'Bears live in forests.' },
+          { word: 'food', zh: '食物', sentence: 'Animals need food.' },
+          { word: 'air', zh: '空气', sentence: 'Animals need air, too.' },
+        ],
+      },
+    ],
+  },
+  {
+    // 周日当小老师：完整讲一遍、反过来考爸爸妈妈、改错、默写 8 个词
+    date: '2027-01-03',
+    title: '1 月 3 日 · 周日',
+    today: '当小老师讲动物 + 默写 8 个词',
+    cards: [
+      animalsRetell('Animal Show 小老师开讲', '今天你是老师！站起来，把动物的世界从头讲到尾，讲给全家听。先不看下面的问题，讲完再看有没有漏掉的。最后说说你最喜欢的动物和为什么。'),
+      {
+        kind: 'talk',
+        title: 'Your Turn to Ask!',
+        tag: `${AT6} · Ask Daddy or Mommy`,
+        tip: '换你来考爸爸妈妈！想一种动物，至少问三个问题。他们答错了，你要帮他们改哦。',
+        talk: [
+          { q: 'Where…?', a: 'Where does a penguin live?' },
+          { q: 'What…?', a: 'What does a lion eat?' },
+          { q: 'How…?', a: 'How does a dolphin breathe?' },
+          { q: 'Is it…?', a: 'Is it tiny or huge?' },
+        ],
+      },
+      {
+        kind: 'talk',
+        title: 'Be the Teacher! 爸爸说错了',
+        tag: `${AT5} · ${AT6} · Review`,
+        tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。',
+        talk: [
+          { q: 'Daddy says: “Elephants are tiny.”', a: 'No. Elephants are huge.' },
+          { q: 'Daddy says: “Penguins live in deserts.”', a: 'No. Penguins live at the South Pole.' },
+          { q: 'Daddy says: “Whales use gills.”', a: 'No. Whales use lungs.' },
+          { q: 'Daddy says: “Animals don’t need air.”', a: 'No. Animals need air.' },
+          { q: 'Daddy says: “All animals eat plants.”', a: 'No. Some animals eat plants. Some animals eat other animals.' },
+          { q: 'Daddy says: “A cactus lives in the ocean.”', a: 'No. A cactus lives in the desert.' },
+        ],
+      },
+      { kind: 'review', title: 'My 8 Words', tag: 'Unit 6 · Dictation', tip: '先不点听，打乱顺序自己读一遍，每个词说一句话。再请爸爸妈妈报，写在本子上，写完对答案。', words: U6_WORDS },
     ],
   },
 ]

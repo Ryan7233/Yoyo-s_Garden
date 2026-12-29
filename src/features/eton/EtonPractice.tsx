@@ -169,7 +169,7 @@ export function SortView({ card }: { card: SortCard }) {
         {done && <div className="eton-result ok" role="status">🎉 All right! 全部放对啦！</div>}
       </div>
 
-      <div className="eton-sort-boxes" style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
+      <div className={`eton-sort-boxes${groups.length > 4 ? ' many' : ''}`} style={{ gridTemplateColumns: `repeat(${groups.length}, minmax(0, 1fr))` }}>
         {groups.map(({ id, en, icon, zh }) => (
           <div
             key={id}

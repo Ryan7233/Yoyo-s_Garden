@@ -107,7 +107,7 @@ export function TodayTasks() {
   // 老师 / 课程今天单独布置的内容（每天都有的阅读计时卡不算）：任务牌上写出来，并从“更多任务”里提到上面
   const homeworkOf = (task: TaskDef): string | undefined => {
     const first = (l: EtonLesson) => l.cards.map((c) => ('title' in c ? c.title : c.word)).find(Boolean) ?? l.title
-    if (task.id === ETON_HOMEWORK_TASK_ID && lesson) return first(lesson)
+    if (task.id === ETON_HOMEWORK_TASK_ID && lesson) return lesson.today ?? first(lesson)
     if (task.id === ENGLISH_CLASS_TASK_ID && pu) return first(pu)
     if (task.id === PINYIN_TASK_ID && pinyin) return pinyin.title
     if (task.id === MATH_TASK_ID && math) return math.title
