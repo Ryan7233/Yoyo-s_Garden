@@ -385,6 +385,9 @@ function ClocksView({ card }: { card: ClocksCard }) {
   )
 }
 
+/** Words to Know 点了读什么：中文词义不读（没有录音，会让整段变成 iPad 自带的声音），英文解释照读 */
+const knowSpeech = (w: { word: string; note: string }) => (/[㐀-鿿]/.test(w.note) ? w.word : `${w.word}. ${w.note}`)
+
 /** 课文跟读：每段一个小标题，一句一行；段后是 Words to Know */
 function ReadView({ card }: { card: ReadCard }) {
   return (
@@ -402,7 +405,7 @@ function ReadView({ card }: { card: ReadCard }) {
             <div className="eton-know">
               <span className="eton-pages hint">Words to Know</span>
               {s.words.map((w) => (
-                <button key={w.word} className="eton-chip eton-know-word" onClick={() => speakEn(`${w.word}. ${w.note}`)}>
+                <button key={w.word} className="eton-chip eton-know-word" onClick={() => speakEn(knowSpeech(w))}>
                   <b>{w.word}</b> <span>{w.note}</span>
                 </button>
               ))}
