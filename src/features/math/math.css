@@ -62,7 +62,6 @@
 .puzzle-tag.challenge { background: #ffe3d6; color: #c2410c; }
 .puzzle-teach { margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--primary-light); font-size: var(--fs-m); font-weight: 700; }
 .puzzle-text { margin: 0; white-space: pre-line; font-size: var(--fs-xl); line-height: 1.8; letter-spacing: 1px; }
-.puzzle-listen { align-self: flex-start; }
 .puzzle-answer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-4); }
 .puzzle-box { font-size: var(--fs-xl); }
 .puzzle-input { display: inline-block; min-width: 2.2em; margin: 0 6px; padding: 2px 8px; border-bottom: 4px solid var(--primary); text-align: center; font-size: 40px; font-weight: 800; color: var(--primary-dark); }

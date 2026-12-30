@@ -3,14 +3,13 @@ import { themeFor, type Puzzle } from '../../data/mathPuzzles'
 import { Modal } from '../../ui/Modal'
 import { useSticky } from '../../ui/sticky'
 import { play } from '../../ui/sfx'
-import { speak } from '../../ui/voice'
 import { WitnessPin } from '../parent/WitnessPin'
 import { ClockFace } from './ClockFace'
 import { fresh, hintAfter, needsTwist, triesAllowed, WAIT_SECONDS, finished, type Done } from './puzzleRules'
 import './math.css'
 
 /**
- * 每日思维题：一次一道，大字。先自己读题，读不懂再点“听一遍”；数字键填答案（比一比、钟表的题点选项）。
+ * 每日思维题：一次一道，大字。自己读题，没有朗读（和考试一样）；数字键填答案（比一比、钟表的题点选项）。
  * 提示要自己点：第一次给思考方向，第二次给具体做法；答案和讲法在家长密码后面。这样看得出她自己想到了哪一步。
  * 本周主题做对了有第二关（同一道题只改一个数）；周日做对了有第三关（照着出一道题考爸爸）。第二关、第三关不做也能交。
  * 每道都做对、或者家长讲过，才能交给爸爸妈妈（onFinish 为空时只是再做一遍）。做到哪了按天存，关掉再打开还在。
@@ -86,8 +85,6 @@ function PickReview({ n, puzzle: p, onPick }: { n: number; puzzle: Puzzle; onPic
     </div>
   )
 }
-
-const listen = (text: string) => speak(text.replace(/\p{Extended_Pictographic}|️/gu, '').replace(/（\s*）/g, '几'))
 
 /** 数字键 / 选项：答对、答错交给外面。答错后停 WAIT_SECONDS 秒，先再读一遍题（不能连着乱试） */
 function AnswerPad({ answer, unit, options, locked, onRight, onWrong }: { answer: string; unit?: string; options?: string[]; locked: boolean; onRight: () => void; onWrong: () => void }) {
@@ -189,7 +186,6 @@ function PuzzleCard({ n, puzzle: p, done, onDone }: { n: number; puzzle: Puzzle;
       <p className="puzzle-text">{p.text}</p>
       {/* 刚开始学的题：图就画在题目下面，先看着图数 */}
       {p.show && p.picture && <p className="puzzle-picture puzzle-picture-big">{p.picture}</p>}
-      <button className="btn btn-ghost puzzle-listen" onClick={() => listen(p.text)}>🔊 读不懂？听一遍</button>
       {p.clock && <div className="math-clock"><ClockFace time={p.clock} size={170} /></div>}
 
       {done.ok ? (
