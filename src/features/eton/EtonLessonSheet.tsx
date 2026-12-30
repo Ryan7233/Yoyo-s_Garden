@@ -5,6 +5,7 @@ import type { BookCard, ClocksCard, CompareCard, EtonLesson, LessonCard, PaperCa
 import { Modal } from '../../ui/Modal'
 import { Answer, Say, speakEn } from './Say'
 import { DayChips, type DayPick } from '../../ui/DayChips'
+import { BookPages, useBookPages } from './BookPages'
 import { useSticky } from '../../ui/sticky'
 import { MatchView, PickView, SortView } from './EtonPractice'
 import { WitnessPin } from '../parent/WitnessPin'
@@ -298,6 +299,7 @@ function CompareView({ card }: { card: CompareCard }) {
 
 /** 问答：左边问，右边答 */
 function TalkView({ card }: { card: TalkCard }) {
+  const urls = useBookPages(card.book?.id)
   return (
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
@@ -310,6 +312,7 @@ function TalkView({ card }: { card: TalkCard }) {
           </div>
         </section>
       )}
+      {card.book && <BookPages urls={urls} pages={card.book.pages} />}
       <Talk talk={card.talk} />
     </div>
   )
@@ -397,14 +400,17 @@ const knowSpeech = (w: { word: string; note: string }) => (/[㐀-鿿]/.test(w.no
 
 /** 课文跟读：每段一个小标题，一句一行；段后是 Words to Know */
 function ReadView({ card }: { card: ReadCard }) {
+  const urls = useBookPages(card.book)
   return (
     <div className="eton-card">
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
       {card.tip && <p className="eton-tip">{card.tip}</p>}
+      <BookPages urls={urls} pages={[0]} />
       {card.sections.map((s, i) => (
         <section key={s.label ?? i} className="eton-block eton-page-pair">
           {s.label && <h3 className="eton-sub">{s.label}</h3>}
+          {s.pages && <BookPages urls={urls} pages={s.pages} />}
           <div className="eton-lines">
             {s.lines.map((l) => <Say key={l} text={l} />)}
           </div>
