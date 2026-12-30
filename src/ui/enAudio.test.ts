@@ -36,7 +36,7 @@ describe('英文录音', () => {
 
   it('12/29 起伊顿课里每一句英文都有录音，不会变成 iPad 自带的声音', () => {
     const have = new Set(manifest.keys)
-    const skip = new Set(['kind', 'icon', 'image', 'date', 'title', 'tag', 'tip', 'label', 'group', 'spell', 'answers', 'n', 'head', 'tail', 'talkTitle'])
+    const skip = new Set(['kind', 'book', 'icon', 'image', 'date', 'title', 'tag', 'tip', 'label', 'group', 'spell', 'answers', 'n', 'head', 'tail', 'talkTitle'])
     const missing: string[] = []
     const walk = (v: unknown, key = '') => {
       if (typeof v === 'string') {

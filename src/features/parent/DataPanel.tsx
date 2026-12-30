@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useStore, act } from '../../app/store'
 import { exportBackup, importBackup, markBackedUp, parseBackup, shareOrDownload, summarize, type BackupFile } from '../../db/backup'
 import { resetAll } from '../../db/actions'
+import { BookPackRow } from './BookPackRow'
 import { Modal, ConfirmDialog } from '../../ui/Modal'
 
 export function DataPanel() {
@@ -53,6 +54,7 @@ export function DataPanel() {
         <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>选择文件</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       </div>
+      <BookPackRow />
       <div className="row">
         <span className="row-icon">🗑️</span>
         <div className="row-main">

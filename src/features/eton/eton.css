@@ -83,6 +83,12 @@
 .eton-know-word { text-align: left; padding: 8px 16px; font-size: var(--fs-m); font-weight: 400; }
 .eton-know-word b { font-size: var(--fs-l); font-weight: 800; color: var(--primary-dark); margin-right: 8px; }
 
+/* 课外书的书页图：两页并排，点一下放大到整行 */
+.eton-book-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.eton-book-pages button { padding: 0; border: 0; background: none; border-radius: var(--r-m); overflow: hidden; cursor: zoom-in; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.eton-book-pages button.big { grid-column: 1 / -1; cursor: zoom-out; }
+.eton-book-pages img { display: block; width: 100%; height: auto; }
+
 /* 纸面作业提示 */
 .eton-bank { display: flex; flex-wrap: wrap; gap: var(--sp-2); padding: var(--sp-3); border-radius: var(--r-m); background: var(--mint-light); }
 .eton-bank .eton-chip { padding: 0 var(--sp-4); }
