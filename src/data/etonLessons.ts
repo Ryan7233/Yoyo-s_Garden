@@ -853,11 +853,10 @@ const U5_BE_TEACHER: TalkCard = {
 }
 
 // ---- 12/29–1/3：主教材 Unit 6 A World of Animals + Sight Word Key Unit 6 I Go Up and Down ----
-// 这周周一、周二各上一次课。这里先按周一（12/28）的课排：课文、词表、练习按 2、3 号视频里拍到的书页录入。
-// 周二课（12/29）加了三样：昆虫（A World of Insects）、have / has、拼写 round、go、have、has，排在周三到周日。
-// 昆虫课文没有完整书页，小短文都是自己编的，只用两次课讲过的知识。
-// 主线：先回答一个大问题，把会的词连成两三句，再连成一段（提示一天比一天少）。
-// 每天：两个高频词（就是当天拼写的新词，老师周二拼过的 have / has、round / go 排前面）+ 一段两三句话的小短文 + 一样动物或昆虫；周日总复习、默写。
+// 周一、周二各上一次课，周三（12/30）老师留了一周的正式作业，周三到周日按它重排：
+// 复习 6、7 两个单元（动物、昆虫），两本课外书选一本，16 个高频词，have / has 的肯定和否定，练习册 41–56 页（一词一页，YoYo 都还没写）。
+// 每天 15–20 分钟，练习册算在内：4、2、4、4、2 页；反义词总是同一天写。
+// 课外书主读 Animals of the Ice and Snow（接得上动物单元，又能练 have / it / because），Animals That Do Work 放在周日最后，想读再读。
 const AT6 = 'American Textbook · Unit 6'
 const U6 = 'Sight Word Key · Unit 6'
 
@@ -891,22 +890,51 @@ const ANIMALS_TEXT: ReadCard['sections'] = [
 ]
 const animalsText = (tip: string): ReadCard => ({ kind: 'read', title: 'A World of Animals', tag: `${AT6} · Reading`, tip, sections: ANIMALS_TEXT })
 
-/** 课本 Key Words 里的动物，按住在哪里分 */
-const ANIMAL_WORDS: LandWord[] = [
-  { word: 'bear', icon: '🐻', sentence: 'Bears live in forests.', group: 'forest' },
-  { word: 'squirrel', icon: '🐿️', sentence: 'Squirrels live in forests.', group: 'forest' },
-  { word: 'deer', icon: '🦌', sentence: 'Deer live in forests.', group: 'forest' },
-  { word: 'giraffe', icon: '🦒', sentence: 'Giraffes live in grasslands.', group: 'grassland' },
-  { word: 'elephant', icon: '🐘', sentence: 'Elephants live in grasslands.', group: 'grassland' },
-  { word: 'lion', icon: '🦁', sentence: 'Lions live in grasslands.', group: 'grassland' },
-  { word: 'snake', icon: '🐍', sentence: 'Some snakes live in deserts.', group: 'desert' },
-  { word: 'lizard', icon: '🦎', sentence: 'Some lizards live in deserts.', group: 'desert' },
-  { word: 'polar bear', icon: '🐻‍❄️', sentence: 'Polar bears live at the North Pole.', group: 'cold' },
-  { word: 'penguin', icon: '🐧', sentence: 'Penguins live at the South Pole.', group: 'cold' },
-  { word: 'shark', icon: '🦈', sentence: 'Sharks live in the ocean.', group: 'ocean' },
-  { word: 'whale', icon: '🐋', sentence: 'Whales live in the ocean.', group: 'ocean' },
-  { word: 'dolphin', icon: '🐬', sentence: 'Dolphins live in the ocean.', group: 'ocean' },
+/** 课文 A World of Insects，按 20 号视频里的书页录入 */
+const AT7 = 'American Textbook · Unit 7'
+const INSECTS_TEXT: ReadCard['sections'] = [
+  {
+    label: '1 They are all insects',
+    lines: ['Look at the pictures.', 'Can you name each of them?', 'They are all insects.', 'Insects come in many colors, shapes, and sizes.', 'But every insect has three body parts: a head, thorax, and abdomen.', 'And insects all have six legs.', 'Some insects have wings and can fly.', 'Some have no wings.'],
+    words: [{ word: 'come in', note: '有（很多种样子）' }, { word: 'thorax', note: '胸部' }, { word: 'abdomen', note: '腹部' }],
+  },
+  {
+    label: '2 Ants and bees',
+    lines: ['Ants and bees are both insects.', 'Take a look at them.', 'How many legs do they have?', 'They all have six legs, right?', 'Their bodies are divided into three parts.', 'Their eyes and antennas are on their heads.', 'The antennas help insects touch and smell.'],
+    words: [{ word: 'take a look', note: '看一看' }, { word: 'be divided into', note: '被分成' }, { word: 'antenna', note: '触角' }, { word: 'touch', note: '碰，摸' }],
+  },
+  {
+    label: '3 Legs and wings',
+    lines: ['Their legs are on their thoraxes.', 'Bees have wings there, too.', 'So bees can fly.', 'But most ants do not have wings.', 'Only queen ants and male ants have wings.', 'The abdomen is the largest part of most insects.'],
+    words: [{ word: 'queen', note: '女王，蚁后' }, { word: 'male', note: '雄的' }, { word: 'most', note: '大多数' }, { word: 'only', note: '只有' }],
+  },
 ]
+
+/** 课外书 Animals of the Ice and Snow：两天读完，按书上的页码 */
+const ICE_BOOK = 'Extra Book · Animals of the Ice and Snow'
+const ICE_TEXT: ReadCard['sections'] = [
+  {
+    label: 'p.1–2 · Living on the Ice',
+    lines: ['The North Pole and the South Pole are very cold.', 'They are windy and icy.', 'To live there, animals need to stay warm.', 'They also need to stay safe.', 'Animals in cold places have special body parts to stay warm.'],
+    words: [{ word: 'windy', note: '风很大的' }, { word: 'icy', note: '结冰的' }, { word: 'warm', note: '暖和的' }, { word: 'safe', note: '安全的' }],
+  },
+  {
+    label: 'p.3–4 · Body Fat',
+    lines: ['Many animals in cold places have a lot of body fat.', 'The fat is under their skin.', 'Body fat keeps an animal warm.', 'Animals gain fat from the food they eat.', 'Some seals spend time on ice and in water.', 'They swim in the water to find fish to eat.', 'Eating fish gives seals more body fat.', 'This extra fat helps keep them warm on the ice and in the water.'],
+    words: [{ word: 'fat', note: '脂肪' }, { word: 'skin', note: '皮肤' }, { word: 'seal', note: '海豹' }],
+  },
+  {
+    label: 'p.5–6 · Fur',
+    lines: ['Some animals have fur.', 'Fur is a layer of hair.', 'Fur keeps an animal warm.', 'It blocks the wind.', 'Fur can help animals stay safe, too.', 'Animals with white fur are hard to see in snow!', 'This keeps them safe from animals that want to eat them.', 'This fox could eat the hare.', 'The fox’s white fur could keep it safe from a wolf or polar bear.'],
+    words: [{ word: 'fur', note: '（动物的）毛' }, { word: 'block', note: '挡住' }, { word: 'hare', note: '野兔' }],
+  },
+  {
+    label: 'p.7–8 · Feathers',
+    lines: ['Birds have feathers.', 'Feathers keep birds warm.', 'They protect them from the wind.', 'Some birds have white feathers.', 'Like white fur, white feathers are hard to see in the snow.', 'Penguins swim in very cold water!', 'They have waterproof feathers.', 'These special feathers keep them dry and warm.', 'Penguins swim to find fish.', 'Fish give them body fat.', 'Fat keeps penguins warm.'],
+    words: [{ word: 'feather', note: '羽毛' }, { word: 'protect', note: '保护' }, { word: 'waterproof', note: '防水的' }],
+  },
+]
+const iceBook = (from: number, to: number, tip: string): ReadCard => ({ kind: 'read', title: 'Animals of the Ice and Snow', tag: ICE_BOOK, tip, sections: ICE_TEXT.slice(from, to) })
 
 /** 复述的四步，每步一个问题；提示句点开才看得到 */
 const animalsRetell = (title: string, tip: string): TalkCard => ({
@@ -923,8 +951,8 @@ const animalsRetell = (title: string, tip: string): TalkCard => ({
   ],
 })
 
-/** Sight Word Key Unit 6 的 8 个词，加上周二课拼写的 have、has */
-const U6_WORDS: { word: string; sentence: string }[] = [
+/** 16 个高频词：Unit 6 I Go Up and Down + Unit 7 I Have a New Doll，反义词成对排 */
+const U6_U7_WORDS: { word: string; sentence: string }[] = [
   { word: 'in', sentence: 'I go in.' },
   { word: 'out', sentence: 'I go out.' },
   { word: 'up', sentence: 'I go up.' },
@@ -933,8 +961,14 @@ const U6_WORDS: { word: string; sentence: string }[] = [
   { word: 'low', sentence: 'It is too low.' },
   { word: 'round', sentence: 'The balls are round.' },
   { word: 'go', sentence: 'Let’s go!' },
-  { word: 'have', sentence: 'Bees have wings.' },
-  { word: 'has', sentence: 'A bee has six legs.' },
+  { word: 'have', sentence: 'I have a ball.' },
+  { word: 'has', sentence: 'She has a doll.' },
+  { word: 'old', sentence: 'This is an old teddy bear.' },
+  { word: 'new', sentence: 'This is a new teddy bear.' },
+  { word: 'big', sentence: 'This ball is big.' },
+  { word: 'small', sentence: 'This ball is small.' },
+  { word: 'long', sentence: 'This pencil is long.' },
+  { word: 'short', sentence: 'This pencil is short.' },
 ]
 
 const U6_CARD: Record<string, WordCard> = {
@@ -988,55 +1022,43 @@ const U6_CARD: Record<string, WordCard> = {
   },
 }
 
-/** 练习册 Unit 6：每天写当天两个词那两页 */
-const u6Activity = (items: [string, string[]][], extra = ''): PaperCard => ({
-  kind: 'paper',
-  title: `Activity Book · ${items.map(([w]) => w).join(' & ')}`,
-  tag: `${U6} · Workbook`,
-  tip: `翻到练习册这两个词的页：描一描、圈一圈、填一填、抄句子，最后自己写一句。课上写过的直接打勾。${extra}下面是例句，写和它们不一样的更棒。`,
-  items: items.map(([w, examples], i) => ({ n: String(i + 1), text: `${w}:`, options: examples })),
-})
-
-/** 鲨鱼用鳃，鲸和海豚用肺：都住在海里，呼吸不一样 */
-const LUNGS_OR_GILLS: MatchCard = {
-  kind: 'match',
-  title: 'lungs or gills?',
-  tag: `${AT6} · Game`,
-  tip: 'lungs 肺：呼吸空气 · gills 鳃：在水里呼吸。小心，住在海里的不一定都是鱼！',
-  choices: ['lungs', 'gills'],
-  items: [
-    { who: 'Sharks use', answer: 'gills', sentences: ['Sharks use gills.', 'Sharks use gills to breathe in water.'] },
-    { who: 'Whales use', answer: 'lungs', sentences: ['Whales use lungs.', 'Whales use lungs to breathe air.'] },
-    { who: 'Dolphins use', answer: 'lungs', sentences: ['Dolphins use lungs.', 'Dolphins use lungs to breathe air.'] },
-    { who: 'Goldfish use', answer: 'gills', sentences: ['Goldfish use gills.', 'Goldfish use gills to breathe in water.'] },
-    { who: 'Lions use', answer: 'lungs', sentences: ['Lions use lungs.', 'Lions use lungs to breathe air.'] },
-  ],
+/** 练习册 41–56 页：一词一页，每天几页。in 在 41 页（23 号视频拍到），后面按课本上词的顺序排 */
+const WORKBOOK_PAGE = ['in', 'out', 'up', 'down', 'high', 'low', 'round', 'go', 'have', 'has', 'old', 'new', 'big', 'small', 'long', 'short']
+const activityBook = (items: [string, string][], tip: string): PaperCard => {
+  const pages = items.map(([w]) => 41 + WORKBOOK_PAGE.indexOf(w))
+  return {
+    kind: 'paper',
+    title: `Activity Book · ${items.map(([w]) => w).join(', ')}`,
+    tag: `Sight Word Key · Workbook p.${pages.join(', ')}`,
+    tip: `今天 ${items.length} 页，一个词一页：描一描、圈一圈、填一填，再把句子补完抄一遍。${tip}下面是每个词的例句，想不出来再看。`,
+    items: items.map(([w, example], i) => ({ n: String(pages[i]), text: `${w}:`, options: [example] })),
+  }
 }
 
-/** 反义词：没有图，只看英文 */
+/** 反义词六对：没有图，只看英文 */
 const OPPOSITES: MatchCard = {
   kind: 'match',
   title: 'Opposites',
-  tag: `${U6} · Game`,
-  tip: '找反义词。这次没有图，先自己读出题目，再选。',
-  choices: ['in', 'out', 'up', 'down', 'high', 'low'],
-  items: ([['in', 'out'], ['up', 'down'], ['high', 'low'], ['out', 'in'], ['down', 'up'], ['low', 'high']] as const).map(([a, b]) => ({
+  tag: 'Sight Word Key · Units 6 & 7 · Game',
+  tip: '两个单元一共六对反义词。没有图，先自己读出题目，再选。',
+  choices: ['out', 'down', 'low', 'new', 'small', 'short'],
+  items: ([['in', 'out'], ['up', 'down'], ['high', 'low'], ['old', 'new'], ['big', 'small'], ['long', 'short']] as const).map(([a, b]) => ({
     who: `The opposite of ${a} is`, answer: b, sentences: [`The opposite of ${a} is ${b}.`, `The opposite of ${a} is ${b}.`],
   })),
 }
 
-const SPELL_HAVE = 'Tuesday’s class · Spelling'
+const U7 = 'Sight Word Key · Unit 7'
 
 const HAVE_CARD: WordCard = {
-  kind: 'word', word: 'have', tag: SPELL_HAVE, meaning: '有', spell: ['H', 'A', 'V', 'E'],
+  kind: 'word', word: 'have', tag: U7, meaning: '有', spell: ['H', 'A', 'V', 'E'],
   tip: 'I / you / we / they 用 have，很多只（bees）也用 have。最后的 e 不出声 🤫 写的时候别忘了。',
-  sentences: ['I have a book.', 'They have two books.', 'Bees have wings.'],
+  sentences: ['I have a ball.', 'They have two books.', 'Bees have wings.'],
   remember: { say: 'Bees have wings.', not: 'Bees has wings.' },
 }
 const HAS_CARD: WordCard = {
-  kind: 'word', word: 'has', tag: SPELL_HAVE, meaning: '有', spell: ['H', 'A', 'S'],
+  kind: 'word', word: 'has', tag: U7, meaning: '有', spell: ['H', 'A', 'S'],
   tip: 'he / she / it 用 has，一只（a bee）也用 has。',
-  sentences: ['She has a pencil.', 'It has wings.', 'A bee has six legs.'],
+  sentences: ['She has a doll.', 'It has wings.', 'A bee has six legs.'],
   remember: { say: 'A bee has wings.', not: 'A bee have wings.' },
 }
 
@@ -1044,7 +1066,7 @@ const HAS_CARD: WordCard = {
 const HAVE_OR_HAS: MatchCard = {
   kind: 'match',
   title: 'have or has?',
-  tag: `${AT6} · Grammar game`,
+  tag: `${U7} · Grammar game`,
   tip: 'I / you / we / they 和很多只：have。he / she / it 和一只：has。',
   choices: ['have', 'has'],
   items: [
@@ -1057,11 +1079,66 @@ const HAVE_OR_HAS: MatchCard = {
   ],
 }
 
-/** 每天一段小短文：自己读 → 回答 → 说出 there / it / they 指什么 */
-const shortRead = (title: string, story: string[], talk: TalkCard['talk'], extra = ''): TalkCard => ({
+/** 有和没有：doesn't 后面一定用 have */
+const DONT_OR_DOESNT: MatchCard = {
+  kind: 'match',
+  title: 'don’t have or doesn’t have?',
+  tag: `${U7} · Grammar game`,
+  tip: 'I / you / we / they 和很多只：don’t have。he / she / it 和一只：doesn’t have。选完把整句读出来。',
+  choices: ['don’t have', 'doesn’t have'],
+  items: [
+    { who: 'I', answer: 'don’t have', sentences: ['I don’t have an old doll.', 'I don’t have a ball.'] },
+    { who: 'She', answer: 'doesn’t have', sentences: ['She doesn’t have a doll.', 'She doesn’t have a small bag.'] },
+    { who: 'We', answer: 'don’t have', sentences: ['We don’t have wings.', 'We don’t have six legs.'] },
+    { who: 'He', answer: 'doesn’t have', sentences: ['He doesn’t have a short pencil.', 'He doesn’t have a big ball.'] },
+    { who: 'A bee', answer: 'doesn’t have', sentences: ['A bee doesn’t have eight legs.', 'A bee doesn’t have lungs.'] },
+    { who: 'Most ants', answer: 'don’t have', sentences: ['Most ants don’t have wings.', 'Most ants don’t have wings, so they can’t fly.'] },
+  ],
+}
+
+const U7_CARD: Record<string, WordCard> = {
+  old: {
+    kind: 'word', word: 'old', tag: U7, meaning: '旧的，老的', spell: ['O', 'L', 'D'],
+    tip: 'old ↔ new。找一件旧玩具说：This is old!',
+    family: [{ head: '', tail: 'old' }, { head: 'c', tail: 'old' }, { head: 'g', tail: 'old' }, { head: 'h', tail: 'old' }],
+    sentences: ['This is an old teddy bear.', 'My bag is old.', 'I don’t have an old doll.'],
+  },
+  new: {
+    kind: 'word', word: 'new', tag: U7, meaning: '新的', spell: ['N', 'E', 'W'],
+    tip: 'new ↔ old。课本的题目就是 I Have a New Doll!',
+    family: [{ head: 'n', tail: 'ew' }, { head: 'f', tail: 'ew' }, { head: 'gr', tail: 'ew' }],
+    sentences: ['This is a new teddy bear.', 'I have a new doll.', 'She has a new bag.'],
+  },
+  big: {
+    kind: 'word', word: 'big', tag: U7, meaning: '大的', spell: ['B', 'I', 'G'],
+    tip: 'big ↔ small 🐘 张开双手说：big!',
+    family: [{ head: 'b', tail: 'ig' }, { head: 'p', tail: 'ig' }, { head: 'd', tail: 'ig' }, { head: 'w', tail: 'ig' }],
+    sentences: ['This ball is big.', 'She has a big bag.', 'An elephant is big.'],
+  },
+  small: {
+    kind: 'word', word: 'small', tag: U7, meaning: '小的', spell: ['S', 'M', 'A', 'L', 'L'],
+    tip: 'small ↔ big 🐜 最后是两个 l。',
+    family: [{ head: 'sm', tail: 'all' }, { head: 'b', tail: 'all' }, { head: 't', tail: 'all' }, { head: 'f', tail: 'all' }],
+    sentences: ['This ball is small.', 'An ant is small.', 'She doesn’t have a small bag.'],
+  },
+  long: {
+    kind: 'word', word: 'long', tag: U7, meaning: '长的', spell: ['L', 'O', 'N', 'G'],
+    tip: 'long ↔ short ✏️',
+    family: [{ head: 'l', tail: 'ong' }, { head: 's', tail: 'ong' }, { head: 'str', tail: 'ong' }],
+    sentences: ['This pencil is long.', 'A giraffe has a long neck.', 'He has a long pencil.'],
+  },
+  short: {
+    kind: 'word', word: 'short', tag: U7, meaning: '短的，矮的', spell: ['S', 'H', 'O', 'R', 'T'],
+    tip: 'short ↔ long。sh + or + t，分三块写就不会漏。',
+    sentences: ['This pencil is short.', 'A penguin has short legs.', 'He doesn’t have a short pencil.'],
+  },
+}
+
+/** 从刚读的课文、课外书里挑两三句：自己读 → 回答 → 说出 there / it / they 指什么 */
+const shortRead = (title: string, tag: string, story: string[], talk: TalkCard['talk'], extra = ''): TalkCard => ({
   kind: 'talk',
   title: `Read and Think · ${title}`,
-  tag: 'Short story · Read by yourself',
+  tag,
   tip: `先自己读，不点听。读完用手指着故事找答案，再说出来。读不出来的句子，再点一下听。${extra}`,
   story,
   talk,
@@ -2764,199 +2841,133 @@ export const ETON_LESSONS: EtonLesson[] = [
       animalsRetell('Tell Me About Animals', '合上书讲给爸爸妈妈听。先只看第一个大问题，想五秒，能讲几句就讲几句。讲不下去了，再看后面的小问题。最后才点开提示。'),
       U6_CARD.in,
       U6_CARD.out,
-      u6Activity([['in', ['I go in.', 'The cat is in the box.']], ['out', ['I go out.', 'The dog runs out.']]]),
+      activityBook([['in', 'I go in.'], ['out', 'I go out.']], ''),
     ],
   },
   {
-    // 周二课刚讲的先练：昆虫的身体、have / has
+    // 从这天起按老师的正式作业排。今天：have / has + 动物单元合上书讲 + 练习册补 4 页（in、out 昨天学过）
     date: '2026-12-30',
     title: '12 月 30 日 · 周三',
-    today: '昆虫的身体 + have、has',
+    today: 'have 和 has，讲讲动物 + 练习册 4 页',
     cards: [
       HAVE_CARD,
       HAS_CARD,
       HAVE_OR_HAS,
-      {
-        kind: 'poster',
-        title: 'Parts of an Insect',
-        tag: 'A World of Insects · Body parts',
-        image: 'eton/u6-insect-body.jpg',
-        lines: ['An insect has a head, a thorax and an abdomen.', 'The antennae are on the head.', 'The legs are on the thorax.', 'The wings are on the thorax, too.', 'An insect has six legs.'],
-        tip: '看着图，指一指、说一说。腿和翅膀都长在 thorax（胸部）上！说完把图遮住，在自己身上比划：head、thorax、abdomen。',
-      },
-      {
-        kind: 'review',
-        title: 'Insect Words',
-        tag: 'A World of Insects · Read the words',
-        tip: '先不点听，自己读。长的词拆开读：ab-do-men，an-ten-nae。请爸爸妈妈打乱顺序指，看能读出几个。',
-        words: [
-          { word: 'insect', zh: '昆虫', sentence: 'A bee is an insect.' },
-          { word: 'thorax', zh: '胸部', sentence: 'The legs are on the thorax.' },
-          { word: 'abdomen', zh: '腹部', sentence: 'The abdomen is very big.' },
-          { word: 'antennae', zh: '触角', sentence: 'The antennae are on the head.' },
-          { word: 'queen', zh: '女王，蚁后', sentence: 'A queen ant has wings.' },
-          { word: 'male', zh: '雄的', sentence: 'A male ant has wings, too.' },
-        ],
-      },
-      shortRead('The Beetle', ['A beetle has six legs on its thorax.', 'It has wings there, too.', 'So it can fly.'], [
-        { q: 'Where are its legs?', a: 'Its legs are on its thorax.' },
-        { q: 'Where are its wings?', a: 'Its wings are on its thorax, too.' },
-        { q: 'What does “there” mean?', a: 'It means on its thorax.' },
-        { q: 'Why can it fly?', a: 'It can fly because it has wings.' },
-      ], '看到 there，往前一句找一找！'),
+      animalsRetell('Tell Me About Animals', '昨天读过课文，今天合上书再讲一次。先只看第一题，能讲几句就讲几句。讲不下去了，再看下面的问题，最后才点开提示。'),
+      activityBook([['have', 'I have a ball.'], ['has', 'She has a doll.'], ['in', 'The book is in the box.'], ['out', 'I go out.']], '先写 have、has，歇一会儿再写 in、out。'),
     ],
   },
   {
+    // 昆虫单元：看图、读课文、讲出来；have / has 的否定
     date: '2026-12-31',
     title: '12 月 31 日 · 周四',
-    today: '蜘蛛是昆虫吗？ + round、go',
+    today: '读昆虫课文，讲讲昆虫 + 练习册 2 页',
     cards: [
       U6_CARD.round,
       U6_CARD.go,
-      u6Activity([['round', ['The balls are round.', 'The clock is round.']], ['go', ['Let’s go!', 'I go to school.']]]),
       {
-        kind: 'talk',
-        title: 'One Bee, Two Bees',
-        tag: `${AT6} · have and has`,
-        tip: '看左边是一只还是很多只，自己说一句完整的话：它有几条腿、有翅膀、有肺还是有鳃？说得和答案不一样也可以。',
-        talk: [
-          { q: 'A bee…', a: 'A bee has six legs.' },
-          { q: 'Two bees…', a: 'Two bees have six legs each.' },
-          { q: 'A spider…', a: 'A spider has eight legs.' },
-          { q: 'Three ants…', a: 'Three ants have six legs each.' },
-          { q: 'A whale…', a: 'A whale has lungs.' },
-          { q: 'Two sharks…', a: 'Two sharks have gills.' },
-          { q: 'A polar bear…', a: 'A polar bear has four legs.' },
-          { q: 'Polar bears…', a: 'Polar bears have four legs.' },
-        ],
+        kind: 'poster',
+        title: 'Parts of an Insect',
+        tag: `${AT7} · Body parts`,
+        image: 'eton/u6-insect-body.jpg',
+        lines: ['An insect has a head, a thorax and an abdomen.', 'The antennas are on the head.', 'The legs are on the thorax.', 'The wings are on the thorax, too.', 'An insect has six legs.'],
+        tip: '先看图，指一指、说一说，再去读课文。腿和翅膀都长在 thorax（胸部）上！',
       },
+      { kind: 'read', title: 'A World of Insects', tag: `${AT7} · Reading`, tip: '课本第 7 单元的课文。先自己指着读，读不出的句子再点着听。长的词拆开读：ab-do-men，an-ten-nas。', sections: INSECTS_TEXT },
+      shortRead('Bees and Ants', `${AT7} · Retell`, ['Their legs are on their thoraxes.', 'Bees have wings there, too.', 'So bees can fly.', 'But most ants do not have wings.'], [
+        { q: 'What does “there” mean?', a: 'It means on their thoraxes.' },
+        { q: 'Can most ants fly? Why?', a: 'No. Most ants can’t fly because they don’t have wings.' },
+        { q: 'What do insects use their antennas for?', a: 'They use their antennas to touch and smell.' },
+        { q: 'Is a spider an insect? Why?', a: 'No. A spider is not an insect because it has eight legs.' },
+        { q: 'Now close the book. Tell me about insects!', a: 'Insects come in many shapes and sizes. An insect has three body parts and six legs. Bees have wings on their thoraxes.' },
+      ], '最后一题老师下节课会请大家讲：合上书，能讲几句就讲几句。'),
       {
-        kind: 'talk',
-        title: 'Is a Spider an Insect?',
-        tag: 'A World of Insects · Say why',
-        tip: '老师上课问过！用 because 说出原因。最后两题说说你自己的想法。',
-        talk: [
-          { q: 'How many legs does a spider have?', a: 'A spider has eight legs.' },
-          { q: 'Is a spider an insect? Why?', a: 'No. A spider is not an insect because it has eight legs. Insects have six legs.' },
-          { q: 'Is a beetle an insect? Why?', a: 'Yes. A beetle is an insect because it has six legs.' },
-          { q: 'Do you like bees? Why?', a: 'I don’t like bees because they can sting me.' },
-          { q: 'A bug is on your skin. How does it feel?', a: 'It is itchy. I am careful.' },
-        ],
+        kind: 'poster',
+        title: 'Have and Has',
+        tag: `${U7} · Teacher’s poster`,
+        image: 'eton/u7-have-has.jpg',
+        lines: ['I have a ball.', 'I don’t have a ball.', 'She has a doll.', 'She doesn’t have a doll.'],
+        tip: '老师说这个动词要特别注意：don’t 和 doesn’t 后面都用 have。不说 She doesn’t has。',
       },
-      shortRead('The Box', ['Dad puts a ball in a box.', 'Mia puts a toy there, too.', 'She gives the box to Leo.'], [
-        { q: 'Where is the toy?', a: 'The toy is in the box.' },
-        { q: 'What does “there” mean?', a: 'It means in the box.' },
-        { q: 'Who gives the box to Leo?', a: 'Mia gives the box to Leo.' },
-        { q: 'What is in the box?', a: 'A ball and a toy are in the box.' },
-      ]),
+      DONT_OR_DOESNT,
+      activityBook([['round', 'The ball is round.'], ['go', 'I go to school.']], ''),
     ],
   },
   {
+    // 元旦。课外书第一半：住在冰雪里要保暖、body fat
     date: '2027-01-01',
     title: '1 月 1 日 · 周五',
-    today: '给动物找家 + up、down',
+    today: '读冰雪动物书（一） + 练习册 4 页',
     cards: [
       U6_CARD.up,
       U6_CARD.down,
-      u6Activity([['up', ['I go up.', 'The squirrel runs up the tree.']], ['down', ['I go down.', 'I sit down.']]]),
-      { kind: 'sort', title: 'Where Do They Live?', tag: `${AT6} · Game`, words: ANIMAL_WORDS },
-      LUNGS_OR_GILLS,
-      shortRead('Shark and Whale', ['A shark lives in the ocean.', 'A whale lives there, too.', 'But a whale uses lungs to breathe.'], [
-        { q: 'Where does a whale live?', a: 'A whale lives in the ocean.' },
-        { q: 'What does a whale use to breathe?', a: 'A whale uses lungs.' },
-        { q: 'Do sharks and whales breathe in the same way?', a: 'No. Sharks use gills, but whales use lungs.' },
-      ], 'but 是“但是”，后面说的和前面不一样！'),
-    ],
-  },
-  {
-    date: '2027-01-02',
-    title: '1 月 2 日 · 周六',
-    today: '介绍一种动物 + high、low',
-    cards: [
       U6_CARD.high,
       U6_CARD.low,
-      u6Activity([['high', ['I can jump high.', 'The bird flies high.']], ['low', ['It is too low.', 'The ball is low.']]], '写完这两个，8 个词就都写完啦！'),
-      {
-        kind: 'talk',
-        title: 'Tell Me About One Animal',
-        tag: `${AT6} · Retell`,
-        tip: '选一种动物，先只看第一题，自己连着说三到五句。说不下去了，再看下面的小问题。右边是北极熊的例子，换成你选的动物！',
-        talk: [
-          { q: 'Tell me about one animal!', a: 'Polar bears are land animals. They have four legs. They live at the North Pole. They can swim very well, too.' },
-          { q: 'Where does it live?', a: 'It lives at the North Pole.' },
-          { q: 'What does it have?', a: 'It has four legs and white fur.' },
-          { q: 'What does it need?', a: 'It needs food, water and air.' },
-          { q: 'How does it breathe?', a: 'It uses its lungs to breathe.' },
-        ],
-      },
-      shortRead('Bees and Ants', ['Bees have wings.', 'So they can fly.', 'Most ants do not have wings.', 'Only queen ants and male ants have wings.'], [
-        { q: 'Who are “they”?', a: 'They are the bees.' },
-        { q: 'Why can bees fly?', a: 'Bees can fly because they have wings.' },
-        { q: 'Do all ants have wings?', a: 'No. Most ants do not have wings.' },
-        { q: 'Which ants have wings?', a: 'Only queen ants and male ants have wings.' },
-      ], 'most 是“大多数”，only 是“只有”。'),
-      {
-        kind: 'talk',
-        title: 'Be the Teacher! 爸爸说错了',
-        tag: `${AT5} · ${AT6} · Review`,
-        tip: '爸爸妈妈故意说错，你来改：先说 No，再说对的整句。有的是知识错了，有的是 have / has 用错了！',
-        talk: [
-          { q: 'Daddy says: “A spider has six legs.”', a: 'No. A spider has eight legs.' },
-          { q: 'Daddy says: “A bee have wings.”', a: 'No. A bee has wings.' },
-          { q: 'Daddy says: “Whales have gills.”', a: 'No. Whales have lungs.' },
-          { q: 'Daddy says: “A bee’s wings are on its abdomen.”', a: 'No. A bee’s wings are on its thorax.' },
-          { q: 'Daddy says: “Two bear live in the forest.”', a: 'No. Two bears live in the forest.' },
-          { q: 'Daddy says: “Plants don’t need water.”', a: 'No. Plants need water.' },
-        ],
-      },
-      {
-        kind: 'paper',
-        title: 'Check Understanding',
-        tag: `${AT6} · Textbook`,
-        tip: '课本课文后面的题。课上写过的，检查一遍就打勾；空着的今天补上。后面练习页的看图填词（用下面这四个词）、圈一圈（Where Do They Live?）也看看写完没有。',
-        bank: ['huge', 'tiny', 'breathe', 'need'],
-        items: [
-          { n: '1', text: 'What place does each picture show?', tip: 'a. 长颈鹿 b. 企鹅' },
-          { n: '2', text: 'What is a tiny animal?', options: ['an elephant', 'an ant', 'a bear'], abc: true },
-          { n: '3', text: 'What lives in a forest?', options: ['a penguin', 'a goldfish', 'a deer'], abc: true },
-          { n: '4', text: 'Fish use ___ to breathe in water.', options: ['gills', 'lungs', 'heart'], abc: true },
-          { n: '5', text: 'Which animals live in grasslands?', tip: '写两种，最后一种 lions 书上已经有了。' },
-          { n: '6', text: 'Where do polar bears live?' },
-        ],
-        answers: ['1. a. grassland　b. South Pole', '2. b. an ant', '3. c. a deer', '4. a. gills', '5. Giraffes, elephants, and lions live in grasslands.', '6. Polar bears live at the North Pole.', '看图填词：1 breathe　2 need　3 huge　4 tiny'],
-      },
+      iceBook(0, 2, '老师让选一本课外书，我们选这本！今天读第 1–4 页。打开书，先跟着老师的视频听一遍，再自己指着读。'),
+      shortRead('Seals', ICE_BOOK, ['Some seals spend time on ice and in water.', 'They swim in the water to find fish to eat.', 'Eating fish gives seals more body fat.'], [
+        { q: 'Who are “they”?', a: 'They are the seals.' },
+        { q: 'Why do seals eat fish?', a: 'Seals eat fish because fish give them body fat.' },
+        { q: 'How does body fat help seals?', a: 'Body fat keeps them warm.' },
+        { q: 'What do animals need at the North Pole?', a: 'They need to stay warm and safe.' },
+      ]),
+      activityBook([['up', 'I go up.'], ['down', 'I go down.'], ['high', 'The kite is high.'], ['low', 'The ball is low.']], '两对反义词，先写一对，歇一会儿再写一对。'),
     ],
   },
   {
-    // 周日把两次课串起来：自己读一小段没读过的昆虫短文、当小老师讲、反义词、默写
+    // 课外书第二半：fur、feathers；练“这个身体部位有什么用”
+    date: '2027-01-02',
+    title: '1 月 2 日 · 周六',
+    today: '读冰雪动物书（二） + 练习册 4 页',
+    cards: [
+      U7_CARD.old,
+      U7_CARD.new,
+      U7_CARD.big,
+      U7_CARD.small,
+      iceBook(2, 4, '今天读第 5–8 页，读完整本书啦！fur 是毛，feathers 是羽毛，边读边找：它们帮动物做什么？'),
+      shortRead('Fur and Feathers', ICE_BOOK, ['Fur keeps an animal warm.', 'It blocks the wind.', 'Animals with white fur are hard to see in snow!'], [
+        { q: 'What does “it” mean?', a: 'It means fur.' },
+        { q: 'Why is white fur helpful in the snow?', a: 'White fur helps animals hide in the snow.' },
+        { q: 'A polar bear has fur. What does a penguin have?', a: 'A penguin has feathers. It doesn’t have fur.' },
+        { q: 'What do waterproof feathers do?', a: 'They keep penguins dry and warm.' },
+      ], '看到 it，往前一句找一找！'),
+      activityBook([['old', 'This is an old teddy bear.'], ['new', 'I have a new doll.'], ['big', 'This ball is big.'], ['small', 'This ball is small.']], '两对反义词，先写一对，歇一会儿再写一对。'),
+    ],
+  },
+  {
+    // 总目标：自己介绍一种动物，说出一个身体部位有什么用。最后一张是选读的第二本书
     date: '2027-01-03',
     title: '1 月 3 日 · 周日',
-    today: '读昆虫短文、当小老师 + 默写 10 个词',
+    today: '当小老师讲动物和昆虫 + 默写 16 个词',
     cards: [
-      shortRead('Meet the Insects', ['Insects are small animals.', 'They have six legs.', 'Their legs are on their thoraxes.', 'Bees have wings there, too.', 'So bees can fly.', 'But most ants do not have wings.', 'A spider has eight legs.', 'It is not an insect.'], [
-        { q: 'What is this story about?', a: 'It is about insects.' },
-        { q: 'How many legs do insects have?', a: 'Insects have six legs.' },
-        { q: 'Where are the bees’ wings?', a: 'Their wings are on their thoraxes.' },
-        { q: 'Can most ants fly? Why?', a: 'No. Most ants do not have wings.' },
-        { q: 'Why is a spider not an insect?', a: 'Because it has eight legs.' },
-      ], '这篇长一点，全是这周学过的词，你能行！读完先用中文或英文告诉爸爸妈妈：它讲了什么？'),
-      animalsRetell('Animal Show 小老师开讲', '今天你是老师！站起来，把动物的世界讲给全家听，先不看下面的问题。讲完再看有没有漏掉的。最后反过来考爸爸妈妈三个问题：Where…? What…? How…?'),
-      OPPOSITES,
+      U7_CARD.long,
+      U7_CARD.short,
+      activityBook([['long', 'This pencil is long.'], ['short', 'This pencil is short.']], '写完这两页，16 页全部完成！'),
       {
-        kind: 'review',
-        title: 'Animal and Insect Words',
-        tag: `${AT6} · Spelling`,
-        tip: '下周的拼写会从这几个里出。先自己读，再点着听、说说意思。',
-        words: [
-          { word: 'bee', zh: '蜜蜂', sentence: 'A bee has wings.' },
-          { word: 'ant', zh: '蚂蚁', sentence: 'An ant has six legs.' },
-          { word: 'tiny', zh: '很小的', sentence: 'Ants are tiny.' },
-          { word: 'huge', zh: '巨大的', sentence: 'Elephants are huge.' },
-          { word: 'need', zh: '需要', sentence: 'Animals need food and water.' },
-          { word: 'live', zh: '生活，住', sentence: 'Bears live in forests.' },
+        kind: 'talk',
+        title: 'Animal Show 小老师开讲',
+        tag: `${AT6} · ${AT7} · Retell`,
+        tip: '今天你是老师！先只看第一题，选一种动物，自己连着说四五句：它是什么、住哪里、有什么、没有什么、身体帮它做什么。提示里是企鹅的例子。讲完换一种动物，再讲讲昆虫。',
+        talk: [
+          { q: 'Tell me about one animal!', a: 'This is a penguin. It lives in a cold place. It has waterproof feathers. It doesn’t have fur. Its feathers keep it warm and dry.' },
+          { q: 'Now tell me about another animal!', a: 'This is a polar bear. It lives at the North Pole. It has fur. It doesn’t have feathers. Its fur keeps it warm.' },
+          { q: 'Tell me about insects!', a: 'Insects come in many shapes and sizes. An insect has a head, a thorax and an abdomen. Insects have six legs. They use their antennas to touch and smell.' },
+          { q: 'What do all animals need?', a: 'Animals need food, water and air. They need places to live, too.' },
         ],
       },
-      { kind: 'review', title: 'My 10 Words', tag: 'Unit 6 · Dictation', tip: '先不点听，打乱顺序自己读一遍，每个词说一句话。再请爸爸妈妈报，写在本子上，写完对答案。', words: U6_WORDS },
+      OPPOSITES,
+      { kind: 'review', title: 'My 16 Words', tag: 'Units 6 & 7 · Dictation', tip: '先不点听，自己读一遍。再请爸爸妈妈报，写在本子上。反义词成对报更好记。写错的词只练那一个。', words: U6_U7_WORDS },
+      {
+        kind: 'talk',
+        title: 'Animals That Do Work',
+        tag: 'Extra Book 2 · 想读再读',
+        tip: '这本是选读，今天累了就不用读。想读的话，打开书跟着老师的视频听一遍，再试试这几题。小实验：推一推墙，再推一推玩具车，哪个动了？',
+        talk: [
+          { q: 'What is work in this book?', a: 'Doing work means making something move.' },
+          { q: 'What do sled dogs pull?', a: 'They pull people on sleds.' },
+          { q: 'You push a wall. It does not move. Is that work?', a: 'No. It is not work because the wall does not move.' },
+          { q: 'Can a llama pull a heavy plow? Why?', a: 'No. A llama is not strong enough. It can carry light loads.' },
+        ],
+      },
     ],
   },
 ]
