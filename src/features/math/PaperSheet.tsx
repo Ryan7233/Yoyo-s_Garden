@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { tokens, trueButTurned, type ChoiceItem, type FillItem, type MathPaper } from '../../data/mathPapers'
+import { tokens, trueButTurned, type ChoiceItem, type FillItem, type MathPaper, type SolidKind } from '../../data/mathPapers'
 import { savePaperAnswer } from '../../db/papers'
 import { ConfirmDialog, Modal } from '../../ui/Modal'
 import { play } from '../../ui/sfx'
