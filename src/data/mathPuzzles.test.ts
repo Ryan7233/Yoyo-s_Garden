@@ -204,6 +204,19 @@ describe('每日数学思维题', () => {
     for (const p of ALL) expect(p.answer, `${p.id} ${p.text}`).toBe(solve(p))
   })
 
+  it('时间题只有一个正确答案：走过 12 的写明上午、下午，选项和答案不出现 13 时以后', () => {
+    const time = ALL.filter((p) => p.theme === 'time')
+    const wraps = time.filter((p) => p.form.startsWith('time-wrap'))
+    expect(new Set(wraps.map((p) => p.form)).size).toBe(3)
+    for (const p of wraps) expect(p.text, p.id).toMatch(p.form === 'time-wrap-back' ? /现在是下午.*是上午几时？/ : /现在是上午.*是下午几时？/)
+    for (const p of time) {
+      // 题目、答案、选项里的“几时”都在 1–12
+      for (const s of [p.text, `${p.answer} ${p.unit ?? ''}`, ...(p.options ?? [])])
+        for (const m of s.matchAll(/(\d+) 时/g)) expect(Number(m[1]), `${p.id} ${p.text} ${s}`).toBeLessThanOrEqual(12)
+      if (p.options) expect(new Set(p.options).size, p.text).toBe(p.options.length)
+    }
+  })
+
   it('一年里做过的题不再出：同样的说法和数字只出一次（排队前后几人，两个数换过来也算同一道）', () => {
     const mirror = ['queue-front-back', 'queue-rank']
     const sig = (p: Puzzle) => `${p.form}:${p.text.replace(/\d+/g, '#').replace(/笑笑|淘气|蘑菇|球球|枝枝|Kiwi|你/g, '某')}:${(mirror.includes(p.form) ? nums(p).sort((a, b) => a - b) : nums(p)).join(',')}`
