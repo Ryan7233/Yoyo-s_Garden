@@ -25,6 +25,10 @@ import { PinyinCardSheet } from '../pinyin/PinyinCardSheet'
 import { MathHomeworkSheet } from '../math/MathHomeworkSheet'
 import { PuzzleSheet } from '../math/PuzzleSheet'
 import { puzzlesFor, themeFor } from '../../data/mathPuzzles'
+import { papersFor, type MathPaper } from '../../data/mathPapers'
+import { PaperSheet } from '../math/PaperSheet'
+import { allItems, answered, paperDone, progressKey, type PaperDone } from '../math/paperRules'
+import { readProgress } from '../../ui/sticky'
 import { Celebrate } from '../../ui/Celebrate'
 import { ExerciseSheet } from './Exercise'
 import { bestTodayByExercise, exercisesForDay } from '../../engine/exercise'
@@ -55,7 +59,12 @@ export function TodayTasks() {
   const [noteOf, setNoteOf] = useState<TaskDef | null>(null)
   const [reciteOpen, setReciteOpen] = useState(false)
   const [puzzleOpen, setPuzzleOpen] = useState(false)
+  const [paper, setPaper] = useState<MathPaper | null>(null)
   if (!child) return null
+  // 老师发的卷子：可以分几天做，这几天一直在
+  const papers = papersFor(today)
+  const mainPapers = papers.filter((p) => p.main)
+  const oralPapers = papers.filter((p) => !p.main)
   const lesson = lessonFor(today)
   const pu = puLessonFor(today)
   const pinyin = pinyinCardFor(today)
@@ -223,10 +232,25 @@ export function TodayTasks() {
       )}
 
       {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
+      {/* 老师今天发的卷子最突出；口算另放一栏，不和它混在一起（Ryan 2026-12-30） */}
+      {mainPapers.length > 0 && (
+        <>
+          <h3 className="section-title">⭐ {mainPapers.some((p) => p.from === today) ? '今天的数学作业' : '老师发的数学卷子'}</h3>
+          {mainPapers.map((p) => <PaperCard key={p.id} paper={p} onOpen={() => setPaper(p)} />)}
+        </>
+      )}
+
       {homeworkMore.length > 0 && (
         <>
           <h3 className="section-title">📌 今天老师的作业</h3>
           <div className="task-grid">{homeworkMore.map(card)}</div>
+        </>
+      )}
+
+      {oralPapers.length > 0 && (
+        <>
+          <h3 className="section-title">🧮 口算练习</h3>
+          <div className="task-grid">{oralPapers.map((p) => <PaperCard key={p.id} paper={p} onOpen={() => setPaper(p)} />)}</div>
         </>
       )}
 
@@ -300,6 +324,16 @@ export function TodayTasks() {
           // 有老师数学作业的日子只是加练，不交；交过以后再打开只是再做一遍
           onFinish={math ? undefined : finishIf(MATH_TASK_ID, today, () => act(() => childReportTask(child.id, MATH_TASK_ID, today)))}
           onClose={() => setPuzzleOpen(false)}
+        />
+      )}
+      {paper && (
+        <PaperSheet
+          childId={child.id}
+          today={today}
+          paper={paper}
+          // 综合练习算今天的“数学”，口算闯关算今天的“每日口算题册”；今天已经交过就不再交
+          onFinish={tasks.some((t) => t.id === paper.taskId) ? finishIf(paper.taskId, today, () => act(() => childReportTask(child.id, paper.taskId, today))) : undefined}
+          onClose={() => setPaper(null)}
         />
       )}
       {noteOf && taskNoteFor(noteOf.id, today) && (
@@ -393,6 +427,26 @@ function TaskCard({ task, record, sport, spelling, homework, brain, extra, onLes
       {onLesson && (status === 'done' || status === 'pending') && (
         <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID && pinyinCardFor(today) ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? (brain ? '↺ 再做一遍' : '↺ 再看一遍') : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
       )}
+    </div>
+  )
+}
+
+/** 卷子牌：做了几题写几题，没做完一直可以接着做 */
+function PaperCard({ paper, onOpen }: { paper: MathPaper; onOpen: () => void }) {
+  const done = readProgress<PaperDone>(progressKey(paper)) ?? {}
+  const items = allItems(paper)
+  const n = answered(items, done)
+  const all = paperDone(paper, done)
+  return (
+    <div className={`task-card ${all ? 'done' : 'todo'}${paper.main && !all ? ' paper-main' : ''}`}>
+      <span className="task-icon" aria-hidden>{paper.icon}</span>
+      <div className="task-body">
+        <div className="task-name">{paper.title}</div>
+        <div className="task-meta">
+          {all ? <span className="badge done">✓ 做完了</span> : <span className="hint">{n ? `做了 ${n} / ${items.length} 题` : `${items.length} 题，分 ${paper.stages.length} 关，可以分几次做`}</span>}
+        </div>
+      </div>
+      <button className={`btn btn-big task-btn ${all ? 'btn-ghost' : 'btn-primary'}`} onClick={onOpen}>{all ? '看看成绩' : n ? '接着做 ✏️' : '去闯关 ✏️'}</button>
     </div>
   )
 }

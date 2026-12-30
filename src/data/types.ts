@@ -296,3 +296,18 @@ export interface Drawing {
   h: number
   createdAt: string
 }
+
+/** 老师的数学卷子：每答一次记一条（对的也记），家长在“卷子错题”里看 */
+export interface PaperAnswer {
+  id: string
+  childId: string
+  paperId: string
+  itemId: string
+  /** 第几遍做：同一遍的记录一样，“从头再做一遍”后换新的 */
+  run: string
+  date: string
+  at: string
+  right: boolean
+  /** 她填的：填空是每个空的内容，选择题是选了第几个（从 0 数） */
+  values: string[]
+}

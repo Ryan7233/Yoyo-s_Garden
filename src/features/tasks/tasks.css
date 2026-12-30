@@ -95,3 +95,9 @@
 .task-card.sport .task-icon { background: var(--sky-light); }
 
 .more-toggle { align-self: center; margin-top: var(--sp-2); }
+
+/* 老师今天发的卷子：整行、粉色粗边，一眼看到 */
+.task-card.paper-main { min-height: 140px; padding: 20px 26px 20px 20px; border: 4px solid var(--primary-dark); background: linear-gradient(180deg, #fff, var(--primary-light)); box-shadow: var(--hl), 0 6px 0 var(--primary), var(--sh-2); }
+.task-card.paper-main .task-icon { width: 96px; height: 96px; font-size: 58px; background: #fff; }
+.task-card.paper-main .task-name { font-size: 34px; }
+.task-card.paper-main .task-meta { font-size: var(--fs-m); }

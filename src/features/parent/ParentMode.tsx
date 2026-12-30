@@ -11,16 +11,18 @@ import { StatsPanel } from './StatsPanel'
 import { DataPanel } from './DataPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { diffDays, toTaskDay } from '../../engine/taskDay'
+import { PaperPanel } from './PaperPanel'
 import { usePwa } from '../../app/pwa'
 import { SpellingPanel } from '../spelling/SpellingPanel'
 import { useDictationOpen } from '../spelling/SpellingSheet'
 import './parent.css'
 
-type Tab = 'pending' | 'records' | 'spelling' | 'bonus' | 'tasks' | 'exercise' | 'stats' | 'data' | 'settings'
+type Tab = 'pending' | 'records' | 'spelling' | 'papers' | 'bonus' | 'tasks' | 'exercise' | 'stats' | 'data' | 'settings'
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'pending', label: '待确认', icon: '⏳' },
   { id: 'records', label: '今日记录', icon: '📝' },
   { id: 'spelling', label: '拼写本', icon: '✍️' },
+  { id: 'papers', label: '卷子错题', icon: '🔍' },
   { id: 'bonus', label: '加分', icon: '🎁' },
   { id: 'tasks', label: '任务配置', icon: '📋' },
   { id: 'exercise', label: '运动目标', icon: '🏃' },
@@ -102,6 +104,7 @@ export function ParentMode({ onClose }: { onClose: () => void }) {
               {tab === 'pending' && <PendingPanel />}
               {tab === 'records' && <RecordsPanel />}
               {tab === 'spelling' && <SpellingPanel />}
+              {tab === 'papers' && <PaperPanel />}
               {tab === 'bonus' && <BonusPanel />}
               {tab === 'tasks' && <TaskConfigPanel />}
               {tab === 'exercise' && <ExerciseConfigPanel />}
