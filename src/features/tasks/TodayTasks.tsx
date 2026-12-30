@@ -63,6 +63,8 @@ export function TodayTasks() {
   if (!child) return null
   // 老师发的卷子：可以分几天做，这几天一直在
   const papers = papersFor(today)
+  const mainPapers = papers.filter((p) => p.main)
+  const oralPapers = papers.filter((p) => !p.main)
   const lesson = lessonFor(today)
   const pu = puLessonFor(today)
   const pinyin = pinyinCardFor(today)
@@ -230,13 +232,25 @@ export function TodayTasks() {
       )}
 
       {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
-      {(homeworkMore.length > 0 || papers.length > 0) && (
+      {/* 老师今天发的卷子最突出；口算另放一栏，不和它混在一起（Ryan 2026-12-30） */}
+      {mainPapers.length > 0 && (
+        <>
+          <h3 className="section-title">⭐ {mainPapers.some((p) => p.from === today) ? '今天的数学作业' : '老师发的数学卷子'}</h3>
+          {mainPapers.map((p) => <PaperCard key={p.id} paper={p} onOpen={() => setPaper(p)} />)}
+        </>
+      )}
+
+      {homeworkMore.length > 0 && (
         <>
           <h3 className="section-title">📌 今天老师的作业</h3>
-          <div className="task-grid">
-            {homeworkMore.map(card)}
-            {papers.map((p) => <PaperCard key={p.id} paper={p} onOpen={() => setPaper(p)} />)}
-          </div>
+          <div className="task-grid">{homeworkMore.map(card)}</div>
+        </>
+      )}
+
+      {oralPapers.length > 0 && (
+        <>
+          <h3 className="section-title">🧮 口算练习</h3>
+          <div className="task-grid">{oralPapers.map((p) => <PaperCard key={p.id} paper={p} onOpen={() => setPaper(p)} />)}</div>
         </>
       )}
 
@@ -314,9 +328,11 @@ export function TodayTasks() {
       )}
       {paper && (
         <PaperSheet
+          childId={child.id}
+          today={today}
           paper={paper}
-          // 做完一份卷子就算今天的“数学”；今天已经交过就不再交
-          onFinish={finishIf(MATH_TASK_ID, today, () => act(() => childReportTask(child.id, MATH_TASK_ID, today)))}
+          // 综合练习算今天的“数学”，口算闯关算今天的“每日口算题册”；今天已经交过就不再交
+          onFinish={tasks.some((t) => t.id === paper.taskId) ? finishIf(paper.taskId, today, () => act(() => childReportTask(child.id, paper.taskId, today))) : undefined}
           onClose={() => setPaper(null)}
         />
       )}
@@ -422,7 +438,7 @@ function PaperCard({ paper, onOpen }: { paper: MathPaper; onOpen: () => void }) 
   const n = answered(items, done)
   const all = paperDone(paper, done)
   return (
-    <div className={`task-card ${all ? 'done' : 'todo'}`}>
+    <div className={`task-card ${all ? 'done' : 'todo'}${paper.main && !all ? ' paper-main' : ''}`}>
       <span className="task-icon" aria-hidden>{paper.icon}</span>
       <div className="task-body">
         <div className="task-name">{paper.title}</div>

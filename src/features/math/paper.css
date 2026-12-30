@@ -9,7 +9,6 @@
 .paper-stage.done .paper-stage-no { background: var(--mint-dark); color: #fff; }
 .paper-report { margin-top: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-m); background: var(--coin-light); font-size: var(--fs-m); line-height: 1.6; }
 .paper-report p { margin: 0 0 var(--sp-1); }
-.paper-report ul { margin: 0; padding-left: 1.3em; font-size: var(--fs-s); }
 .paper-over { text-align: center; font-size: var(--fs-l); padding: var(--sp-5) 0; }
 .paper-over-big { font-family: var(--font-title); font-size: var(--fs-2xl); margin: 0 0 var(--sp-3); }
 
@@ -80,3 +79,16 @@
 .paper-retry { background: #fff8e6; }
 .paper-told { background: var(--sky-light); }
 @media (max-width: 700px) { .paper-formula { font-size: 40px; } .paper-slot { width: 60px; height: 60px; font-size: 34px; } .paper-circle { width: 60px; height: 60px; line-height: 50px; } }
+
+/* 家长模式的“卷子错题” */
+.paper-sum { margin: 0 0 var(--sp-2); }
+.paper-mistakes { list-style: none; margin: 0; padding: 0; }
+.paper-mistakes li { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-top: 2px solid var(--cream-edge); font-size: var(--fs-s); }
+.paper-mistakes p { margin: 0; }
+.paper-mistake-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-m); }
+.paper-mistake-head .badge { flex: none; font-size: var(--fs-xs); }
+.paper-given { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.paper-given em { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 10px; background: #ffeef2; font-style: normal; white-space: pre-wrap; }
+.paper-given.right em { background: var(--mint-light); }
+.paper-given .paper-pic { width: 130px; margin: 0; }
+.paper-given .paper-solid-icon { width: auto; height: 40px; }

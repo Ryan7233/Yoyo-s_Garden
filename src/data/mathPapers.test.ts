@@ -34,6 +34,9 @@ describe('老师的数学卷子', () => {
     expect(trueButTurned(item('e1') as FillItem, ['4', '+', '6', '10'])).toBe(true)
     expect(trueButTurned(item('e1') as FillItem, ['10', '−', '4', '5'])).toBe(false)
   })
+  it('综合练习和口算分开：一个突出放最上面算“数学”，一个另一栏算“每日口算题册”', () => {
+    expect(MATH_PAPERS.map((p) => [p.id, !!p.main, p.taskId])).toEqual([['oral-2', false, 'math-drill'], ['final-2', true, 'math']])
+  })
   it('只在这几天显示', () => {
     expect(papersFor('2026-12-29')).toEqual([])
     expect(papersFor('2027-01-03')).toHaveLength(2)

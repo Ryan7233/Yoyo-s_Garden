@@ -1,3 +1,5 @@
+import { MATH_DRILL_TASK_ID, MATH_TASK_ID } from './tasks'
+
 /**
  * 老师发的数学卷子，做成一题一屏、分关做。题目照着纸上抄，图重新画（见 features/math/PaperArt.tsx）。
  * 和“当天作业”不一样：一份卷子可以分几天做，所以按 from–to 显示几天。
@@ -20,10 +22,8 @@ export type PaperPic =
 
 interface Base {
   id: string
-  /** 题目；{cube} 这样的写法会画成小图。口算没有题目，只有算式 */
+  /** 题目；{cube} 这样的写法会画成小图。口算没有题目，只有算式。和考试一样自己读，不给朗读（Ryan 2026-12-30） */
   text?: string
-  /** 点“听一遍”读的话（默认读 text） */
-  say?: string
   pic?: PaperPic
   /** 错两次以后，和答案一起给的讲解 */
   why?: string
@@ -46,7 +46,8 @@ export interface FillItem extends Base {
 }
 export type PaperItem = ChoiceItem | FillItem
 export interface PaperStage { name: string; items: PaperItem[] }
-export interface MathPaper { id: string; title: string; icon: string; from: string; to: string; stages: PaperStage[] }
+/** taskId：做完交哪个任务。main：当天的主要作业，任务页最上面单独一栏；别的（口算）另放一栏，不混在一起 */
+export interface MathPaper { id: string; taskId: string; main?: boolean; title: string; icon: string; from: string; to: string; stages: PaperStage[] }
 
 /** 从左往右算（只有加减） */
 export function evaluate(expr: string): number {
@@ -96,6 +97,7 @@ const RECAP = (['cuboid', 'cube', 'cylinder', 'ball'] as const).map((k) => `${SO
 export const MATH_PAPERS: MathPaper[] = [
   {
     id: 'oral-2',
+    taskId: MATH_DRILL_TASK_ID,
     title: '口算闯关（二）',
     icon: '🧮',
     from: '2026-12-30',
@@ -104,6 +106,8 @@ export const MATH_PAPERS: MathPaper[] = [
   },
   {
     id: 'final-2',
+    taskId: MATH_TASK_ID,
+    main: true,
     title: '期末综合练习（2）',
     icon: '📝',
     from: '2026-12-30',
@@ -112,9 +116,9 @@ export const MATH_PAPERS: MathPaper[] = [
       {
         name: '选择',
         items: [
-          { id: 'a1', type: 'choice', text: '把右边的 2 只小鸡涂上颜色，正确的是（ ）。', say: '把右边的两只小鸡涂上颜色，哪一个是正确的？', options: [[4, 5], [4], [0, 1]].map((colored) => ({ pic: { kind: 'chicks', colored } })), answer: 0, why: '“右边的 2 只”是靠右手边的两只，两只都要涂。' },
-          { id: 'a2', type: 'choice', text: '小动物报数，每次减 3，小猫应报（ ）。', say: '小动物报数，每次减三，小猫应该报几？', pic: { kind: 'signs' }, options: [{ label: '0' }, { label: '1' }, { label: '2' }], answer: 0, why: '9 − 3 = 6，6 − 3 = 3，再减 3：3 − 3 = 0。' },
-          { id: 'a3', type: 'choice', text: '（ ）才能让两人的 ○ 一样多。', say: '怎样才能让两个人的圆圈一样多？', pic: { kind: 'circles' }, options: [{ label: '👦 去掉 2 个' }, { label: '👧 再画 2 个' }, { label: '👦 给 👧 2 个' }], answer: 2, why: '男孩有 6 个，女孩有 2 个。男孩给女孩 2 个：6 − 2 = 4，2 + 2 = 4，两个人都是 4 个。' },
+          { id: 'a1', type: 'choice', text: '把右边的 2 只小鸡涂上颜色，正确的是（ ）。', options: [[4, 5], [4], [0, 1]].map((colored) => ({ pic: { kind: 'chicks', colored } })), answer: 0, why: '“右边的 2 只”是靠右手边的两只，两只都要涂。' },
+          { id: 'a2', type: 'choice', text: '小动物报数，每次减 3，小猫应报（ ）。', pic: { kind: 'signs' }, options: [{ label: '0' }, { label: '1' }, { label: '2' }], answer: 0, why: '9 − 3 = 6，6 − 3 = 3，再减 3：3 − 3 = 0。' },
+          { id: 'a3', type: 'choice', text: '（ ）才能让两人的 ○ 一样多。', pic: { kind: 'circles' }, options: [{ label: '👦 去掉 2 个' }, { label: '👧 再画 2 个' }, { label: '👦 给 👧 2 个' }], answer: 2, why: '男孩有 6 个，女孩有 2 个。男孩给女孩 2 个：6 − 2 = 4，2 + 2 = 4，两个人都是 4 个。' },
           { id: 'a4', type: 'choice', text: '小兔和小狗玩数学跷跷板，小兔的算式可能是（ ）。', pic: { kind: 'seesaw' }, options: [{ label: '4 + 3' }, { label: '3 + 5' }, { label: '8 + 1' }], answer: 0, why: '小狗那边是 6 + 2 = 8，沉下去了；小兔翘起来，得数要比 8 小。4 + 3 = 7，比 8 小。' },
           { id: 'a5', type: 'choice', text: '先摆一个{cube}，再在{cube}的左边摆一个{cylinder}，最后在{cylinder}的上面摆一个{cuboid}。下面摆法正确的是（ ）。', options: ([1, 2, 3] as const).map((which) => ({ pic: { kind: 'blocks', which } })), answer: 2, why: '圆柱在正方体的左边，长方体在圆柱的上面。第 2 个的圆柱跑到右边去了。' },
         ],
@@ -131,11 +135,11 @@ export const MATH_PAPERS: MathPaper[] = [
       {
         name: '解决问题',
         items: [
-          { id: 'e1', type: 'fill', text: '文文借给同学几本故事书？', say: '文文说：我有十本故事书，还剩四本。文文借给同学几本故事书？', pic: { kind: 'books' }, template: '#@#=#', accept: [['10', '−', '4', '6']], why: '一共 10 本，去掉还剩的 4 本，就是借出去的。' },
-          { id: 'e2', type: 'fill', text: '车上现在有多少人？', say: '车上原来有七人。看一看，几个人上车，几个人下车？车上现在有多少人？', pic: { kind: 'bus' }, template: '#@#@#=#', accept: [['7', '+', '2', '−', '3', '6'], ['7', '−', '3', '+', '2', '6']], why: '原来 7 人，前门上来 2 人，后门下去 3 人。' },
+          { id: 'e1', type: 'fill', text: '文文借给同学几本故事书？', pic: { kind: 'books' }, template: '#@#=#', accept: [['10', '−', '4', '6']], why: '一共 10 本，去掉还剩的 4 本，就是借出去的。' },
+          { id: 'e2', type: 'fill', text: '车上现在有多少人？', pic: { kind: 'bus' }, template: '#@#@#=#', accept: [['7', '+', '2', '−', '3', '6'], ['7', '−', '3', '+', '2', '6']], why: '原来 7 人，前门上来 2 人，后门下去 3 人。' },
           { id: 'e3', type: 'fill', text: '数一数，填一填。数过的可以点一下，打个勾。', pic: { kind: 'solids' }, template: '长方体 # 个　正方体 # 个　圆柱 # 个　球 # 个', accept: [(['cuboid', 'cube', 'cylinder', 'ball'] as const).map((k) => String(countSolids(k)))], separate: true, why: '一种一种地数，数一个点一个，就不会漏掉。' },
           { id: 'e4', type: 'fill', text: `${RECAP}。正方体和球一共有几个？`, template: '#@#=#', accept: [['4', '+', '6', '10'], ['6', '+', '4', '10']], why: '“一共”就是把两种合起来，用加法。' },
-          { id: 'e5', type: 'fill', text: `${RECAP}。再增加（ ）个圆柱，圆柱的个数就和长方体的个数一样多。`, say: `${RECAP}。再增加几个圆柱，圆柱的个数就和长方体的个数一样多？`, template: '再增加 # 个\n#@#=#', accept: [['5', '8', '−', '3', '5']], why: '长方体比圆柱多几个，就再增加几个圆柱。' },
+          { id: 'e5', type: 'fill', text: `${RECAP}。再增加（ ）个圆柱，圆柱的个数就和长方体的个数一样多。`, template: '再增加 # 个\n#@#=#', accept: [['5', '8', '−', '3', '5']], why: '长方体比圆柱多几个，就再增加几个圆柱。' },
         ],
       },
     ],

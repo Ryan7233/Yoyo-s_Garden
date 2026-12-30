@@ -1,25 +1,31 @@
 import { Fragment, useEffect, useState } from 'react'
-import { fillIn, SOLID_NAMES, tokens, trueButTurned, type ChoiceItem, type FillItem, type MathPaper, type PaperItem, type SolidKind } from '../../data/mathPapers'
+import { tokens, trueButTurned, type ChoiceItem, type FillItem, type MathPaper } from '../../data/mathPapers'
+import { savePaperAnswer } from '../../db/papers'
 import { ConfirmDialog, Modal } from '../../ui/Modal'
 import { play } from '../../ui/sfx'
 import { useSticky } from '../../ui/sticky'
-import { speak } from '../../ui/voice'
 import { PaperArt, SolidIcon } from './PaperArt'
 import { allItems, answer, answered, firstTry, nextTurn, paperDone, progressKey, stageDone, type PaperDone, type Turn } from './paperRules'
+import { answerText, NO, spaced } from './paperText'
 import './math.css'
 import './paper.css'
 
 /**
  * 老师的卷子：先看到一关一关，点进去一题一屏。做到哪存到哪，可以分几次、分几天做完。
- * onFinish 为空：今天的“数学”已经交过了，做完只是做完。
+ * onFinish 为空：今天对应的任务已经交过了，做完只是做完。
  */
-export function PaperSheet({ paper, onFinish, onClose }: { paper: MathPaper; onFinish?: () => Promise<unknown>; onClose: () => void }) {
+export function PaperSheet({ childId, today, paper, onFinish, onClose }: { childId: string; today: string; paper: MathPaper; onFinish?: () => Promise<unknown>; onClose: () => void }) {
   const [done, setDone] = useSticky<PaperDone>(progressKey(paper), () => ({}))
+  // 第几遍：和进度一起存，家长看错题时分得清是哪一遍
+  const [run, setRun] = useSticky(`paper-run:${paper.id}`, () => new Date().toISOString())
+  const record = (itemId: string, right: boolean, values: string[]) => {
+    savePaperAnswer({ childId, paperId: paper.id, itemId, run, date: today, right, values }).catch(console.error)
+  }
   const [at, setAt] = useState<number | null>(null)
   const [reset, setReset] = useState(false)
   const items = allItems(paper)
   const finished = paperDone(paper, done)
-  const missed = items.filter((i) => done[i.id]?.wrong)
+  const missed = items.filter((i) => done[i.id]?.wrong).length
 
   return (
     <Modal wide onClose={onClose}>
@@ -44,12 +50,7 @@ export function PaperSheet({ paper, onFinish, onClose }: { paper: MathPaper; onF
             {finished && (
               <div className="paper-report">
                 <p>🎉 一共 {items.length} 题，一次就对 <b className="num">{firstTry(items, done)}</b> 题。</p>
-                {missed.length > 0 && (
-                  <>
-                    <p>爸爸妈妈看这里，这些题第一次没做对：</p>
-                    <ul>{missed.map((i) => <li key={i.id}>{describe(i)}{done[i.id].again === 'told' ? '（再做还是错，讲一讲）' : '（后来做对了）'}</li>)}</ul>
-                  </>
-                )}
+                {missed > 0 && <p className="hint">另外 {missed} 题第一次没做对，爸爸妈妈可以在家长模式的“卷子错题”里看。</p>}
               </div>
             )}
             <div className="modal-actions">
@@ -59,18 +60,18 @@ export function PaperSheet({ paper, onFinish, onClose }: { paper: MathPaper; onF
             </div>
           </>
         ) : (
-          <Stage key={at} paper={paper} at={at} done={done} setDone={setDone} onNext={() => {
+          <Stage key={at} paper={paper} at={at} done={done} setDone={setDone} onAnswer={record} onNext={() => {
             const next = paper.stages.findIndex((s, i) => i > at && !stageDone(s, done))
             setAt(next < 0 ? null : next)
           }} onBack={() => setAt(null)} />
         )}
-        {reset && <ConfirmDialog title="从头再做一遍？" message="这份卷子的记录会清空，已经得到的水滴不会少。" confirmText="从头再做" cancelText="不要" onCancel={() => setReset(false)} onConfirm={() => { setDone({}); setReset(false) }} />}
+        {reset && <ConfirmDialog title="从头再做一遍？" message="会从第 1 题重新开始。以前的错题爸爸妈妈还能看到，已经得到的水滴不会少。" confirmText="从头再做" cancelText="不要" onCancel={() => setReset(false)} onConfirm={() => { setDone({}); setRun(new Date().toISOString()); setReset(false) }} />}
       </div>
     </Modal>
   )
 }
 
-function Stage({ paper, at, done, setDone, onNext, onBack }: { paper: MathPaper; at: number; done: PaperDone; setDone: (f: (d: PaperDone) => PaperDone) => void; onNext: () => void; onBack: () => void }) {
+function Stage({ paper, at, done, setDone, onAnswer, onNext, onBack }: { onAnswer: (itemId: string, right: boolean, values: string[]) => void; paper: MathPaper; at: number; done: PaperDone; setDone: (f: (d: PaperDone) => PaperDone) => void; onNext: () => void; onBack: () => void }) {
   const stage = paper.stages[at]
   // 正在做的题先拿住：答对、给答案以后要停一下，不能马上跳走
   const [turn, setTurn] = useState<Turn | undefined>(() => nextTurn(stage, done))
@@ -102,7 +103,8 @@ function Stage({ paper, at, done, setDone, onNext, onBack }: { paper: MathPaper;
     )
   }
   const { item, again } = turn
-  const check = (right: boolean) => {
+  const check = (right: boolean, values: string[]) => {
+    onAnswer(item.id, right, values)
     const next = answer(done[item.id], again, right)
     setDone((d) => ({ ...d, [item.id]: next }))
     const over = again ? !!next.again : !!next.done
@@ -110,7 +112,6 @@ function Stage({ paper, at, done, setDone, onNext, onBack }: { paper: MathPaper;
     setResult(right ? 'right' : over ? 'told' : 'retry')
   }
   const locked = result === 'right' || result === 'told'
-  const text = item.say ?? item.text?.replace(/\{(\w+)\}/g, (_, k: SolidKind) => SOLID_NAMES[k])
 
   return (
     <div className="paper-item" key={`${item.id}${again}`}>
@@ -119,7 +120,7 @@ function Stage({ paper, at, done, setDone, onNext, onBack }: { paper: MathPaper;
         <span className="paper-dots" aria-label={`第 ${stage.items.indexOf(item) + 1} 题，共 ${stage.items.length} 题`}>
           {stage.items.map((i) => <i key={i.id} className={i.id === item.id ? 'on' : !done[i.id]?.done ? '' : done[i.id].wrong && done[i.id].again !== 'ok' ? 'miss' : 'ok'} />)}
         </span>
-        {text && <button className="btn btn-ghost paper-back" onClick={() => speak(text)}>🔊 听一遍</button>}
+        <span className="paper-back" />
       </div>
       {again && <p className="paper-again">🔁 刚才这题没做对，再练一次</p>}
       {item.text && <p className="paper-text"><Rich text={item.text} /></p>}
@@ -142,21 +143,7 @@ function Rich({ text }: { text: string }) {
   return <>{text.split(/\{(\w+)\}/).map((t, i) => (i % 2 ? <SolidIcon key={i} kind={t as SolidKind} size={38} /> : t))}</>
 }
 
-const NO = ['①', '②', '③']
-const spaced = (s: string) => s.replace(/([+−=○<>])/g, ' $1 ')
-const answerText = (i: PaperItem) => {
-  if (i.type === 'fill') return `答案是 ${spaced(fillIn(i.template, i.accept[0])).replace('\n', '，')}`
-  if (i.formula) return spaced(i.formula.replace('○', i.options[i.answer].label!))
-  return `答案是 ${NO[i.answer]}${i.options[i.answer].label ? ` ${i.options[i.answer].label}` : ''}`
-}
-/** 给家长看的一行：是哪道题 */
-const describe = (i: PaperItem) => {
-  if (i.type === 'choice' && i.formula) return spaced(i.formula)
-  if (!i.text) return spaced((i as FillItem).template).replaceAll('#', '（ ）')
-  return i.text.replace(/\{(\w+)\}/g, (_, k: SolidKind) => SOLID_NAMES[k])
-}
-
-function Choice({ item, locked, onCheck }: { item: ChoiceItem; locked: boolean; onCheck: (right: boolean) => void }) {
+function Choice({ item, locked, onCheck }: { item: ChoiceItem; locked: boolean; onCheck: (right: boolean, values: string[]) => void }) {
   const [wrong, setWrong] = useState<number[]>([])
   const [picked, setPicked] = useState<number | null>(null)
   const pics = item.options.some((o) => o.pic)
@@ -174,7 +161,7 @@ function Choice({ item, locked, onCheck }: { item: ChoiceItem; locked: boolean; 
               const right = i === item.answer
               setPicked(right ? i : null)
               if (!right) setWrong([...wrong, i])
-              onCheck(right)
+              onCheck(right, [String(i)])
             }}
           >
             {!item.formula && <span className="paper-no">{NO[i]}</span>}
@@ -186,7 +173,7 @@ function Choice({ item, locked, onCheck }: { item: ChoiceItem; locked: boolean; 
   )
 }
 
-function Fill({ item, locked, told, onCheck }: { item: FillItem; locked: boolean; told: boolean; onCheck: (right: boolean) => void }) {
+function Fill({ item, locked, told, onCheck }: { item: FillItem; locked: boolean; told: boolean; onCheck: (right: boolean, values: string[]) => void }) {
   const parts = tokens(item.template)
   const kinds = parts.flatMap((t) => ('slot' in t ? [t.kind] : []))
   const [values, setValues] = useState<string[]>(() => kinds.map(() => ''))
@@ -230,7 +217,7 @@ function Fill({ item, locked, told, onCheck }: { item: FillItem; locked: boolean
         setAt(0)
       }
     }
-    onCheck(right)
+    onCheck(right, values)
   }
   const show = told ? item.accept[0] : values
   return (
