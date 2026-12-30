@@ -296,8 +296,8 @@ describe('Unit 6、7 动物和昆虫 + 16 个高频词（12/29–1/3）', () => 
     expect(kinds('2026-12-30')).toEqual(['have', 'has', 'match', 'talk', 'paper'])
     expect(kinds('2026-12-31')).toEqual(['round', 'go', 'poster', 'read', 'talk', 'poster', 'match', 'paper'])
     expect(kinds('2027-01-01')).toEqual(['up', 'down', 'high', 'low', 'read', 'talk', 'paper'])
-    expect(kinds('2027-01-02')).toEqual(['old', 'new', 'big', 'small', 'read', 'talk', 'paper'])
-    expect(kinds('2027-01-03')).toEqual(['long', 'short', 'paper', 'talk', 'match', 'review', 'talk'])
+    expect(kinds('2027-01-02')).toEqual(['old', 'new', 'big', 'small', 'read', 'talk', 'paper', 'talk'])
+    expect(kinds('2027-01-03')).toEqual(['long', 'short', 'paper', 'talk', 'match', 'review', 'read', 'talk'])
     for (const d of days) expect(lessonFor(d)!.today, d).toBeTruthy()
   })
   it('练习册 41–56 页：周三到周日正好写完，不漏不重，每天最多 4 页', () => {

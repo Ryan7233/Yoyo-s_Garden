@@ -915,7 +915,7 @@ const ICE_BOOK = 'Extra Book · Animals of the Ice and Snow'
 const ICE_TEXT: ReadCard['sections'] = [
   {
     label: 'p.1–2 · Living on the Ice',
-    lines: ['The North Pole and the South Pole are very cold.', 'They are windy and icy.', 'To live there, animals need to stay warm.', 'They also need to stay safe.', 'Animals in cold places have special body parts to stay warm.'],
+    lines: ['The North Pole and the South Pole are very cold.', 'They are windy and icy.', 'To live there, animals need to stay warm.', 'They also need to stay safe.', 'Animals in cold places have special body parts to stay warm.', 'The animals below live in the cold.', 'How are these animals the same?', 'How are these animals different?', 'Which body features help them stay warm?'],
     words: [{ word: 'windy', note: '风很大的' }, { word: 'icy', note: '结冰的' }, { word: 'warm', note: '暖和的' }, { word: 'safe', note: '安全的' }],
   },
   {
@@ -930,10 +930,24 @@ const ICE_TEXT: ReadCard['sections'] = [
   },
   {
     label: 'p.7–8 · Feathers',
-    lines: ['Birds have feathers.', 'Feathers keep birds warm.', 'They protect them from the wind.', 'Some birds have white feathers.', 'Like white fur, white feathers are hard to see in the snow.', 'Penguins swim in very cold water!', 'They have waterproof feathers.', 'These special feathers keep them dry and warm.', 'Penguins swim to find fish.', 'Fish give them body fat.', 'Fat keeps penguins warm.'],
+    lines: ['Birds have feathers.', 'Feathers keep birds warm.', 'They protect them from the wind.', 'Some birds have white feathers.', 'Like white fur, white feathers are hard to see in the snow.', 'Penguins swim in very cold water!', 'They have waterproof feathers.', 'These special feathers keep them dry and warm.', 'Penguins swim to find fish.', 'Fish give them body fat.', 'Fat keeps penguins warm.', 'Baby emperor penguins stand on their parents’ feet to stay warm! Brrr!'],
     words: [{ word: 'feather', note: '羽毛' }, { word: 'protect', note: '保护' }, { word: 'waterproof', note: '防水的' }],
   },
 ]
+/** 书末第 9 页的题，做成选读的问答 */
+const ICE_QUESTIONS: TalkCard = {
+  kind: 'talk',
+  title: 'Read-Think-Write · 书末的题',
+  tag: `${ICE_BOOK} · p.9 · 想做再做`,
+  tip: '今天累了就跳过。想做的话，翻开书第 9 页，口头说一说就行，也可以画出来。',
+  talk: [
+    { q: 'How do animals get the body fat that they need?', a: 'They get body fat from the food they eat.' },
+    { q: 'Why do they need it?', a: 'They need it to stay warm.' },
+    { q: 'Which feature helps wolves stay warm: feathers, fur, or fins?', a: 'Fur helps wolves stay warm.' },
+    { q: 'Look at the birds. Which bird is the easiest to see on the snow? Why?', a: 'The sparrow is the easiest to see because it is brown.' },
+    { q: 'Name two body features that keep animals warm.', a: 'Body fat and fur keep animals warm.' },
+  ],
+}
 const iceBook = (from: number, to: number, tip: string): ReadCard => ({ kind: 'read', title: 'Animals of the Ice and Snow', tag: ICE_BOOK, tip, sections: ICE_TEXT.slice(from, to) })
 
 /** 复述的四步，每步一个问题；提示句点开才看得到 */
@@ -950,6 +964,38 @@ const animalsRetell = (title: string, tip: string): TalkCard => ({
     { q: 'What is your favorite animal? Why?', a: 'My favorite animal is ___. I like it because ___.' },
   ],
 })
+
+/** 第二本课外书 Animals That Do Work：选读，周日放在最后 */
+const WORK_BOOK = 'Extra Book 2 · 想读再读'
+const WORK_READ: ReadCard = {
+  kind: 'read',
+  title: 'Animals That Do Work',
+  tag: WORK_BOOK,
+  tip: '这本是选读，今天累了就不用读，也可以只挑一种喜欢的动物读。小实验：推一推墙，再推一推玩具车，哪个动了？',
+  sections: [
+    { label: 'p.1 · Work in Different Places', lines: ['Animals help people do work.', 'Doing work means making something move.', 'It takes a force to do work.', 'A force can be a push or a pull.', 'Animals help people do work by moving things over a distance.'], words: [{ word: 'force', note: '力' }, { word: 'push', note: '推' }, { word: 'pull', note: '拉' }] },
+    { label: 'p.2 · Oxen', lines: ['Oxen help people on farms.', 'These big animals pull plows.', 'This work gets fields ready for planting crops.', 'Oxen are strong.', 'They can pull heavy loads of crops to a market far away.'], words: [{ word: 'plow', note: '犁' }, { word: 'heavy', note: '重的' }, { word: 'load', note: '（要搬的）东西' }] },
+    { label: 'p.3 · Camels', lines: ['Camels help people who live in deserts.', 'Their big feet push on the sand as they walk.', 'Camels can do work for long distances with little water.', 'Camels carry people and their things.', 'Some people live in tents.', 'A camel can help carry the family’s home to a new place.'], words: [{ word: 'carry', note: '驮，搬' }, { word: 'tent', note: '帐篷' }] },
+    { label: 'p.4 · Elephants', lines: ['Elephants help people who live in forests.', 'Elephants are the strongest animals on land.', 'They help people do work by moving heavy logs.', 'They can push the logs onto a truck.', 'An elephant can lift the weight of three refrigerators with its trunk.'], words: [{ word: 'log', note: '大木头' }, { word: 'trunk', note: '象鼻子' }] },
+    { label: 'p.5 · Sled Dogs', lines: ['Sled dogs help people who live in cold places.', 'Their wide paws don’t sink into the snow.', 'Their thick hair keeps them warm.', 'The dogs pull people on sleds for long distances.', 'The sleds can be packed with food and supplies.', 'That is hard work!'], words: [{ word: 'sled', note: '雪橇' }, { word: 'paw', note: '爪子' }] },
+    { label: 'p.6 · Llamas', lines: ['Llamas help people who live in mountains.', 'They are good at climbing.', 'Their soft feet push on the rocky ground.', 'Llamas are not strong enough to carry people.', 'But they can carry light loads for a long way.', 'People walk along as their llamas do the work.'], words: [{ word: 'llama', note: '羊驼一样的动物' }, { word: 'light', note: '轻的' }] },
+    { label: 'p.7 · Pack Mules', lines: ['Pack mules help people on camping trips.', 'They can carry heavy loads into the wild.', 'Sometimes mules decide to stop.', 'Then they are not doing work.', 'People push and pull on them, but the mules stand still.', 'The people are not working, either!'], words: [{ word: 'mule', note: '骡子' }] },
+    { label: 'p.8 · Horses', lines: ['Horses help people go places.', 'Horses carry people on their back.', 'They also pull wagons with people inside.', 'Many people ride horses for fun.', 'Horses do work by moving people over a distance.', 'Sometimes they go really fast!'], words: [{ word: 'wagon', note: '马车' }] },
+  ],
+}
+const WORK_QUESTIONS: TalkCard = {
+  kind: 'talk',
+  title: 'What Is Work?',
+  tag: `${WORK_BOOK} · p.9`,
+  tip: '书末的题，读了书再试，口头说一说就行。没读就直接交作业！',
+  talk: [
+    { q: 'What is work?', a: 'Doing work means making something move.' },
+    { q: 'Which animal comes from South America?', a: 'The llama comes from South America.' },
+    { q: 'Does an elephant do work when it holds a heavy log? Why?', a: 'No. It is not work because the log does not move.' },
+    { q: 'Can a llama pull a heavy plow? Why?', a: 'No. A llama is not strong enough. It can carry light loads.' },
+    { q: 'How do animals help people? Pick two animals.', a: 'Oxen pull heavy plows. Camels carry people. They both move things.' },
+  ],
+}
 
 /** 16 个高频词：Unit 6 I Go Up and Down + Unit 7 I Have a New Doll，反义词成对排 */
 const U6_U7_WORDS: { word: string; sentence: string }[] = [
@@ -2931,6 +2977,7 @@ export const ETON_LESSONS: EtonLesson[] = [
         { q: 'What do waterproof feathers do?', a: 'They keep penguins dry and warm.' },
       ], '看到 it，往前一句找一找！'),
       activityBook([['old', 'This is an old teddy bear.'], ['new', 'I have a new doll.'], ['big', 'This ball is big.'], ['small', 'This ball is small.']], '两对反义词，先写一对，歇一会儿再写一对。'),
+      ICE_QUESTIONS,
     ],
   },
   {
@@ -2956,18 +3003,8 @@ export const ETON_LESSONS: EtonLesson[] = [
       },
       OPPOSITES,
       { kind: 'review', title: 'My 16 Words', tag: 'Units 6 & 7 · Dictation', tip: '先不点听，自己读一遍。再请爸爸妈妈报，写在本子上。反义词成对报更好记。写错的词只练那一个。', words: U6_U7_WORDS },
-      {
-        kind: 'talk',
-        title: 'Animals That Do Work',
-        tag: 'Extra Book 2 · 想读再读',
-        tip: '这本是选读，今天累了就不用读。想读的话，打开书跟着老师的视频听一遍，再试试这几题。小实验：推一推墙，再推一推玩具车，哪个动了？',
-        talk: [
-          { q: 'What is work in this book?', a: 'Doing work means making something move.' },
-          { q: 'What do sled dogs pull?', a: 'They pull people on sleds.' },
-          { q: 'You push a wall. It does not move. Is that work?', a: 'No. It is not work because the wall does not move.' },
-          { q: 'Can a llama pull a heavy plow? Why?', a: 'No. A llama is not strong enough. It can carry light loads.' },
-        ],
-      },
+      WORK_READ,
+      WORK_QUESTIONS,
     ],
   },
 ]
