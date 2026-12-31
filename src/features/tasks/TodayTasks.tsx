@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore, act } from '../../app/store'
 import { livePlan } from '../../engine/plans'
 import { countsByWeek } from '../../engine/schedule'
@@ -27,6 +27,9 @@ import { PuzzleSheet } from '../math/PuzzleSheet'
 import { puzzlesFor, themeFor } from '../../data/mathPuzzles'
 import { papersFor, type MathPaper } from '../../data/mathPapers'
 import { PaperSheet } from '../math/PaperSheet'
+import { TalkSheet } from '../math/TalkSheet'
+import { talkList, type TalkItem } from '../math/talkRules'
+import { paperAnswersOf } from '../../db/papers'
 import { allItems, answered, paperDone, progressKey, type PaperDone } from '../math/paperRules'
 import { readProgress } from '../../ui/sticky'
 import { Celebrate } from '../../ui/Celebrate'
@@ -60,6 +63,14 @@ export function TodayTasks() {
   const [reciteOpen, setReciteOpen] = useState(false)
   const [puzzleOpen, setPuzzleOpen] = useState(false)
   const [paper, setPaper] = useState<MathPaper | null>(null)
+  // 前几天卷子上的错题，今天讲给爸爸妈妈听；讲完、做完卷子都重新读一遍
+  const [talks, setTalks] = useState<TalkItem[]>([])
+  const [talkOpen, setTalkOpen] = useState(false)
+  const childId = child?.id
+  const loadTalks = () => {
+    if (childId) paperAnswersOf(childId).then((rows) => setTalks(talkList(rows, today)), console.error)
+  }
+  useEffect(loadTalks, [childId, today])
   if (!child) return null
   // 老师发的卷子：可以分几天做，这几天一直在
   const papers = papersFor(today)
@@ -233,6 +244,13 @@ export function TodayTasks() {
 
       {/* 老师的作业放最上面：以前排在六张必做下面，要往下滑才看得到 */}
       {/* 老师今天发的卷子最突出；口算另放一栏，不和它混在一起（Ryan 2026-12-30） */}
+      {talks.length > 0 && (
+        <>
+          <h3 className="section-title">🎤 当小老师</h3>
+          <TalkCard talks={talks} onOpen={() => setTalkOpen(true)} />
+        </>
+      )}
+
       {mainPapers.length > 0 && (
         <>
           <h3 className="section-title">⭐ {mainPapers.some((p) => p.from === today) ? '今天的数学作业' : '老师发的数学卷子'}</h3>
@@ -324,6 +342,17 @@ export function TodayTasks() {
           // 有老师数学作业的日子只是加练，不交；交过以后再打开只是再做一遍
           onFinish={math ? undefined : finishIf(MATH_TASK_ID, today, () => act(() => childReportTask(child.id, MATH_TASK_ID, today)))}
           onClose={() => setPuzzleOpen(false)}
+        />
+      )}
+      {talkOpen && childId && (
+        <TalkSheet
+          childId={childId}
+          today={today}
+          talks={talks}
+          onChange={loadTalks}
+          // 讲完错题算今天的“数学”；今天有老师另外布置的数学作业，或者已经交过，就不交
+          onFinish={math ? undefined : finishIf(MATH_TASK_ID, today, () => act(() => childReportTask(childId, MATH_TASK_ID, today)))}
+          onClose={() => setTalkOpen(false)}
         />
       )}
       {paper && (
@@ -427,6 +456,24 @@ function TaskCard({ task, record, sport, spelling, homework, brain, extra, onLes
       {onLesson && (status === 'done' || status === 'pending') && (
         <button className="btn btn-ghost btn-big task-btn" onClick={onLesson}>{task.id === PINYIN_TASK_ID && pinyinCardFor(today) ? '↺ 再读一遍' : task.id === RECITE_TASK_ID ? '↺ 再读再背' : task.id === MATH_TASK_ID ? (brain ? '↺ 再做一遍' : '↺ 再看一遍') : task.id === ENGLISH_CLASS_TASK_ID ? '↺ 再听一遍' : '↺ 再做一遍'}</button>
       )}
+    </div>
+  )
+}
+
+/** 讲错题牌：前几天做错的题，今天讲给爸爸妈妈听 */
+function TalkCard({ talks, onOpen }: { talks: TalkItem[]; onOpen: () => void }) {
+  const n = talks.filter((t) => t.clear).length
+  const all = n === talks.length
+  return (
+    <div className={`task-card ${all ? 'done' : 'todo paper-main'}`}>
+      <span className="task-icon" aria-hidden>🎤</span>
+      <div className="task-body">
+        <div className="task-name">讲错题给爸爸妈妈听</div>
+        <div className="task-meta">
+          {all ? <span className="badge done">✓ 都讲清楚了</span> : <span className="hint">{n ? `讲清楚了 ${n} / ${talks.length} 题` : `${talks.length} 题，不用写，用嘴巴讲。能讲几题讲几题`}</span>}
+        </div>
+      </div>
+      <button className={`btn btn-big task-btn ${all ? 'btn-ghost' : 'btn-primary'}`} onClick={onOpen}>{all ? '再讲一讲' : '去当老师 🎤'}</button>
     </div>
   )
 }
