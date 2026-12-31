@@ -125,7 +125,7 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
   },
   handRaises: { key: ['id'], fields: { id: 's', childId: 's', date: 's', result: ['right', 'wrong', 'notCalled'], at: 's' } },
   drawings: { key: ['id'], fields: { id: 's', childId: 's', image: 's', w: 'n', h: 'n', createdAt: 's' } },
-  paperAnswers: { key: ['id'], fields: { id: 's', childId: 's', paperId: 's', itemId: 's', run: 's', date: 's', at: 's', right: 'b', values: 'a' } },
+  paperAnswers: { key: ['id'], fields: { id: 's', childId: 's', paperId: 's', itemId: 's', run: 's', date: 's', at: 's', right: 'b', values: 'a' }, optional: { talk: 'b' } },
 }
 
 function typeOk(v: unknown, t: FieldType): boolean {

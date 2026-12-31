@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../app/store'
-import type { PaperItem } from '../../data/mathPapers'
 import { paperAnswersOf } from '../../db/papers'
 import { formatDay } from '../../engine/taskDay'
-import { PaperArt } from '../math/PaperArt'
+import { Given } from '../math/Given'
 import { paperReports, type RunReport } from '../math/paperReport'
-import { describe, rightValues, valuesText } from '../math/paperText'
+import { describe, rightValues } from '../math/paperText'
 import '../math/paper.css'
 
 /** 家长看卷子错题：她填了什么、正确答案、后来有没有做对。做到一半也能看，卷子收起以后还在 */
@@ -45,6 +44,7 @@ export function PaperPanel() {
                   <div className="paper-given"><span>填的：</span>{m.wrongs.map((v, i) => <Given key={i} item={m.item} values={v} />)}</div>
                   <div className="paper-given right"><span>正确：</span><Given item={m.item} values={rightValues(m.item)} /></div>
                   {m.item.why && <p className="row-sub">💡 {m.item.why}</p>}
+                  {m.talks > 0 && <p className="row-sub">🎤 {m.clear ? '讲清楚了' : `讲了 ${m.talks} 次，还要再讲`}</p>}
                 </li>
               ))}
             </ul>
@@ -53,9 +53,4 @@ export function PaperPanel() {
       })}
     </div>
   )
-}
-
-function Given({ item, values }: { item: PaperItem; values: string[] }) {
-  const pic = item.type === 'choice' ? item.options[Number(values[0])]?.pic : undefined
-  return <em>{valuesText(item, values)}{pic && <PaperArt pic={pic} />}</em>
 }

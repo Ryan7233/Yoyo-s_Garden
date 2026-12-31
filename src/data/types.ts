@@ -310,4 +310,6 @@ export interface PaperAnswer {
   right: boolean
   /** 她填的：填空是每个空的内容，选择题是选了第几个（从 0 数） */
   values: string[]
+  /** 讲错题：不是作答，是讲了一次；right 是爸爸妈妈觉得讲清楚了没有 */
+  talk?: boolean
 }
