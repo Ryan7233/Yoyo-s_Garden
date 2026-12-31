@@ -25,6 +25,12 @@ export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, o
   }, [at])
   const card = lesson.cards[at]
   const last = at === lesson.cards.length - 1
+  // 一天分几次做：显示现在是第几次，下一张换到下一次时提醒可以歇一歇
+  const part = lesson.cards.slice(0, at + 1).findLast((c) => c.part)?.part
+  const next = lesson.cards[at + 1]
+  // 后面只剩选读的：这里就能交作业，想读再接着翻
+  const enough = last || !!next.optional
+  const finish = async () => { await onFinish?.(); onClose() }
 
   return (
     <Modal wide onClose={onClose}>
@@ -34,16 +40,17 @@ export function EtonLessonSheet({ lesson, heading = '📒 伊顿英语', days, o
           <span className="eton-page num" aria-live="polite">{at + 1} / {lesson.cards.length}</span>
         </div>
         {days && <DayChips {...days} />}
+        {part && <p className="eton-part">{part}</p>}
 
         {/* 按“哪天第几张”换 key：两张同类卡挨着（Review Test A、B）时不会把上一张的状态（已解锁的答案、遮词）带过去 */}
         <CardView key={`${lesson.date}:${at}`} card={card} />
 
         <p className="eton-hint hint">点一下单词或句子，可以听发音 🔊</p>
+        {next?.part && <p className="eton-rest">🌼 这一次做完啦！可以先歇一歇，待会儿再打开会接着这里。</p>}
         <div className="modal-actions">
           <button className="btn btn-ghost btn-big" disabled={at === 0} onClick={() => setAt(at - 1)}>← 上一张</button>
-          {last
-            ? <button className="btn btn-primary btn-big" onClick={async () => { await onFinish?.(); onClose() }}>{onFinish ? '学完了，交作业 ✓' : '看完啦'}</button>
-            : <button className="btn btn-primary btn-big" onClick={() => setAt(at + 1)}>下一张 →</button>}
+          {!last && <button className={`btn ${enough ? 'btn-ghost' : 'btn-primary'} btn-big`} onClick={() => setAt(at + 1)}>{enough ? '📚 我还想继续' : '下一张 →'}</button>}
+          {enough && <button className="btn btn-primary btn-big" onClick={finish}>{onFinish ? '学完了，交作业 ✓' : '看完啦'}</button>}
         </div>
         <div className="modal-actions">
           <button className="btn btn-ghost" onClick={onClose}>关闭（翻到第几张会记住）</button>
@@ -451,7 +458,8 @@ function PaperView({ card }: { card: PaperCard }) {
               {q.icon && <span className="eton-wicon" aria-hidden>{q.icon}</span>}
               <Say text={q.text} />
             </div>
-            {q.options && (
+            {q.options && card.cover && <div className="eton-paper-options">{q.options.map((o) => <Answer key={o} text={o} hint="写完再点开看例句" />)}</div>}
+            {q.options && !card.cover && (
               <div className="eton-paper-options">
                 {q.options.map((o, i) => (
                   <button key={o} className="eton-chip" onClick={() => speakEn(o)}>
@@ -480,6 +488,18 @@ function PaperView({ card }: { card: PaperCard }) {
   )
 }
 
+/** 遮住的词：点喇叭听，写在纸上，再点开对 */
+function CoverWord({ word, sentence }: { word: string; sentence: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="eton-cover">
+      <button className="eton-chip" onClick={() => speakEn(word)} aria-label="听这个词">🔊 听词</button>
+      <button className="eton-chip" onClick={() => speakEn(sentence)} aria-label="听一句话">🔊 听句子</button>
+      <button className={`eton-cover-word${open ? ' open' : ''}`} onClick={() => setOpen(!open)}>{open ? word : '写好了，点开对'}</button>
+    </div>
+  )
+}
+
 /** 这周的词：大字词块，点了听；下面每个词一句 */
 function ReviewView({ card }: { card: ReviewCard }) {
   return (
@@ -487,20 +507,21 @@ function ReviewView({ card }: { card: ReviewCard }) {
       <span className="eton-tag">{card.tag}</span>
       <h3 className="eton-topic">{card.title}</h3>
       {card.tip && <p className="eton-tip">{card.tip}</p>}
-      <div className="eton-grid three">
+      {card.cover && <div className="eton-lines">{card.words.map((w) => <CoverWord key={w.word} word={w.word} sentence={w.sentence} />)}</div>}
+      {!card.cover && <div className="eton-grid three">
         {card.words.map((w) => (
-          <button key={w.word} className="eton-chip eton-big" onClick={() => speakEn(w.word)}>
+          <button key={w.word} className={`eton-chip eton-big${w.word.length > 9 ? ' eton-long' : ''}`} onClick={() => speakEn(w.word)}>
             {w.word}
             {w.zh && <small className="eton-zh">{w.zh}</small>}
           </button>
         ))}
-      </div>
-      <section className="eton-block">
+      </div>}
+      {!card.cover && <section className="eton-block">
         <h3 className="eton-sub">Say it</h3>
         <div className="eton-lines">
           {card.words.map((w) => <Say key={w.word} text={w.sentence} />)}
         </div>
-      </section>
+      </section>}
     </div>
   )
 }

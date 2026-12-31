@@ -75,6 +75,8 @@ export interface ReviewCard {
   tag: string
   tip?: string
   words: { word: string; sentence: string; zh?: string }[]
+  /** 遮住词：听音 → 写在纸上 → 点开自己对 */
+  cover?: boolean
 }
 
 /** 一组新词带图：点一下听“词 + 句子”，按组分（陆地 / 天空 / 水；植物的种类 / 部位；吃的是哪个部位；动物的家） */
@@ -157,6 +159,8 @@ export interface PaperCard {
   bank?: string[]
   /** abc：选项前标 a. b. c.（和课本一样） */
   items: { n: string; icon?: string; text: string; options?: string[]; abc?: boolean; tip?: string }[]
+  /** 选项是造句的例句：先盖住，自己说、自己写完再点开看 */
+  cover?: boolean
   /** 参考答案：只给家长看（输家长密码才显示），孩子先自己做 */
   answers?: string[]
 }
@@ -192,7 +196,8 @@ export interface ClocksCard {
   times: { time: string; say: string; also?: string }[]
 }
 
-export type LessonCard = WordCard | TopicCard | VerbsCard | BookCard | CompareCard | TalkCard | ReviewCard | VocabCard | SortCard | PickCard | ReadCard | PaperCard | PosterCard | MatchCard | ClocksCard
+/** part：从这张起是“第几次做”（一天分几次，中间可以歇）；optional：选读，不翻也能交作业 */
+export type LessonCard = (WordCard | TopicCard | VerbsCard | BookCard | CompareCard | TalkCard | ReviewCard | VocabCard | SortCard | PickCard | ReadCard | PaperCard | PosterCard | MatchCard | ClocksCard) & { part?: string; optional?: boolean }
 
 export interface EtonLesson {
   date: string
@@ -859,10 +864,12 @@ const U5_BE_TEACHER: TalkCard = {
 // ---- 12/29–1/3：主教材 Unit 6 A World of Animals + Sight Word Key Unit 6 I Go Up and Down ----
 // 周一、周二各上一次课，周三（12/30）老师留了一周的正式作业，周三到周日按它重排：
 // 复习 6、7 两个单元（动物、昆虫），两本课外书选一本，16 个高频词，have / has 的肯定和否定，练习册 41–56 页（一词一页，YoYo 都还没写）。
-// 每天 15–20 分钟，练习册算在内：4、2、4、4、2 页；反义词总是同一天写。
+// 12/31 起放假，1/2、1/3 去唐山：新内容都放在周四、周五（各分三次做，每次 15–20 分钟，练习册各 6 页），
+// 周六只有路上能说的，周日回来有空再默写。
 // 课外书主读 Animals of the Ice and Snow（接得上动物单元，又能练 have / it / because），Animals That Do Work 放在周日最后，想读再读。
 const AT6 = 'American Textbook · Unit 6'
 const U6 = 'Sight Word Key · Unit 6'
+const U7 = 'Sight Word Key · Unit 7'
 
 /** 课文 A World of Animals，按课本分段 */
 const ANIMALS_TEXT: ReadCard['sections'] = [
@@ -943,11 +950,12 @@ const ICE_TEXT: ReadCard['sections'] = [
   },
 ]
 /** 书末第 9 页的题，做成选读的问答 */
-const ICE_QUESTIONS: TalkCard = {
+const ICE_QUESTIONS: TalkCard & { optional: true } = {
   kind: 'talk',
   title: 'Read-Think-Write · 书末的题',
   tag: `${ICE_BOOK} · p.9 · 想做再做`,
-  book: { id: 'ice-snow', pages: [9] },
+  optional: true,
+  book: { id: 'ice-snow', pages: [7, 9] },
   tip: '今天累了就跳过。想做的话，翻开书第 9 页，口头说一说就行，也可以画出来。',
   talk: [
     { q: 'How do animals get the body fat that they need?', a: 'They get body fat from the food they eat.' },
@@ -976,10 +984,11 @@ const animalsRetell = (title: string, tip: string): TalkCard => ({
 
 /** 第二本课外书 Animals That Do Work：选读，周日放在最后 */
 const WORK_BOOK = 'Extra Book 2 · 想读再读'
-const WORK_READ: ReadCard = {
+const WORK_READ: ReadCard & { optional: true } = {
   kind: 'read',
   title: 'Animals That Do Work',
   tag: WORK_BOOK,
+  optional: true,
   book: 'do-work',
   tip: '这本是选读，今天累了就不用读，也可以只挑一种喜欢的动物读。小实验：推一推墙，再推一推玩具车，哪个动了？',
   sections: [
@@ -993,11 +1002,12 @@ const WORK_READ: ReadCard = {
     { pages: [8], label: 'p.8 · Horses', lines: ['Horses help people go places.', 'Horses carry people on their back.', 'They also pull wagons with people inside.', 'Many people ride horses for fun.', 'Horses do work by moving people over a distance.', 'Sometimes they go really fast!'], words: [{ word: 'wagon', note: '马车' }] },
   ],
 }
-const WORK_QUESTIONS: TalkCard = {
+const WORK_QUESTIONS: TalkCard & { optional: true } = {
   kind: 'talk',
   title: 'What Is Work?',
   tag: `${WORK_BOOK} · p.9`,
-  book: { id: 'do-work', pages: [9] },
+  optional: true,
+  book: { id: 'do-work', pages: [1, 9] },
   tip: '书末的题，读了书再试，口头说一说就行。没读就直接交作业！',
   talk: [
     { q: 'What is work?', a: 'Doing work means making something move.' },
@@ -1007,6 +1017,28 @@ const WORK_QUESTIONS: TalkCard = {
     { q: 'How do animals help people? Pick two animals.', a: 'Oxen pull heavy plows. Camels carry people. They both move things.' },
   ],
 }
+
+/** 没有选项，自己说整句；后三题一只变多只、多只变一只 */
+const SAY_IT_YOURSELF: TalkCard = {
+  kind: 'talk',
+  title: 'Say It Yourself 自己造句',
+  tag: `${U7} · have and don’t have`,
+  tip: '看看家里和自己的书包，想说什么都行，和答案不一样的更棒！爸爸妈妈只听，不提示。每题先说一整句，再点开看别人怎么说。',
+  talk: [
+    { q: 'What do you have?', a: 'I have a pencil.' },
+    { q: 'What don’t you have?', a: 'I don’t have a bike.' },
+    { q: 'What does a bee have? What doesn’t it have?', a: 'A bee has six legs. It doesn’t have eight legs.' },
+    { q: 'A bee has six legs. Now say it with “bees”!', a: 'Bees have six legs.' },
+    { q: 'Penguins have feathers. Now say it with “a penguin”!', a: 'A penguin has feathers.' },
+    { q: 'A bee doesn’t have eight legs. Now say it with “bees”!', a: 'Bees don’t have eight legs.' },
+  ],
+}
+
+/** 遮挡拼写：每天拼写最多排两个新词，这里把当天的词都写一遍 */
+const coverWords = (title: string, tag: string, words: string[], tip: string): ReviewCard => ({
+  kind: 'review', title, tag, tip, cover: true,
+  words: words.map((w) => U6_U7_WORDS.find((x) => x.word === w)!),
+})
 
 /** 16 个高频词：Unit 6 I Go Up and Down + Unit 7 I Have a New Doll，反义词成对排 */
 const U6_U7_WORDS: { word: string; sentence: string }[] = [
@@ -1087,7 +1119,8 @@ const activityBook = (items: [string, string][], tip: string): PaperCard => {
     kind: 'paper',
     title: `Activity Book · ${items.map(([w]) => w).join(', ')}`,
     tag: `Sight Word Key · Workbook p.${pages.join(', ')}`,
-    tip: `今天 ${items.length} 页，一个词一页：描一描、圈一圈、填一填，再把句子补完抄一遍。${tip}下面是每个词的例句，想不出来再看。`,
+    tip: `今天 ${items.length} 页，一个词一页：描一描、圈一圈、填一填，再把句子补完抄一遍，最后自己造一句。${tip}先自己说、自己写，写完再点开例句看看。`,
+    cover: true,
     items: items.map(([w, example], i) => ({ n: String(pages[i]), text: `${w}:`, options: [example] })),
   }
 }
@@ -1104,7 +1137,6 @@ const OPPOSITES: MatchCard = {
   })),
 }
 
-const U7 = 'Sight Word Key · Unit 7'
 
 const HAVE_CARD: WordCard = {
   kind: 'word', word: 'have', tag: U7, meaning: '有', spell: ['H', 'A', 'V', 'E'],
@@ -2915,14 +2947,13 @@ export const ETON_LESSONS: EtonLesson[] = [
     ],
   },
   {
-    // 昆虫单元：看图、读课文、讲出来；have / has 的否定
+    // 放假第一天，分三次做：昆虫 → 单词和练习册 → have / don't have 自己造句
     date: '2026-12-31',
     title: '12 月 31 日 · 周四',
-    today: '读昆虫课文，讲讲昆虫 + 练习册 2 页',
+    today: '昆虫课文 + 6 个词和练习册 + 自己造句（分三次做）',
     cards: [
-      U6_CARD.round,
-      U6_CARD.go,
       {
+        part: '第 1 次 · 昆虫',
         kind: 'poster',
         title: 'Parts of an Insect',
         tag: `${AT7} · Body parts`,
@@ -2931,6 +2962,19 @@ export const ETON_LESSONS: EtonLesson[] = [
         tip: '先看图，指一指、说一说，再去读课文。腿和翅膀都长在 thorax（胸部）上！',
       },
       { kind: 'read', title: 'A World of Insects', tag: `${AT7} · Reading`, tip: '课本第 7 单元的课文。先自己指着读，读不出的句子再点着听。长的词拆开读：ab-do-men，an-ten-nas。', sections: INSECTS_TEXT },
+      {
+        kind: 'review',
+        title: 'Name the Insects',
+        tag: `${AT7} · Read the words`,
+        tip: '认得、说得出就行，不用写。先自己读，再点着听。最后不看卡片，说出三种昆虫！',
+        words: [
+          { word: 'butterfly', zh: '蝴蝶', sentence: 'A butterfly has wings.' },
+          { word: 'grasshopper', zh: '蚂蚱', sentence: 'A grasshopper can jump high.' },
+          { word: 'beetle', zh: '甲虫', sentence: 'A beetle is an insect.' },
+          { word: 'worker bee', zh: '工蜂', sentence: 'A worker bee is a female bee.' },
+          { word: 'worker ant', zh: '工蚁', sentence: 'A worker ant doesn’t have wings.' },
+        ],
+      },
       shortRead('Bees and Ants', `${AT7} · Retell`, ['Their legs are on their thoraxes.', 'Bees have wings there, too.', 'So bees can fly.', 'But most ants do not have wings.'], [
         { q: 'What does “there” mean?', a: 'It means on their thoraxes.' },
         { q: 'Can most ants fly? Why?', a: 'No. Most ants can’t fly because they don’t have wings.' },
@@ -2938,7 +2982,15 @@ export const ETON_LESSONS: EtonLesson[] = [
         { q: 'Is a spider an insect? Why?', a: 'No. A spider is not an insect because it has eight legs.' },
         { q: 'Now close the book. Tell me about insects!', a: 'Insects come in many shapes and sizes. An insect has three body parts and six legs. Bees have wings on their thoraxes.' },
       ], '最后一题老师下节课会请大家讲：合上书，能讲几句就讲几句。'),
+      { part: '第 2 次 · 单词和练习册', ...U6_CARD.round },
+      U6_CARD.go,
+      U6_CARD.up,
+      U6_CARD.down,
+      U6_CARD.high,
+      U6_CARD.low,
+      activityBook([['up', 'I go up.'], ['down', 'I go down.'], ['high', 'The kite is high.'], ['low', 'The ball is low.'], ['round', 'The ball is round.'], ['go', 'I go to school.']], '两页两页地写，中间歇一会儿。'),
       {
+        part: '第 3 次 · have 和 don’t have',
         kind: 'poster',
         title: 'Have and Has',
         tag: `${U7} · Teacher’s poster`,
@@ -2947,64 +2999,55 @@ export const ETON_LESSONS: EtonLesson[] = [
         tip: '老师说这个动词要特别注意：don’t 和 doesn’t 后面都用 have。不说 She doesn’t has。',
       },
       DONT_OR_DOESNT,
-      activityBook([['round', 'The ball is round.'], ['go', 'I go to school.']], ''),
+      SAY_IT_YOURSELF,
+      coverWords('Listen and Write', 'Units 6 & 7 · Cover and write', ['round', 'go', 'up', 'down', 'high', 'low'], '听一个，写一个，写在纸上，再点开自己对。写错的只练那一个。'),
     ],
   },
   {
-    // 元旦。课外书第一半：住在冰雪里要保暖、body fat
+    // 元旦，分三次做：课外书前半和 there 的新短文 → 最后 6 个词和练习册 → 课外书后半、自己介绍一种动物。这周的新内容到这天全部学完
     date: '2027-01-01',
     title: '1 月 1 日 · 周五',
-    today: '读冰雪动物书（一） + 练习册 4 页',
+    today: '读完冰雪动物书 + 6 个词和练习册（分三次做）',
     cards: [
-      U6_CARD.up,
-      U6_CARD.down,
-      U6_CARD.high,
-      U6_CARD.low,
-      iceBook(0, 2, '老师让选一本课外书，我们选这本！今天读第 1–4 页。打开书，先跟着老师的视频听一遍，再自己指着读。'),
+      { part: '第 1 次 · 冰雪动物书（一）', ...iceBook(0, 2, '老师让选一本课外书，我们选这本！先读第 1–4 页。打开书，先跟着老师的视频听一遍，再自己指着读。') },
       shortRead('Seals', ICE_BOOK, ['Some seals spend time on ice and in water.', 'They swim in the water to find fish to eat.', 'Eating fish gives seals more body fat.'], [
         { q: 'Who are “they”?', a: 'They are the seals.' },
         { q: 'Why do seals eat fish?', a: 'Seals eat fish because fish give them body fat.' },
         { q: 'How does body fat help seals?', a: 'Body fat keeps them warm.' },
         { q: 'What do animals need at the North Pole?', a: 'They need to stay warm and safe.' },
       ]),
-      activityBook([['up', 'I go up.'], ['down', 'I go down.'], ['high', 'The kite is high.'], ['low', 'The ball is low.']], '两对反义词，先写一对，歇一会儿再写一对。'),
-    ],
-  },
-  {
-    // 课外书第二半：fur、feathers；练“这个身体部位有什么用”
-    date: '2027-01-02',
-    title: '1 月 2 日 · 周六',
-    today: '读冰雪动物书（二） + 练习册 4 页',
-    cards: [
-      U7_CARD.old,
+      shortRead('The Rabbit', 'New story · Read by yourself', ['A rabbit lives in a hole.', 'Its babies live there, too.'], [
+        { q: 'Where do its babies live?', a: 'They live in the hole.' },
+      ], '这是一个没读过的小故事，看看你能不能自己读懂！'),
+      { part: '第 2 次 · 单词和练习册', ...U7_CARD.old },
       U7_CARD.new,
       U7_CARD.big,
       U7_CARD.small,
-      iceBook(2, 4, '今天读第 5–8 页，读完整本书啦！fur 是毛，feathers 是羽毛，边读边找：它们帮动物做什么？'),
+      U7_CARD.long,
+      U7_CARD.short,
+      activityBook([['old', 'This is an old teddy bear.'], ['new', 'I have a new doll.'], ['big', 'This ball is big.'], ['small', 'This ball is small.'], ['long', 'This pencil is long.'], ['short', 'This pencil is short.']], '三对反义词，写完一对歇一会儿。写完这 6 页，16 页就全部完成啦！'),
+      { part: '第 3 次 · 冰雪动物书（二）', ...iceBook(2, 4, '接着读第 5–8 页，读完整本书啦！fur 是毛，feathers 是羽毛，边读边找：它们帮动物做什么？') },
       shortRead('Fur and Feathers', ICE_BOOK, ['Fur keeps an animal warm.', 'It blocks the wind.', 'Animals with white fur are hard to see in snow!'], [
         { q: 'What does “it” mean?', a: 'It means fur.' },
-        { q: 'Why is white fur helpful in the snow?', a: 'White fur helps animals hide in the snow.' },
+        { q: 'How does a white fox stay warm and safe?', a: 'Its fur keeps it warm. Its white fur helps it hide in the snow.' },
         { q: 'A polar bear has fur. What does a penguin have?', a: 'A penguin has feathers. It doesn’t have fur.' },
         { q: 'What do waterproof feathers do?', a: 'They keep penguins dry and warm.' },
+        { q: 'Tell me about one animal!', a: 'This is a penguin. It lives in a cold place. It has waterproof feathers. It doesn’t have fur. Its feathers keep it warm and dry.' },
       ], '看到 it，往前一句找一找！'),
-      activityBook([['old', 'This is an old teddy bear.'], ['new', 'I have a new doll.'], ['big', 'This ball is big.'], ['small', 'This ball is small.']], '两对反义词，先写一对，歇一会儿再写一对。'),
-      ICE_QUESTIONS,
+      coverWords('Listen and Write', 'Units 6 & 7 · Cover and write', ['old', 'new', 'big', 'small', 'long', 'short'], '听一个，写一个，写在纸上，再点开自己对。写错的只练那一个。'),
     ],
   },
   {
-    // 总目标：自己介绍一种动物，说出一个身体部位有什么用。最后一张是选读的第二本书
-    date: '2027-01-03',
-    title: '1 月 3 日 · 周日',
-    today: '当小老师讲动物和昆虫 + 默写 16 个词',
+    // 去唐山：不带书、不写字，路上说一说、玩一玩
+    date: '2027-01-02',
+    title: '1 月 2 日 · 周六',
+    today: '路上当小老师，讲讲动物和昆虫',
     cards: [
-      U7_CARD.long,
-      U7_CARD.short,
-      activityBook([['long', 'This pencil is long.'], ['short', 'This pencil is short.']], '写完这两页，16 页全部完成！'),
       {
         kind: 'talk',
         title: 'Animal Show 小老师开讲',
         tag: `${AT6} · ${AT7} · Retell`,
-        tip: '今天你是老师！先只看第一题，选一种动物，自己连着说四五句：它是什么、住哪里、有什么、没有什么、身体帮它做什么。提示里是企鹅的例子。讲完换一种动物，再讲讲昆虫。',
+        tip: '今天你是老师，在车上讲就行！先只看第一题，选一种动物，自己连着说四五句：它是什么、住哪里、有什么、没有什么、身体帮它做什么。讲完换一种动物，再讲讲昆虫。',
         talk: [
           { q: 'Tell me about one animal!', a: 'This is a penguin. It lives in a cold place. It has waterproof feathers. It doesn’t have fur. Its feathers keep it warm and dry.' },
           { q: 'Now tell me about another animal!', a: 'This is a polar bear. It lives at the North Pole. It has fur. It doesn’t have feathers. Its fur keeps it warm.' },
@@ -3013,7 +3056,17 @@ export const ETON_LESSONS: EtonLesson[] = [
         ],
       },
       OPPOSITES,
-      { kind: 'review', title: 'My 16 Words', tag: 'Units 6 & 7 · Dictation', tip: '先不点听，自己读一遍。再请爸爸妈妈报，写在本子上。反义词成对报更好记。写错的词只练那一个。', words: U6_U7_WORDS },
+      ICE_QUESTIONS,
+    ],
+  },
+  {
+    // 从唐山回来：有空才做，来不及以后点日期回来做。后面两张是选读的第二本书
+    date: '2027-01-03',
+    title: '1 月 3 日 · 周日',
+    today: '回来有空，听写 16 个词（分两组）',
+    cards: [
+      { kind: 'review', title: 'My Words 1', tag: 'Unit 6 · Dictation', cover: true, tip: '玩累了就先休息，改天再写也行。听一个，写一个，写完点开自己对。写错的词只练那一个。', words: U6_U7_WORDS.slice(0, 8) },
+      { kind: 'review', title: 'My Words 2', tag: 'Unit 7 · Dictation', cover: true, tip: '第二组。歇一会儿再写也行。', words: U6_U7_WORDS.slice(8) },
       WORK_READ,
       WORK_QUESTIONS,
     ],

@@ -19,12 +19,12 @@ export function Say({ text, className = '' }: { text: string; className?: string
  * 问答里的答句：先盖住，自己先说一遍，再点开看答案、同时听 Ava 读（先想再对，比直接看着念记得牢）。
  * 点开以后和普通句子一样，点一下再听一遍。
  */
-export function Answer({ text }: { text: string }) {
+export function Answer({ text, hint = '先自己说，再点开听' }: { text: string; hint?: string }) {
   const [open, setOpen] = useState(false)
   if (open) return <Say text={text} className="a" />
   return (
-    <button className="eton-say a covered" onClick={() => { setOpen(true); speakEn(text) }} aria-label="先自己说，再点开听答案">
-      <span>💬 先自己说，再点开听</span>
+    <button className="eton-say a covered" onClick={() => { setOpen(true); speakEn(text) }} aria-label={hint}>
+      <span>💬 {hint}</span>
       <span className="eton-speaker" aria-hidden>👆</span>
     </button>
   )

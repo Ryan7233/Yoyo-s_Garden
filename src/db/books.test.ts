@@ -45,6 +45,6 @@ describe('课外书书包', () => {
         if (c.kind === 'read' && c.book) (got[c.book] ??= []).push(...c.sections.flatMap((s) => s.pages ?? []))
         if (c.kind === 'talk' && c.book) (got[c.book.id] ??= []).push(...c.book.pages)
       }
-    expect(got).toEqual({ 'ice-snow': [1, 2, 3, 4, 5, 6, 7, 8, 9], 'do-work': [1, 2, 3, 4, 5, 6, 7, 8, 9] })
+    expect(got).toEqual({ 'ice-snow': [1, 2, 3, 4, 5, 6, 7, 8, 7, 9], 'do-work': [1, 2, 3, 4, 5, 6, 7, 8, 1, 9] })
   })
 })

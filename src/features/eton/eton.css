@@ -192,3 +192,13 @@
 /* 小短文：和下面的问题分开，字大一点 */
 .eton-story { padding: var(--sp-3); border-radius: var(--r-l); background: var(--sky-light); }
 .eton-story .eton-say { font-size: var(--fs-l); }
+
+/* ---- 一天分几次做、遮挡拼写 ---- */
+.eton-part { margin: 0; align-self: flex-start; padding: 6px 16px; border-radius: var(--r-pill); background: var(--coin-light); font-size: var(--fs-m); font-weight: 700; }
+.eton-rest { margin: 0; padding: var(--sp-3); border-radius: var(--r-m); background: var(--mint-light); text-align: center; font-size: var(--fs-m); }
+.eton-cover { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--sp-2); }
+.eton-cover .eton-chip { padding: 0 var(--sp-4); }
+.eton-cover-word { min-height: var(--touch); border: 2px dashed var(--mint, #9fd8b8); border-radius: var(--r-m); background: repeating-linear-gradient(135deg, var(--mint-light) 0 10px, #fff 10px 20px); color: var(--text-soft); font-size: var(--fs-m); cursor: pointer; }
+.eton-cover-word.open { border-style: solid; background: var(--mint-light); color: var(--text); font-family: var(--font-en); font-size: var(--fs-xl); font-weight: 800; }
+/* 长词（grasshopper、worker bee）按大字放不下 */
+.eton-chip.eton-long { font-size: var(--fs-l); }
