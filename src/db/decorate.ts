@@ -2,6 +2,7 @@
 import { db, uid } from './schema'
 import type { CatalogItem, PlacedItem, RoomId } from '../data/types'
 import { ownsRoom, roomOf } from '../data/rooms'
+import { gardenRows } from '../engine/plots'
 import { getCatalogItem } from '../data/catalog'
 import { harvestInfo } from '../data/plants'
 import { BALANCE } from '../data/balance'
@@ -11,15 +12,26 @@ import { addInventory, takeInventory } from './inventory'
 
 /** 读取某个场景（室内是某个房间）当前的占格情况 */
 export async function sceneState(childId: string, scene: Scene, room: RoomId = 'bedroom'): Promise<SceneState> {
-  const [plots, placed, plants] = await Promise.all([
+  const [plots, placed, plants, child] = await Promise.all([
     db.plots.where('childId').equals(childId).toArray(),
     db.placed.where('childId').equals(childId).toArray(),
     db.plants.where('childId').equals(childId).toArray(),
+    db.children.get(childId),
   ])
-  return buildSceneState(scene, plots, placed, plants, room)
+  return buildSceneState(scene, plots, placed, plants, room, gardenRows(child))
 }
 
-const TABLES = () => [db.placed, db.plants, db.plots, db.inventory]
+const TABLES = () => [db.children, db.placed, db.plants, db.plots, db.inventory]
+
+/** 把花园往前扩大几排（免费）；已经最大就返回 false。摆好的东西坐标都不变 */
+export async function growGarden(childId: string): Promise<boolean> {
+  return db.transaction('rw', db.children, async () => {
+    const now = gardenRows(await db.children.get(childId))
+    if (now >= BALANCE.gardenMaxRows) return false
+    await db.children.update(childId, { gardenRows: Math.min(BALANCE.gardenMaxRows, now + BALANCE.gardenGrowRows) })
+    return true
+  })
+}
 
 /** 从背包摆放到格子上；室内盆栽种在地板上。room：室内摆在哪个房间（要已经解锁） */
 export async function placeFromInventory(childId: string, catalogId: string, x: number, y: number, now = new Date(), room: RoomId = 'bedroom'): Promise<boolean> {

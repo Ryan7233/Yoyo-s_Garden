@@ -1,6 +1,7 @@
 import { useStore } from '../../app/store'
 import { getCatalogItem } from '../../data/catalog'
 import { buildSceneState, canPlace, footprintOf, slotFor, type Layer, type Scene } from '../../engine/placement'
+import { gardenRows } from '../../engine/plots'
 import { Icon } from '../../ui/Icon'
 import { useDecorate } from './useDecorate'
 import { gridCell } from '../garden/grid'
@@ -11,13 +12,13 @@ import { dropAt } from './actions'
  * 手里有东西时显示占格预览（绿色能放，红色不能放）。
  */
 export function PlacementLayer({ scene, layer, cols, rows }: { scene: Scene; layer: Layer; cols: number; rows: number }) {
-  const { plots, placed, plants, room } = useStore()
+  const { child, plots, placed, plants, room } = useStore()
   const { holding, hover, dragging } = useDecorate()
 
   const item = holding ? getCatalogItem(holding.catalogId) : undefined
   const slot = item ? slotFor(item) : null
   const mine = !!slot && slot.scene === scene && slot.layer === layer
-  const state = buildSceneState(scene, plots, placed, plants, room)
+  const state = buildSceneState(scene, plots, placed, plants, room, gardenRows(child))
   const ignore = holding?.kind === 'move' ? holding.id : undefined
   const ok = (x: number, y: number) => !!item && canPlace(footprintOf(item, x, y), scene, layer, state, ignore)
 

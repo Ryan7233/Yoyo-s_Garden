@@ -12,7 +12,7 @@ import { PlantArt } from './PlantArt'
 import { PlantSheet } from './PlantSheet'
 import { SeedPicker } from './SeedPicker'
 import { SKY, skyPhase } from './sky'
-import { HOUSE_RECT, ORCHARD_PITS, ORCHARD_RECT, expandCandidates, pitAt, plantRect } from '../../engine/plots'
+import { HOUSE_RECT, ORCHARD_PITS, ORCHARD_RECT, expandCandidates, gardenRows, pitAt, plantRect } from '../../engine/plots'
 import { getCatalogItem } from '../../data/catalog'
 import { inSeason } from '../../data/seasons'
 import { expandPlot } from '../../db/garden'
@@ -50,6 +50,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
   const switchView = (next: boolean) => { woodView.set(next); setWood(next) }
   if (!child) return null
 
+  const rows = gardenRows(child)
   const phase = skyPhase(new Date().getHours())
   const winter = inSeason('winter', today)
   const outdoorPlants = plants.filter((p) => p.scene === 'outdoor')
@@ -58,7 +59,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
     const s = getCatalogItem(p.catalogId)?.size ?? [1, 1]
     return { ...p, w: s[0], h: s[1] }
   })
-  const candidates = expanding ? expandCandidates(plots, sized) : []
+  const candidates = expanding ? expandCandidates(plots, sized, rows) : []
   const soilCount = plots.filter((p) => p.kind === 'soil').length
 
   const showFx = (f: Fx) => {
@@ -88,12 +89,12 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
 
   const gridStyle = {
     '--cols': BALANCE.gridWidth,
-    '--rows': BALANCE.gridHeight,
+    '--rows': rows,
   } as CSSProperties
 
   return (
     <>
-      {wood ? <Suspense fallback={<p role="status">正在打开木作花园…</p>}><Woodland onHouse={onEnterHouse} onPlot={tapPlot} onPond={tapPond} candidates={candidates} onExpand={setExpandAt} onExit={()=>switchView(false)} carded={!!plantId || !!emptyPlot} fx={fx} /></Suspense> : <>
+      {wood ? <Suspense fallback={<p role="status">正在打开木作花园…</p>}><Woodland key={rows} onHouse={onEnterHouse} onPlot={tapPlot} onPond={tapPond} candidates={candidates} onExpand={setExpandAt} onExit={()=>switchView(false)} carded={!!plantId || !!emptyPlot} fx={fx} /></Suspense> : <>
       <ScrollHints />
       <div className="scene-scroll">
         <div className={`garden phase-${phase}${winter ? ' winter' : ''}`} style={gridStyle}>
@@ -147,7 +148,7 @@ export function GardenScene({ onEnterHouse }: { onEnterHouse: () => void }) {
               <ComboSparkles />
               <AnchoredVisitors />
 
-              {decorating && <PlacementLayer scene="outdoor" layer="ground" cols={BALANCE.gridWidth} rows={BALANCE.gridHeight} />}
+              {decorating && <PlacementLayer scene="outdoor" layer="ground" cols={BALANCE.gridWidth} rows={rows} />}
 
               {candidates.map((c) => (
                 <button key={`c${c.x}-${c.y}`} className="expand-cell pop" style={gridCell(c.x, c.y)} onClick={() => setExpandAt(c)} aria-label="扩建这里">

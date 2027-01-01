@@ -1,7 +1,13 @@
-import type { PlacedItem, PlantInstance, Plot } from '../data/types'
+import type { Child, PlacedItem, PlantInstance, Plot } from '../data/types'
 import { BALANCE } from '../data/balance'
 
 export interface Rect { x: number; y: number; w: number; h: number }
+
+/** 花园现在有几排：默认 8 排，扩大过的更多 */
+export function gardenRows(child: Pick<Child, 'gardenRows'> | null | undefined): number {
+  const rows = Math.floor(child?.gardenRows ?? BALANCE.gridHeight)
+  return Math.min(BALANCE.gardenMaxRows, Math.max(BALANCE.gridHeight, rows))
+}
 
 /** 小屋占的格子（室外左上角 3 × 3） */
 export const HOUSE_RECT: Rect = { x: 0, y: 0, w: 3, h: 3 }
@@ -62,7 +68,7 @@ export function isOccupied(
 }
 
 /** 可以扩建的格子：紧挨现有泥土地块、在网格内、没有被占用 */
-export function expandCandidates(plots: Plot[], placed: (PlacedItem & { w?: number; h?: number })[]): { x: number; y: number }[] {
+export function expandCandidates(plots: Plot[], placed: (PlacedItem & { w?: number; h?: number })[], rows: number = BALANCE.gridHeight): { x: number; y: number }[] {
   const soil = plots.filter((p) => p.kind === 'soil')
   if (soil.length >= BALANCE.maxPlots) return []
   const seen = new Set<string>()
@@ -74,7 +80,7 @@ export function expandCandidates(plots: Plot[], placed: (PlacedItem & { w?: numb
       const key = `${x},${y}`
       if (seen.has(key)) continue
       seen.add(key)
-      if (x < 0 || y < 0 || x >= BALANCE.gridWidth || y >= BALANCE.gridHeight) continue
+      if (x < 0 || y < 0 || x >= BALANCE.gridWidth || y >= rows) continue
       if (isOccupied(x, y, plots, placed)) continue
       out.push({ x, y })
     }

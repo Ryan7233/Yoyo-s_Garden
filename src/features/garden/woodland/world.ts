@@ -3,7 +3,7 @@ import { BALANCE } from '../../../data/balance'
 import { ORCHARD_RECT } from '../../../engine/plots'
 import { carvedMaterial } from './surface'
 import { Carving, honey, leaf, lime, oak } from './carving'
-import { FLAT_MAX, FLAT_MIN, SLICES, meadow, outskirts, sliceDir, wildflowers } from './countryside'
+import { FLAT_MIN, SLICES, flatMax, meadow, outskirts, sliceDir, wildflowers } from './countryside'
 
 export type Toy = {
   key: string
@@ -127,11 +127,10 @@ const coin = (m: Carving) => {
   m.ball('#ffcf4a', [0, 0, 0], [0.09, 0.09, 0.03])
   m.ball('#ffe48a', [0, 0, 0.02], [0.055, 0.055, 0.02])
 }
-const W = BALANCE.gridWidth,
-  H = BALANCE.gridHeight
+const W = BALANCE.gridWidth
 const floorPlane = new T.Plane(new T.Vector3(0, 1, 0), 0)
 
-function landscape(m: Carving) {
+const landscape = (H: number) => (m: Carving) => {
   // The mown lawn of the garden, just proud of the meadow that runs on all round it.
   m.box('#adc17b', [W / 2, -0.016, H / 2], [W + 0.61, 0.04, H + 0.61])
   let state = 92
@@ -245,7 +244,10 @@ export const NEAR_ZOOM = 2.3
 /** Opening view: a little closer than the whole board, so plants read at a glance. */
 export const START_ZOOM = 1.3
 
-export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boolean) => void) {
+export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boolean) => void, H: number = BALANCE.gridHeight) {
+  /** A deeper garden moves the sun along with its middle and needs a wider patch of shadow. */
+  const deeper = (H - BALANCE.gridHeight) / 2,
+    shade = 10 + deeper
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.65))
   renderer.shadowMap.enabled = true
@@ -255,17 +257,17 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   const hemi = new T.HemisphereLight('#fff1d8', '#cfbca7', 2.15)
   scene.add(hemi)
   const sun = new T.DirectionalLight('#fff3d9', 2.25)
-  sun.position.set(-2, 13, 9)
-  sun.target.position.set(6, 0, 4)
+  sun.position.set(-2, 13, 9 + deeper)
+  sun.target.position.set(6, 0, 4 + deeper)
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
-  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 0.1, far: 40 })
+  Object.assign(sun.shadow.camera, { left: -shade, right: shade, top: shade, bottom: -shade, near: 0.1, far: 40 })
   sun.shadow.normalBias = 0.025
   sun.shadow.bias = -0.0004
   scene.add(sun, sun.target)
   const { material: mat, outdoors, noise, wind, land, snow, snowTint } = carvedMaterial()
   land.flatMin.value.copy(FLAT_MIN)
-  land.flatMax.value.copy(FLAT_MAX)
+  land.flatMax.value.copy(flatMax(H))
   /** For things that shine with their own light. */
   const glowMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false })
   let night = false,
@@ -279,7 +281,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
   const objects = new Map<string, T.Mesh<T.BufferGeometry, T.MeshStandardMaterial>>()
   const ray = new T.Raycaster()
   // The meadow and the woods round the garden. They are scenery: never tapped, never posed.
-  const meadowGeo = meadow()
+  const meadowGeo = meadow(H)
   const ground = new T.Mesh(meadowGeo, outdoors)
   ground.receiveShadow = true
   scene.add(ground)
@@ -294,9 +296,9 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
     scene.add(mesh)
     return mesh
   }
-  const flowers = scenery(wildflowers)
-  const woods = Array.from({ length: SLICES }, (_, i) => ({ mesh: scenery(outskirts(i)), dir: sliceDir(i), sink: 0 }))
-  const fixed: Toy = { key: 'land', model: 'land', carve: landscape, x: 0, z: 0, hit: false, snowy: true }
+  const flowers = scenery(wildflowers(H))
+  const woods = Array.from({ length: SLICES }, (_, i) => ({ mesh: scenery(outskirts(i, H)), dir: sliceDir(i), sink: 0 }))
+  const fixed: Toy = { key: 'land', model: 'land', carve: landscape(H), x: 0, z: 0, hit: false, snowy: true }
   let yaw = 0.54,
     destYaw = 0.54,
     /** How steeply the camera looks down, in radians: low is nearly side-on, high is nearly straight down. */
@@ -801,7 +803,7 @@ export function createWorld(canvas: HTMLCanvasElement, onZoom?: (zoomedIn: boole
       else snowTint.value.set(0.62, 0.8, phase === 'afternoon' ? 1.05 : 1.25)
       // East in the morning, high at noon, west by evening; at night the moon stands in for it.
       const a = night ? 2.2 : (T.MathUtils.clamp(hour, 6, 19) - 6) / 13 * Math.PI
-      sun.position.set(8 + Math.cos(a) * 11, 5 + Math.sin(a) * 9, 4 + 8)
+      sun.position.set(8 + Math.cos(a) * 11, 5 + Math.sin(a) * 9, 4 + 8 + deeper)
       sunTurn = Math.atan2(Math.cos(a) * 11, 8)
       for (const lamp of lamps.values()) lamp.intensity = night ? 9 : 0
       lit = night ? 9 : 0

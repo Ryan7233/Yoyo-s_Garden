@@ -26,7 +26,7 @@ import { thingsOf } from '../../../engine/combos'
 import type { PlantInstance } from '../../../data/types'
 import { bed, createWorld, orchardYard, pit, rainbow, type Stop, type Toy } from './world'
 import { skyPhase } from '../sky'
-import { ORCHARD_RECT, isOccupied } from '../../../engine/plots'
+import { ORCHARD_RECT, gardenRows, isOccupied } from '../../../engine/plots'
 import { ORCHARD_PITS, pitAt, plantRect } from '../../../engine/plots'
 import './woodland.css'
 
@@ -70,6 +70,8 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
     [failed, setFailed] = useState(false),
     [courage, setCourage] = useState(false)
   const { child, plots, plants, placed, decorating, settings, today, ledger } = useStore()
+  /** How deep the garden is. It only changes when she enlarges it, and then this whole view is made afresh. */
+  const rows = gardenRows(child)
   // The garden keeps the real time of day. `?hour=21` previews another hour.
   const [hour, setHour] = useState(clockHour)
   const phase = skyPhase(Math.floor(hour))
@@ -114,7 +116,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   })
   // A rainbow stands over the garden on a day when all the must-do tasks are done.
   if (phase !== 'night' && ledger.some((e) => e.reason === 'allDone' && e.date === today && e.amount > 0))
-    add({ key: 'rainbow', model: 'rainbow', carve: rainbow, x: 8, z: 4, y: -0.4, face: true, glow: true, hit: false, behind: 5 })
+    add({ key: 'rainbow', model: 'rainbow', carve: rainbow, x: 8, z: rows / 2, y: -0.4, face: true, glow: true, hit: false, behind: 5 })
   for (const r of ORCHARD_PITS)
     add({ key: 'pit-' + r.x + '-' + r.y, model: 'pit', carve: pit, x: r.x + 1, z: r.y + 1 }, () => onPlot(r.x, r.y))
   for (const p of plots)
@@ -263,7 +265,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
     const spec = getCatalogItem(p.catalogId)?.plant
     return p.scene === 'outdoor' && !p.pondId && !!spec && isThirsty(p, today, spec)
   })
-  const strolled = decorating ? [] : stroll(plots, outdoors, needy)
+  const strolled = decorating ? [] : stroll(plots, outdoors, needy, rows)
   // Where each visitor would like to be: beside the thing it came for, or a default spot on the grass.
   const wanted = visitors.map(({ v, anchor, offset }) => {
     const fly = ['butterfly', 'bee'].includes(v.id),
@@ -283,7 +285,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
   const settled = settleCritters(
     grounded.map((w) => ({ id: w.v.id, x: w.x, z: w.z, loose: !w.anchor })),
     thingsOf(plants, placed),
-    { w: BALANCE.gridWidth, h: BALANCE.gridHeight },
+    { w: BALANCE.gridWidth, h: rows },
     strolled.filter((s) => s.stay > 0),
   )
   // She doesn't stop right on top of an animal that stayed put (the frog in its pond): she just walks on by.
@@ -369,9 +371,9 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
     )
   if (decorating && holding) {
     const item = getCatalogItem(holding.catalogId),
-      state = buildSceneState('outdoor', plots, placed, plants)
+      state = buildSceneState('outdoor', plots, placed, plants, undefined, rows)
     if (item && slotFor(item)?.scene === 'outdoor')
-      for (let z = 0; z < BALANCE.gridHeight; z++)
+      for (let z = 0; z < rows; z++)
         for (let x = 0; x < BALANCE.gridWidth; x++) {
           const ok = canPlace(
             footprintOf(item, x, z),
@@ -400,7 +402,7 @@ export default function Woodland({ onHouse, onPlot, onPond, candidates, onExpand
       setFailed(true)
     }
     try {
-      world.current = createWorld(el, setNear)
+      world.current = createWorld(el, setNear, rows)
       canvasCells.set(el, world.current.cell)
       // Dev server only: lets the effects be triggered by hand when checking how they look.
       if (import.meta.env.DEV) (window as unknown as { __wood?: unknown }).__wood = world.current
