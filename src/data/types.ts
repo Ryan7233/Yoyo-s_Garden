@@ -13,6 +13,8 @@ export interface Child {
   floorStyle?: string
   /** 卧室以外各房间的墙纸和地板 */
   roomStyles?: Partial<Record<RoomId, { wall?: string; floor?: string }>>
+  /** 花园有几排：没扩大过就没有这一项（见 engine/plots gardenRows） */
+  gardenRows?: number
 }
 /** 小屋里的房间：卧室一开始就有，其他的用金币解锁 */
 export type RoomId = 'bedroom' | 'kitchen' | 'bath' | 'attic'

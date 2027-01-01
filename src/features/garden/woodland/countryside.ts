@@ -7,16 +7,17 @@ import { Carving, leaf, lime } from './carving'
  * hills. The world shader keeps the garden flat and curves everything past FLAT_MARGIN away
  * below a horizon, so the garden sits in a landscape instead of floating in the sky.
  */
-const W = BALANCE.gridWidth,
-  H = BALANCE.gridHeight
+const W = BALANCE.gridWidth
 /** How far past the garden's edge the land stays flat before it starts to curve away. */
 export const FLAT_MARGIN = 1.4
 export const FLAT_MIN = new T.Vector2(-FLAT_MARGIN, -FLAT_MARGIN)
-export const FLAT_MAX = new T.Vector2(W + FLAT_MARGIN, H + FLAT_MARGIN)
+/** H, here and below: how many rows deep the garden is. */
+export const flatMax = (H: number) => new T.Vector2(W + FLAT_MARGIN, H + FLAT_MARGIN)
 /** Distance past the flat part (0 inside it), the same measure the shader bends by. */
-export function beyond(x: number, z: number) {
-  const dx = Math.max(FLAT_MIN.x - x, x - FLAT_MAX.x, 0),
-    dz = Math.max(FLAT_MIN.y - z, z - FLAT_MAX.y, 0)
+export function beyond(x: number, z: number, H: number) {
+  const max = flatMax(H)
+  const dx = Math.max(FLAT_MIN.x - x, x - max.x, 0),
+    dz = Math.max(FLAT_MIN.y - z, z - max.y, 0)
   return Math.hypot(dx, dz)
 }
 /** The woods are cut into slices round the garden, so the slice nearest the camera can duck out of the way. */
@@ -25,7 +26,7 @@ export const sliceDir = (i: number) => {
   const a = ((i + 0.5) / SLICES) * Math.PI * 2
   return { x: Math.cos(a), z: Math.sin(a) }
 }
-const sliceOf = (x: number, z: number) => {
+const sliceOf = (x: number, z: number, H: number) => {
   const a = Math.atan2(z - H / 2, x - W / 2)
   return Math.floor((((a / (Math.PI * 2)) % 1) + 1) % 1 * SLICES) % SLICES
 }
@@ -47,7 +48,7 @@ const PINKS = ['#f1a9b8', '#f7c3ca', '#e99ab0']
 const HILLS = ['#9cbd78', '#90b574', '#a6c482', '#8aae70']
 const FLOWERS = ['#fff1cc', '#f3c6bf', '#f6dd7a', '#cdb7ef', '#ffffff']
 
-function scatter(): Thing[] {
+function scatter(H: number): Thing[] {
   let state = 4417
   const rand = () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0
@@ -60,7 +61,7 @@ function scatter(): Thing[] {
     for (let n = 0, i = 0; n < count && i < tries; i++) {
       const x = W / 2 + (rand() - 0.5) * (W + 2 * (to + FLAT_MARGIN) + 2),
         z = H / 2 + (rand() - 0.5) * (H + 2 * (to + FLAT_MARGIN) + 2)
-      const e = beyond(x, z)
+      const e = beyond(x, z, H)
       const outsideGarden = x < -0.5 || x > W + 0.5 || z < -0.5 || z > H + 0.5
       if (!outsideGarden || e < from || e > to || !spaced(x, z, gap, kinds)) continue
       // Further off, things are drawn a little smaller, which reads as distance.
@@ -79,7 +80,12 @@ function scatter(): Thing[] {
   place('tuft', 120, -2, 2.6, 0.3, ['tuft'])
   return out
 }
-let things: Thing[] | null = null
+const scattered = new Map<number, Thing[]>()
+/** Everything growing round a garden this deep; the same every time. */
+const thingsRound = (H: number) => {
+  if (!scattered.has(H)) scattered.set(H, scatter(H))
+  return scattered.get(H)!
+}
 
 function carveThing(m: Carving, t: Thing, ox: number, oz: number) {
   const x = t.x - ox,
@@ -136,24 +142,22 @@ function carveThing(m: Carving, t: Thing, ox: number, oz: number) {
 
 const LOW: Thing['kind'][] = ['tuft', 'flowers', 'bush']
 /** One slice of the woods and hills, carved relative to the garden's centre (the mesh is placed there). */
-export function outskirts(slice: number) {
+export function outskirts(slice: number, H: number) {
   return (m: Carving) => {
-    things ??= scatter()
-    for (const t of things) if (!LOW.includes(t.kind) && sliceOf(t.x, t.z) === slice) carveThing(m, t, W / 2, H / 2)
+    for (const t of thingsRound(H)) if (!LOW.includes(t.kind) && sliceOf(t.x, t.z, H) === slice) carveThing(m, t, W / 2, H / 2)
     m.anchor = null
     // Every slice carries at least something so the merge never comes back empty.
     m.part(soft, leaf, [0, -1, 0], [0.01, 0.01, 0.01])
   }
 }
 /** Grass tufts, wild flowers and bushes in the meadow: too low to hide anything, so they always stay. */
-export function wildflowers(m: Carving) {
-  things ??= scatter()
-  for (const t of things) if (LOW.includes(t.kind)) carveThing(m, t, W / 2, H / 2)
+export const wildflowers = (H: number) => (m: Carving) => {
+  for (const t of thingsRound(H)) if (LOW.includes(t.kind)) carveThing(m, t, W / 2, H / 2)
   m.anchor = null
 }
 
 /** The meadow: one wide, finely divided sheet of grass, so it can curve smoothly toward the horizon. */
-export function meadow() {
+export function meadow(H: number) {
   const size = 90,
     steps = 180
   const geo = new T.PlaneGeometry(size, size, steps, steps)

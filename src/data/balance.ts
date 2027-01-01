@@ -27,6 +27,9 @@ export const BALANCE = {
   /** 右边 4 列是果园（见 engine/plots ORCHARD_RECT） */
   gridWidth: 16,
   gridHeight: 8,
+  /** 没地方摆时可以扩大花园（免费）：一次往前加几排、最多几排 */
+  gardenGrowRows: 4,
+  gardenMaxRows: 12,
   plotExpandCost: 20,
   maxPlots: 24,
   thirstyAfterDays: 3,

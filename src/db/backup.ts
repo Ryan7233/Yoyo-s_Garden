@@ -50,7 +50,7 @@ const TABLE_SPECS: Record<BackupTable, TableSpec> = {
   children: {
     key: ['id'],
     fields: { id: 's', name: 's', gardenName: 's', houseColor: 's', theme: ['sakura', 'lavender', 'mint'], mascotName: 's', createdAt: 's' },
-    optional: { wallStyle: 's', floorStyle: 's', roomStyles: 'o' },
+    optional: { wallStyle: 's', floorStyle: 's', roomStyles: 'o', gardenRows: 'n' },
   },
   tasks: {
     key: ['id'],

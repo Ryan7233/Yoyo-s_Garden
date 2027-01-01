@@ -6,8 +6,7 @@ import { footprintOf } from '../../../engine/placement'
 import type { Stop } from './world'
 
 type Cell = { x: number; y: number }
-const W = BALANCE.gridWidth,
-  H = BALANCE.gridHeight
+const W = BALANCE.gridWidth
 const at = (c: Cell) => c.y * W + c.x
 const NEAR: Cell[] = [
   { x: 1, y: 0 },
@@ -21,7 +20,7 @@ const NEAR: Cell[] = [
  * round the garden and back. It goes around the house, beds, the orchard and furniture
  * (paths and other floor tiles are fine to walk on). Returns nothing if there is nowhere to go.
  */
-export function stroll(plots: Plot[], placed: PlacedItem[], visit: PlantInstance[]): Stop[] {
+export function stroll(plots: Plot[], placed: PlacedItem[], visit: PlantInstance[], H: number = BALANCE.gridHeight): Stop[] {
   const blocked = new Uint8Array(W * H)
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++) if (inRect(x, y, HOUSE_RECT) || inRect(x, y, ORCHARD_RECT)) blocked[y * W + x] = 1

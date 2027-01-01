@@ -10,7 +10,7 @@ import { harvestInfo, plantableInOrchard, plantableInPond, plantableOutdoors, PO
 import { BALANCE } from '../data/balance'
 import { balanceOf } from '../engine/ledger'
 import { canHarvest, canWater, harvest, water } from '../engine/growth'
-import { expandCandidates, pitAt } from '../engine/plots'
+import { expandCandidates, gardenRows, pitAt } from '../engine/plots'
 import { type ProgressStats } from '../engine/unlocks'
 import { itemUnlocked } from '../engine/progress'
 import { dayProgress, latestRecordByTask } from '../engine/rewards'
@@ -174,16 +174,17 @@ export async function sellHarvest(childId: string, harvestId: string, now = new 
 export type ExpandResult = { ok: true } | { ok: false; reason: 'coins' | 'invalid' }
 
 export async function expandPlot(childId: string, x: number, y: number, now = new Date()): Promise<ExpandResult> {
-  return db.transaction('rw', [db.plots, db.placed, db.ledger], async () => {
-    const [plots, placed] = await Promise.all([
+  return db.transaction('rw', [db.children, db.plots, db.placed, db.ledger], async () => {
+    const [plots, placed, child] = await Promise.all([
       db.plots.where('childId').equals(childId).toArray(),
       db.placed.where('childId').equals(childId).filter((p) => p.scene === 'outdoor').toArray(),
+      db.children.get(childId),
     ])
     const sized = placed.map((p) => {
       const s = getCatalogItem(p.catalogId)?.size ?? [1, 1]
       return { ...p, w: s[0], h: s[1] }
     })
-    if (!expandCandidates(plots, sized).some((c) => c.x === x && c.y === y)) return { ok: false, reason: 'invalid' } as const
+    if (!expandCandidates(plots, sized, gardenRows(child)).some((c) => c.x === x && c.y === y)) return { ok: false, reason: 'invalid' } as const
     if (balanceOf(await ledger(childId)).coin < BALANCE.plotExpandCost) return { ok: false, reason: 'coins' } as const
     await addLedger(childId, { currency: 'coin', amount: -BALANCE.plotExpandCost, reason: 'expand' }, now)
     await db.plots.add({ childId, x, y, kind: 'soil' })

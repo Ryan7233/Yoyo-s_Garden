@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { useStore } from '../../app/store'
 import { VISITORS, type VisitorDef } from '../../data/visitors'
 import { closestFlower, presentVisitors, snapshotOf, visitorAnchors } from '../../engine/visitors'
+import { gardenRows } from '../../engine/plots'
 import { thingsOf } from '../../engine/combos'
 import { useFavorOf } from './Favors'
 import { gridCell } from './grid'
@@ -34,9 +35,9 @@ function useTalking() {
 
 /** 现在在场的访客，分成落在花园某样东西旁边的（anchor）和用固定位置的 */
 export function useHere(scene: 'outdoor' | 'indoor', view: 'flat' | 'wood' = 'flat') {
-  const { plants, placed, ledger } = useStore()
+  const { child, plants, placed, ledger } = useStore()
   const things = scene === 'outdoor' ? thingsOf(plants, placed) : []
-  const pickPerch = visitorPerches(view)
+  const pickPerch = visitorPerches(view, gardenRows(child))
   return presentVisitors(VISITORS, snapshotOf(plants, placed, ledger))
     .filter((v) => v.scene === scene)
     .map(v => {

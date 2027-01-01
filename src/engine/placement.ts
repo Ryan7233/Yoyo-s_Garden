@@ -19,6 +19,8 @@ export interface SceneState {
   /** 本场景已摆放的物品及其占格 */
   placed: (PlacedItem & { footprint: Footprint })[]
   plants: PlantInstance[]
+  /** 室外有几排（不写就是默认大小） */
+  rows?: number
 }
 
 /** 物品放到哪个场景、哪一层；不能摆放的返回 null */
@@ -31,8 +33,8 @@ export function slotFor(item: CatalogItem): { scene: Scene; layer: Layer } | nul
   return null
 }
 
-export function gridSize(scene: Scene, layer: Layer): { w: number; h: number } {
-  if (scene === 'outdoor') return { w: BALANCE.gridWidth, h: BALANCE.gridHeight }
+export function gridSize(scene: Scene, layer: Layer, rows: number = BALANCE.gridHeight): { w: number; h: number } {
+  if (scene === 'outdoor') return { w: BALANCE.gridWidth, h: rows }
   if (layer === 'wall') return { w: BALANCE.wallSlots, h: 1 }
   return { w: BALANCE.indoorWidth, h: BALANCE.indoorHeight }
 }
@@ -52,7 +54,7 @@ export function canPlace(
   s: SceneState,
   ignoreId?: string,
 ): boolean {
-  const g = gridSize(scene, layer)
+  const g = gridSize(scene, layer, s.rows)
   if (fp.x < 0 || fp.y < 0 || fp.x + fp.w > g.w || fp.y + fp.h > g.h) return false
 
   for (const p of s.placed) {
@@ -79,14 +81,24 @@ export function canPlace(
   return true
 }
 
+/** 这件东西在场景里还有没有能放下的地方 */
+export function hasRoomFor(item: CatalogItem, s: SceneState): boolean {
+  const slot = slotFor(item)
+  if (!slot) return false
+  const g = gridSize(slot.scene, slot.layer, s.rows)
+  for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) if (canPlace(footprintOf(item, x, y), slot.scene, slot.layer, s)) return true
+  return false
+}
+
 export function footprintOf(item: CatalogItem, x: number, y: number): Footprint {
   return { x, y, w: item.size[0], h: item.size[1], tile: TILE_IDS.has(item.id) }
 }
 
 /** 从全部数据里取出某个场景的占格情况；室内只看这一个房间 */
-export function buildSceneState(scene: Scene, plots: Plot[], placed: PlacedItem[], plants: PlantInstance[], room: RoomId = 'bedroom'): SceneState {
+export function buildSceneState(scene: Scene, plots: Plot[], placed: PlacedItem[], plants: PlantInstance[], room: RoomId = 'bedroom', rows?: number): SceneState {
   const here = (p: { scene: Scene; room?: RoomId }) => p.scene === scene && (scene === 'outdoor' || roomOf(p) === room)
   return {
+    rows,
     plots: scene === 'outdoor' ? plots : [],
     // 池塘里的植物在池塘占格之内，不另外占格
     plants: plants.filter((p) => here(p) && !p.pondId),

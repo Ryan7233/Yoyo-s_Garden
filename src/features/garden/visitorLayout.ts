@@ -7,13 +7,13 @@ const SPACING = 84
 
 interface Perch { u: number; v: number; offset: number }
 
-export function visitorPerches(view: 'flat' | 'wood') {
+export function visitorPerches(view: 'flat' | 'wood', rows: number = BALANCE.gridHeight) {
   const unitX = view === 'flat' ? 64 : 44
   const unitY = view === 'flat' ? 64 : 32
-  const maxX = (BALANCE.gridWidth + (view === 'wood' ? BALANCE.gridHeight : 0)) * unitX
+  const maxX = (BALANCE.gridWidth + (view === 'wood' ? rows : 0)) * unitX
   function centerOf(t: Thing) {
     const x = t.x + t.w / 2, y = t.y + t.h / 2
-    return view === 'flat' ? { u: x, v: y } : { u: BALANCE.gridHeight + x - y, v: x + y }
+    return view === 'flat' ? { u: x, v: y } : { u: rows + x - y, v: x + y }
   }
   const used: Perch[] = []
 
